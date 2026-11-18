@@ -21,8 +21,8 @@ func (o Optional[T]) Get() (T, bool) {
 	return o.value, o.ok 
 }
 
-// If optional does not has any value it will return the
-// `def` as default value.
+// OrElse returns the contained value if one is present,
+// otherwise it returns def.
 func (o Optional[T]) OrElse(def T) T {
 	if o.ok {
 		return o.value
