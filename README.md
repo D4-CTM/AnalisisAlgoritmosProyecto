@@ -12,7 +12,7 @@ go run .
 ```
 
 By default it runs on `http://localhost:5461` and it has the following placeholders to work upon:
-- `http://localhost:5461/api/color-graphs`
+- `http://localhost:5461/api/hamiltonian-cycle`
 - `http://localhost:5461/api/alg/2`
 - `http://localhost:5461/api/alg/3`
 
