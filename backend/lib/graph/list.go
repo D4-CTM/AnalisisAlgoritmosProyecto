@@ -1,6 +1,8 @@
 package graph
 
 import (
+	"fmt"
+	"iter"
 	"log"
 	"math/rand/v2"
 )
@@ -25,6 +27,20 @@ func (al *AdjacencyList) Data() any {
 
 func (al *AdjacencyList) Kind() GrapType {
 	return LIST
+}
+
+func (al *AdjacencyList) Neighboors(idx uint32) (iter.Seq2[uint32, float32], error) {
+	if idx >= al.VertCount {
+		return nil, fmt.Errorf("Vertex #%d doesn't exist. Current vertex count: %d", idx, al.VertCount)
+	}
+	m := al.List[idx]
+	return func(yield func(uint32, float32) bool) {
+		for k, v := range m {
+			if !yield(k, v) {
+				return
+			}
+		}
+	}, nil
 }
 
 func createRandomAdjacencyList(vertices, edges uint32) *AdjacencyList {

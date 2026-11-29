@@ -2,6 +2,7 @@ package graph
 
 import (
 	"fmt"
+	"iter"
 	"log"
 	"math"
 	"math/rand/v2"
@@ -27,6 +28,8 @@ type Graph interface {
 	Data() any
 	// Returns the implementation type: Matrix or List
 	Kind() GrapType
+	// Returns an iterator with the idx and weight of each node
+	Neighboors(idx uint32) (iter.Seq2[uint32, float32], error)
 }
 
 // vertices: Amount of vertices the resulting graph will have.
