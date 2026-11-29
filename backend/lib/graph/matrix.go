@@ -1,10 +1,13 @@
 package graph
 
 import (
+	"encoding/json"
 	"fmt"
+	"math"
 	"iter"
 	"log"
 	"math/rand/v2"
+	"strings"
 )
 
 type AdjacencyMatrix struct {
@@ -25,7 +28,7 @@ func (am *AdjacencyMatrix) Data() any {
 	return am.Matrix
 }
 
-func (al *AdjacencyMatrix) Kind() GrapType {
+func (al *AdjacencyMatrix) Kind() GraphType {
 	return MATRIX
 }
 
@@ -44,6 +47,68 @@ func (am *AdjacencyMatrix) Neighboors(idx uint32) (iter.Seq2[uint32, float32], e
 				}
 			}
 		}
+	}, nil
+}
+
+func (am *AdjacencyMatrix) ToMermaid() string {
+	var b strings.Builder
+	writeMermaidHeader(&b, am.VertCount)
+
+	v := am.VertCount
+	for i := range v {
+		// Only the upper triangle: the matrix is symmetric.
+		for j := i + 1; j < v; j++ {
+			if w := am.Matrix[i*v+j]; w != 0 {
+				writeMermaidEdge(&b, i, j, w)
+			}
+		}
+	}
+
+	return b.String()
+}
+
+func parseAdjacencyMatrix(dec *json.Decoder) (*AdjacencyMatrix, error) {
+	var m []float32
+	if err := dec.Decode(&m); err != nil {
+		return nil, fmt.Errorf("Invalid adjacency matrix JSON: %w", err)
+	}
+
+	n := len(m)
+	if n == 0 {
+		return nil, fmt.Errorf("The graph should have at least 1 vertex")
+	}
+
+	v := uint32(math.Sqrt(float64(n)))
+	if int(v*v) != n {
+		return nil, fmt.Errorf("The adjacency matrix is not square: %d cells", n)
+	}
+
+	var edges uint32
+	for i := range v {
+		if m[i*v+i] != 0 {
+			return nil, fmt.Errorf("Self loops are not allowed: vertex #%d", i)
+		}
+
+		for j := i + 1; j < v; j++ {
+			w := m[i*v+j]
+			if w != m[j*v+i] {
+				return nil, fmt.Errorf("The adjacency matrix is not symmetric at (%d, %d)", i, j)
+			}
+
+			if w < 0 {
+				return nil, fmt.Errorf("Negative weight %f at (%d, %d)", w, i, j)
+			}
+
+			if w != 0 {
+				edges++
+			}
+		}
+	}
+
+	return &AdjacencyMatrix{
+		Matrix:    m,
+		VertCount: v,
+		EdgeCount: edges,
 	}, nil
 }
 

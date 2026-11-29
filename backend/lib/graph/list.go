@@ -1,10 +1,14 @@
 package graph
 
 import (
+	"encoding/json"
 	"fmt"
 	"iter"
 	"log"
+	"maps"
 	"math/rand/v2"
+	"slices"
+	"strings"
 )
 
 type AdjacencyList struct {
@@ -25,8 +29,71 @@ func (al *AdjacencyList) Data() any {
 	return al.List
 }
 
-func (al *AdjacencyList) Kind() GrapType {
+func (al *AdjacencyList) Kind() GraphType {
 	return LIST
+}
+
+func (al *AdjacencyList) ToMermaid() string {
+	var b strings.Builder
+	writeMermaidHeader(&b, al.VertCount)
+
+	for i, neighbors := range al.List {
+		// Sorted so the output is deterministic (map iteration order is random).
+		for _, j := range slices.Sorted(maps.Keys(neighbors)) {
+			// Each undirected edge is stored twice; emit it once.
+			if j > uint32(i) {
+				writeMermaidEdge(&b, uint32(i), j, neighbors[j])
+			}
+		}
+	}
+
+	return b.String()
+}
+
+func parseAdjacencyList(dec *json.Decoder) (*AdjacencyList, error) {
+	var l []map[uint32]float32
+	if err := dec.Decode(&l); err != nil {
+		return nil, fmt.Errorf("Invalid adjacency list JSON: %w", err)
+	}
+
+	v := uint32(len(l))
+	if v == 0 {
+		return nil, fmt.Errorf("The graph should have at least 1 vertex")
+	}
+
+	for i := range l {
+		if l[i] == nil {
+			l[i] = make(map[uint32]float32)
+		}
+	}
+
+	var total uint32
+	for i := range v {
+		for j, w := range l[i] {
+			if j >= v {
+				return nil, fmt.Errorf("Vertex #%d references non-existent vertex #%d", i, j)
+			}
+
+			if j == i {
+				return nil, fmt.Errorf("Self loops are not allowed: vertex #%d", i)
+			}
+
+			if w <= 0 {
+				return nil, fmt.Errorf("Weight must be greater than 0 at (%d, %d): %f", i, j, w)
+			}
+
+			if back, ok := l[j][i]; !ok || back != w {
+				return nil, fmt.Errorf("The adjacency list is not symmetric at (%d, %d)", i, j)
+			}
+		}
+		total += uint32(len(l[i]))
+	}
+
+	return &AdjacencyList{
+		List:      l,
+		VertCount: v,
+		EdgeCount: total / 2,
+	}, nil
 }
 
 func (al *AdjacencyList) Neighboors(idx uint32) (iter.Seq2[uint32, float32], error) {

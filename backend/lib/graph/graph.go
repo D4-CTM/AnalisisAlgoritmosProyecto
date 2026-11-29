@@ -1,21 +1,25 @@
 package graph
 
 import (
+	"encoding/json"
 	"fmt"
+	"io"
 	"iter"
 	"log"
 	"math"
 	"math/rand/v2"
+	"strconv"
+	"strings"
 )
 
 func randF32(zeroes int) float32 {
 	return float32(math.Pow10(zeroes)) * (rand.Float32() + 0.1)
 }
 
-type GrapType uint8
+type GraphType uint8
 
 const (
-	MATRIX GrapType = iota
+	MATRIX GraphType = iota
 	LIST
 )
 
@@ -27,9 +31,41 @@ type Graph interface {
 	// Returns underlying structure used to represent the graph
 	Data() any
 	// Returns the implementation type: Matrix or List
-	Kind() GrapType
+	Kind() GraphType
 	// Returns an iterator with the idx and weight of each node
 	Neighboors(idx uint32) (iter.Seq2[uint32, float32], error)
+	// Return a mermaid representation of the graph
+	ToMermaid() string
+}
+
+// Writes the flowchart header and one circle node per vertex, so isolated vertices are still rendered.
+func writeMermaidHeader(b *strings.Builder, vertices uint32) {
+	b.WriteString("graph LR\n")
+	for i := range vertices {
+		fmt.Fprintf(b, "    n%d((%d))\n", i, i)
+	}
+}
+
+// Writes an undirected weighted edge between `from` and `to`.
+func writeMermaidEdge(b *strings.Builder, from, to uint32, weight float32) {
+	fmt.Fprintf(b, "    n%d ---|%s| n%d\n", from, strconv.FormatFloat(float64(weight), 'f', 2, 32), to)
+}
+
+// Parses the `data` field returned by `/api/graph` back into a Graph.
+//
+// r: Reader with the raw JSON of the `data` field (e.g. a request body).
+//
+// gType: How `data` is encoded. MATRIX = flat row-major []float32, LIST = []map[uint32]float32.
+func ParseFromJson(r io.Reader, gType GraphType) (Graph, error) {
+	dec := json.NewDecoder(r)
+	switch gType {
+	case MATRIX:
+		return parseAdjacencyMatrix(dec)
+	case LIST:
+		return parseAdjacencyList(dec)
+	default:
+		return nil, fmt.Errorf("Invalid graph type: %d. Expected: [0,1]", gType)
+	}
 }
 
 // vertices: Amount of vertices the resulting graph will have.
