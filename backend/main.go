@@ -22,6 +22,7 @@ func main() {
 
 	log.Println("Starting server...")
 	r.POST("/api/graph/:graphType/mermaid", routes.ParseToMermaid)
+	r.POST("/api/graph/:graphType/dot", routes.ParseToDot)
 	r.POST("/api/graph", routes.CreateGraph)
 
 	r.GET("/api/alg/1", routes.Algorithm_1)

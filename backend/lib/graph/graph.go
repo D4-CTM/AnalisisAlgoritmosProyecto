@@ -36,6 +36,9 @@ type Graph interface {
 	// Return a mermaid representation of the graph.
 	// Fails if the underlying structure is inconsistent with the vertex count or the output can't be written.
 	ToMermaid() (string, error)
+	// Return a Graphviz DOT representation of the graph (undirected `graph`).
+	// Fails if the underlying structure is inconsistent with the vertex count or the output can't be written.
+	ToDot() (string, error)
 }
 
 // Writes the flowchart header and one circle node per vertex, so isolated vertices are still rendered.
@@ -57,6 +60,40 @@ func writeMermaidHeader(w io.Writer, vertices uint32) error {
 func writeMermaidEdge(w io.Writer, from, to uint32, weight float32) error {
 	if _, err := fmt.Fprintf(w, "    n%d ---|%s| n%d\n", from, strconv.FormatFloat(float64(weight), 'f', 2, 32), to); err != nil {
 		return fmt.Errorf("Failed to write mermaid edge (%d, %d): %w", from, to, err)
+	}
+
+	return nil
+}
+
+// Opens an undirected DOT graph and writes one circle node per vertex, so isolated vertices are still rendered.
+func writeDotHeader(w io.Writer, vertices uint32) error {
+	if _, err := io.WriteString(w, "graph G {\n    node [shape=circle];\n"); err != nil {
+		return fmt.Errorf("Failed to write dot header: %w", err)
+	}
+
+	for i := range vertices {
+		if _, err := fmt.Fprintf(w, "    n%d [label=\"%d\"];\n", i, i); err != nil {
+			return fmt.Errorf("Failed to write dot vertex #%d: %w", i, err)
+		}
+	}
+
+	return nil
+}
+
+// Writes an undirected weighted edge between `from` and `to`.
+// The weight goes in `label` only: Graphviz's `weight` attribute must be an integer.
+func writeDotEdge(w io.Writer, from, to uint32, weight float32) error {
+	if _, err := fmt.Fprintf(w, "    n%d -- n%d [label=\"%s\"];\n", from, to, strconv.FormatFloat(float64(weight), 'f', 2, 32)); err != nil {
+		return fmt.Errorf("Failed to write dot edge (%d, %d): %w", from, to, err)
+	}
+
+	return nil
+}
+
+// Closes the DOT graph opened by writeDotHeader.
+func writeDotFooter(w io.Writer) error {
+	if _, err := io.WriteString(w, "}\n"); err != nil {
+		return fmt.Errorf("Failed to write dot footer: %w", err)
 	}
 
 	return nil

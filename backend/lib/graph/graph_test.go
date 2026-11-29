@@ -121,6 +121,41 @@ func TestToMermaid(t *testing.T) {
 	}
 }
 
+func TestToDot(t *testing.T) {
+	// Triangle 0-1-2 plus isolated vertex 3, in both encodings.
+	want := "graph G {\n    node [shape=circle];\n" +
+		"    n0 [label=\"0\"];\n    n1 [label=\"1\"];\n    n2 [label=\"2\"];\n    n3 [label=\"3\"];\n" +
+		"    n0 -- n1 [label=\"1.50\"];\n" +
+		"    n0 -- n2 [label=\"2.00\"];\n" +
+		"    n1 -- n2 [label=\"0.25\"];\n" +
+		"}\n"
+
+	inputs := []struct {
+		name  string
+		data  string
+		gType GraphType
+	}{
+		{"matrix", `[0,1.5,2,0, 1.5,0,0.25,0, 2,0.25,0,0, 0,0,0,0]`, MATRIX},
+		{"list", `[{"2":2,"1":1.5},{"0":1.5,"2":0.25},{"1":0.25,"0":2},{}]`, LIST},
+	}
+
+	for _, tc := range inputs {
+		t.Run(tc.name, func(t *testing.T) {
+			g, err := ParseFromJson(strings.NewReader(tc.data), tc.gType)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := g.ToDot()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != want {
+				t.Fatalf("got:\n%s\nwant:\n%s", got, want)
+			}
+		})
+	}
+}
+
 func TestToMermaidInconsistentGraph(t *testing.T) {
 	cases := []struct {
 		name string
@@ -134,7 +169,10 @@ func TestToMermaidInconsistentGraph(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			if _, err := tc.g.ToMermaid(); err == nil {
-				t.Fatal("expected error, got nil")
+				t.Fatal("ToMermaid: expected error, got nil")
+			}
+			if _, err := tc.g.ToDot(); err == nil {
+				t.Fatal("ToDot: expected error, got nil")
 			}
 		})
 	}

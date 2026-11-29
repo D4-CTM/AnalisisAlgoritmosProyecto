@@ -64,6 +64,30 @@ func ParseToMermaid(c *gin.Context) {
 	})
 }
 
+// Returns the graph as a downloadable Graphviz `graph.dot` file.
+func ParseToDot(c *gin.Context) {
+	g, err := parseGraph(c)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": err.Error(),
+		})
+
+		return
+	}
+
+	dot, err := g.ToDot()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": err.Error(),
+		})
+
+		return
+	}
+
+	c.Header("Content-Disposition", `attachment; filename="graph.dot"`)
+	c.Data(http.StatusOK, "text/vnd.graphviz; charset=utf-8", []byte(dot))
+}
+
 func CreateGraph(c *gin.Context) {
 	var rhc PostCreateGraph
 	if err := c.BindJSON(&rhc); err != nil {
