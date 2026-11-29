@@ -14,8 +14,14 @@
 # Vite
 *.timestamp-*-*.mjs
 
-## Golang ignore
-**/data.json
-**/credentials/
-
 **/*.bak
+
+*.env
+
+**/hurl/
+**/*.http
+**/*.rest
+
+**/*.dot
+**/*.mm
+**/*.json
