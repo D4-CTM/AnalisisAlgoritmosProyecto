@@ -110,8 +110,31 @@ func TestToMermaid(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := g.ToMermaid(); got != want {
+			got, err := g.ToMermaid()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != want {
 				t.Fatalf("got:\n%s\nwant:\n%s", got, want)
+			}
+		})
+	}
+}
+
+func TestToMermaidInconsistentGraph(t *testing.T) {
+	cases := []struct {
+		name string
+		g    Graph
+	}{
+		{"matrix wrong size", &AdjacencyMatrix{Matrix: []float32{0, 1, 1}, VertCount: 2}},
+		{"list wrong length", &AdjacencyList{List: []map[uint32]float32{{}}, VertCount: 2}},
+		{"list out of range neighbor", &AdjacencyList{List: []map[uint32]float32{{5: 1}, {}}, VertCount: 2}},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := tc.g.ToMermaid(); err == nil {
+				t.Fatal("expected error, got nil")
 			}
 		})
 	}

@@ -9,7 +9,6 @@ import (
 	"math"
 	"math/rand/v2"
 	"strconv"
-	"strings"
 )
 
 func randF32(zeroes int) float32 {
@@ -34,21 +33,33 @@ type Graph interface {
 	Kind() GraphType
 	// Returns an iterator with the idx and weight of each node
 	Neighboors(idx uint32) (iter.Seq2[uint32, float32], error)
-	// Return a mermaid representation of the graph
-	ToMermaid() string
+	// Return a mermaid representation of the graph.
+	// Fails if the underlying structure is inconsistent with the vertex count or the output can't be written.
+	ToMermaid() (string, error)
 }
 
 // Writes the flowchart header and one circle node per vertex, so isolated vertices are still rendered.
-func writeMermaidHeader(b *strings.Builder, vertices uint32) {
-	b.WriteString("graph LR\n")
-	for i := range vertices {
-		fmt.Fprintf(b, "    n%d((%d))\n", i, i)
+func writeMermaidHeader(w io.Writer, vertices uint32) error {
+	if _, err := io.WriteString(w, "graph LR\n"); err != nil {
+		return fmt.Errorf("Failed to write mermaid header: %w", err)
 	}
+
+	for i := range vertices {
+		if _, err := fmt.Fprintf(w, "    n%d((%d))\n", i, i); err != nil {
+			return fmt.Errorf("Failed to write mermaid vertex #%d: %w", i, err)
+		}
+	}
+
+	return nil
 }
 
 // Writes an undirected weighted edge between `from` and `to`.
-func writeMermaidEdge(b *strings.Builder, from, to uint32, weight float32) {
-	fmt.Fprintf(b, "    n%d ---|%s| n%d\n", from, strconv.FormatFloat(float64(weight), 'f', 2, 32), to)
+func writeMermaidEdge(w io.Writer, from, to uint32, weight float32) error {
+	if _, err := fmt.Fprintf(w, "    n%d ---|%s| n%d\n", from, strconv.FormatFloat(float64(weight), 'f', 2, 32), to); err != nil {
+		return fmt.Errorf("Failed to write mermaid edge (%d, %d): %w", from, to, err)
+	}
+
+	return nil
 }
 
 // Parses the `data` field returned by `/api/graph` back into a Graph.

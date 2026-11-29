@@ -18,10 +18,30 @@ type PostCreateGraph struct {
 	Dfm   float32 `json:"dfm"`
 }
 
-func ParseToMermaid(c *gin.Context) {
+func parseGraph(c *gin.Context) (graph.Graph, error) {
 	graphTypeStr := c.Param("graphType")
 
 	graphType, err := strconv.Atoi(graphTypeStr)
+	if err != nil {
+		return nil, err
+	}
+
+	if graphType != int(graph.MATRIX) && graphType != int(graph.LIST) {
+		return nil, fmt.Errorf("Invalid graph type received. Expected: [0,1], received: %d", graphType)
+	}
+
+	// The body is the `data` field returned by /api/graph, streamed straight into the decoder.
+	body := http.MaxBytesReader(c.Writer, c.Request.Body, MAX_GRAPH_BODY_BYTES)
+	g, err := graph.ParseFromJson(body, graph.GraphType(graphType))
+	if err != nil {
+		return nil, err
+	}
+
+	return g, nil
+}
+
+func ParseToMermaid(c *gin.Context) {
+	g, err := parseGraph(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),
@@ -30,19 +50,9 @@ func ParseToMermaid(c *gin.Context) {
 		return
 	}
 
-	if graphType != int(graph.MATRIX) && graphType != int(graph.LIST) {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": fmt.Sprintf("Invalid graph type received. Expected: [0,1], received: %d", graphType),
-		})
-
-		return
-	}
-
-	// The body is the `data` field returned by /api/graph, streamed straight into the decoder.
-	body := http.MaxBytesReader(c.Writer, c.Request.Body, MAX_GRAPH_BODY_BYTES)
-	g, err := graph.ParseFromJson(body, graph.GraphType(graphType))
+	mermaid, err := g.ToMermaid()
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
+		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": err.Error(),
 		})
 
@@ -50,7 +60,7 @@ func ParseToMermaid(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"mermaid": g.ToMermaid(),
+		"mermaid": mermaid,
 	})
 }
 

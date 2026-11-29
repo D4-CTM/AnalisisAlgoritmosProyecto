@@ -33,21 +33,34 @@ func (al *AdjacencyList) Kind() GraphType {
 	return LIST
 }
 
-func (al *AdjacencyList) ToMermaid() string {
+func (al *AdjacencyList) ToMermaid() (string, error) {
+	v := al.VertCount
+	if uint64(len(al.List)) != uint64(v) {
+		return "", fmt.Errorf("The adjacency list has %d entries, expected %d vertices", len(al.List), v)
+	}
+
 	var b strings.Builder
-	writeMermaidHeader(&b, al.VertCount)
+	if err := writeMermaidHeader(&b, v); err != nil {
+		return "", err
+	}
 
 	for i, neighbors := range al.List {
 		// Sorted so the output is deterministic (map iteration order is random).
 		for _, j := range slices.Sorted(maps.Keys(neighbors)) {
+			if j >= v {
+				return "", fmt.Errorf("Vertex #%d references non-existent vertex #%d", i, j)
+			}
+
 			// Each undirected edge is stored twice; emit it once.
 			if j > uint32(i) {
-				writeMermaidEdge(&b, uint32(i), j, neighbors[j])
+				if err := writeMermaidEdge(&b, uint32(i), j, neighbors[j]); err != nil {
+					return "", err
+				}
 			}
 		}
 	}
 
-	return b.String()
+	return b.String(), nil
 }
 
 func parseAdjacencyList(dec *json.Decoder) (*AdjacencyList, error) {

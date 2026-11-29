@@ -50,21 +50,29 @@ func (am *AdjacencyMatrix) Neighboors(idx uint32) (iter.Seq2[uint32, float32], e
 	}, nil
 }
 
-func (am *AdjacencyMatrix) ToMermaid() string {
-	var b strings.Builder
-	writeMermaidHeader(&b, am.VertCount)
-
+func (am *AdjacencyMatrix) ToMermaid() (string, error) {
 	v := am.VertCount
+	if uint64(len(am.Matrix)) != uint64(v)*uint64(v) {
+		return "", fmt.Errorf("The adjacency matrix has %d cells, expected %d for %d vertices", len(am.Matrix), uint64(v)*uint64(v), v)
+	}
+
+	var b strings.Builder
+	if err := writeMermaidHeader(&b, v); err != nil {
+		return "", err
+	}
+
 	for i := range v {
 		// Only the upper triangle: the matrix is symmetric.
 		for j := i + 1; j < v; j++ {
 			if w := am.Matrix[i*v+j]; w != 0 {
-				writeMermaidEdge(&b, i, j, w)
+				if err := writeMermaidEdge(&b, i, j, w); err != nil {
+					return "", err
+				}
 			}
 		}
 	}
 
-	return b.String()
+	return b.String(), nil
 }
 
 func parseAdjacencyMatrix(dec *json.Decoder) (*AdjacencyMatrix, error) {
