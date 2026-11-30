@@ -17,7 +17,7 @@ func IsHamiltonian(c *gin.Context) {
 		return
 	}
 
-	isHam, err := hamiltonian.Solver(g)
+	isHam, dur, err := hamiltonian.Solver(g)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),
@@ -28,5 +28,6 @@ func IsHamiltonian(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{
 		"isHamiltonian": isHam,
+		"duration": dur.Abs().Milliseconds(),
 	})
 }

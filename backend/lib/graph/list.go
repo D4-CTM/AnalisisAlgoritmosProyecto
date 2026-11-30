@@ -33,6 +33,15 @@ func (al *AdjacencyList) Kind() GraphType {
 	return LIST
 }
 
+func (al *AdjacencyList) HasNeighboor(src uint32, target uint32) bool {
+	if src >= al.VertCount || target >= al.VertCount {
+		return false
+	}
+
+	_, ok := al.List[src][target]
+	return ok
+}
+
 func (al *AdjacencyList) ToMermaid() (string, error) {
 	v := al.VertCount
 	if uint64(len(al.List)) != uint64(v) {

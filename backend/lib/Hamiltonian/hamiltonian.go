@@ -3,6 +3,7 @@ package hamiltonian
 import (
 	"backend/lib/graph"
 	"fmt"
+	"time"
 )
 
 type _VisitorNode struct {
@@ -10,16 +11,16 @@ type _VisitorNode struct {
 	visited uint32
 }
 
-func Solver(g graph.Graph) (bool, error) {
+func Solver(g graph.Graph) (bool, time.Duration, error) {
 	var nodeA uint32 = 0
 	verts := g.Vertices()
 
 	if nodeA == verts {
-		return false, fmt.Errorf("Single node graph")
+		return false, 0, fmt.Errorf("Single node graph")
 	}
 
 	if verts < 3 {
-		return false, fmt.Errorf("Hamiltonian cycle graph's require at least 3 nodes")
+		return false, 0, fmt.Errorf("Hamiltonian cycle graph's require at least 3 nodes")
 	}
 
 	vA := _VisitorNode{
@@ -28,22 +29,22 @@ func Solver(g graph.Graph) (bool, error) {
 	}
 
 	visited := make([]bool, verts)
-	return solver(&vA, visited, g, verts)
+	visited[nodeA] = true
+	beg := time.Now()
+	solved, err := solver(&vA, visited, g, verts)
+	end := time.Now()
+
+	if err != nil {
+		return false, 0, err
+	}
+
+	dur := beg.Sub(end)
+	return solved, dur, err
 }
 
 func solver(head *_VisitorNode, visitMap []bool, g graph.Graph, verts uint32) (bool, error) {
 	if head.visited == verts {
-		n, err := g.Neighboors(head.idx)
-		if err != nil {
-			return false, err
-		}
-
-		for idx := range n {
-			if idx == 0 {
-				return true, nil
-			}
-		}
-		return false, nil
+		return g.HasNeighboor(head.idx, 0), nil
 	}
 	from := head.idx
 	neighboors, err := g.Neighboors(from)

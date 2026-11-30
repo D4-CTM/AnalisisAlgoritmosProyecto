@@ -28,8 +28,16 @@ func (am *AdjacencyMatrix) Data() any {
 	return am.Matrix
 }
 
-func (al *AdjacencyMatrix) Kind() GraphType {
+func (am *AdjacencyMatrix) Kind() GraphType {
 	return MATRIX
+}
+
+func (am *AdjacencyMatrix) HasNeighboor(src uint32, target uint32) bool {
+	if src >= am.VertCount || target >= am.VertCount {
+		return false
+	}
+
+	return am.Matrix[src*am.VertCount+target] > 0
 }
 
 func (am *AdjacencyMatrix) Neighboors(idx uint32) (iter.Seq2[uint32, float32], error) {

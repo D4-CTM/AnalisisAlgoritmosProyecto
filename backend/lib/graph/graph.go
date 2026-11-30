@@ -32,7 +32,9 @@ type Graph interface {
 	// Returns the implementation type: Matrix or List
 	Kind() GraphType
 	// Returns an iterator with the idx and weight of each node
-	Neighboors(idx uint32) (iter.Seq2[uint32, float32], error)
+	Neighboors(uint32) (iter.Seq2[uint32, float32], error)
+	// Check if it has the src (param 1) vert idx has the target (param 2) vert idx as a neighboor
+	HasNeighboor(uint32, uint32) bool
 	// Return a mermaid representation of the graph.
 	// Fails if the underlying structure is inconsistent with the vertex count or the output can't be written.
 	ToMermaid() (string, error)
