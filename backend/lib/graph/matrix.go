@@ -174,14 +174,14 @@ func createRandomAdjacencyMatrix(vertices, edges uint32) *AdjacencyMatrix {
 
 	data := make([]float32, vertices*vertices)
 
-	pairs := coverPairs(vertices)
-	for _, p := range pairs {
+	treeEdges := spanningTreeEdges(vertices)
+	for _, p := range treeEdges {
 		w := randF32(rand.IntN(8))
 		data[p[0]*vertices+p[1]] = w
 		data[p[1]*vertices+p[0]] = w
 	}
 
-	fillRandomMatrixEdges(data, vertices, edges-uint32(len(pairs)))
+	fillRandomMatrixEdges(data, vertices, edges-uint32(len(treeEdges)))
 
 	return &AdjacencyMatrix{
 		Matrix:    data,

@@ -190,14 +190,14 @@ func createRandomAdjacencyList(vertices, edges uint32) *AdjacencyList {
 		data[i] = make(map[uint32]float32)
 	}
 
-	pairs := coverPairs(vertices)
-	for _, p := range pairs {
+	treeEdges := spanningTreeEdges(vertices)
+	for _, p := range treeEdges {
 		w := randF32(rand.IntN(8))
 		data[p[0]][p[1]] = w
 		data[p[1]][p[0]] = w
 	}
 
-	fillRandomListEdges(data, edges-uint32(len(pairs)))
+	fillRandomListEdges(data, edges-uint32(len(treeEdges)))
 
 	return &AdjacencyList{
 		List:      data,

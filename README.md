@@ -17,7 +17,7 @@ By default it runs on `http://localhost:5461`.
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `POST` | `/api/graph/random` | Generate a random graph with no isolated vertices. |
+| `POST` | `/api/graph/random` | Generate a random connected graph. |
 | `POST` | `/api/graph/hamiltonian` | Generate a graph guaranteed to have a Hamiltonian cycle. |
 | `PUT` | `/api/graph/:graphType/hamiltonian` | Check whether a graph has a Hamiltonian cycle. |
 | `PUT` | `/api/graph/:graphType/mermaid` | Convert a graph into a Mermaid diagram. |
@@ -27,8 +27,8 @@ By default it runs on `http://localhost:5461`.
 Invalid input returns `400` with `{"error": "..."}`.
 
 ### `POST /api/graph/random`
-Generates a random undirected graph where every vertex has at least 1 edge (no isolated vertices).
-There is no guarantee the graph is connected or Hamiltonian.
+Generates a random undirected **connected** graph: there is a path between every pair of vertices, so no vertex or group of vertices is left apart from the rest.
+There is no guarantee the graph is Hamiltonian. It's built from a random spanning tree (`verts - 1` edges), then the remaining edges are added at random.
 
 Request body:
 ```json
@@ -39,7 +39,7 @@ Request body:
 }
 ```
 - `verts`: number of vertices (at least 2).
-- `edges`: number of edges. Must be `>= ceil(verts / 2)` and `<= verts * (verts - 1) / 2`.
+- `edges`: number of edges. Must be `>= verts - 1` and `<= verts * (verts - 1) / 2`.
 - `dfm` (Density For Matrix): if the graph's density (`2 * edges / (verts * (verts - 1))`) is greater than `dfm`, an adjacency matrix is used; otherwise an adjacency list. Must be `>= 0`.
 
 Response:

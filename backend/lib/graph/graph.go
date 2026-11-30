@@ -166,16 +166,16 @@ func CreateHamiltonianGraph(vertices, edges uint32, dfm float32) (Graph, error) 
 	return createHamiltonianAdjacencyList(vertices, edges), nil
 }
 
-// Creates a random graph with no isolated vertices (every vertex has at least 1 edge).
-// There is no guarantee the graph is connected or Hamiltonian.
+// Creates a random connected graph: there is a path between every pair of vertices, so no vertex or group
+// of vertices is left apart from the rest. There is no guarantee the graph is Hamiltonian.
 //
 // vertices: Amount of vertices the resulting graph will have (at least 2).
 //
-// edges: Amount of edges the resulting graph will have. Must be `>= ceil(vertices / 2)`.
+// edges: Amount of edges the resulting graph will have. Must be `>= vertices - 1`.
 //
 // dfm (Density For Matrix): If graph's density > `dfm` it will implement an AdjacencyMatrix instead of a AdjacencyList under the hood.
 func CreateRandomGraph(vertices, edges uint32, dfm float32) (Graph, error) {
-	matrix, err := useMatrix(vertices, edges, minCoverEdges(vertices), dfm)
+	matrix, err := useMatrix(vertices, edges, vertices-1, dfm)
 	if err != nil {
 		return nil, err
 	}
@@ -187,32 +187,22 @@ func CreateRandomGraph(vertices, edges uint32, dfm float32) (Graph, error) {
 	return createRandomAdjacencyList(vertices, edges), nil
 }
 
-// Smallest amount of edges that leaves no vertex isolated.
-func minCoverEdges(vertices uint32) uint32 {
-	return (vertices + 1) / 2
-}
-
-// Returns ceil(vertices / 2) random pairs that together touch every vertex exactly once,
-// except when `vertices` is odd: the last vertex is paired with a random other vertex.
-// The pairs are distinct, so they can be added as edges directly.
-func coverPairs(vertices uint32) [][2]uint32 {
+// Returns the `vertices - 1` edges of a random spanning tree, which connects every vertex.
+// Vertices are visited in a random order and each one is attached to a random, already visited vertex,
+// so the tree shape varies (paths, stars and everything in between) instead of always being a cycle.
+// The edges are distinct, so they can be added directly.
+func spanningTreeEdges(vertices uint32) [][2]uint32 {
 	perm := make([]uint32, vertices)
 	for i := range perm {
 		perm[i] = uint32(i)
 	}
 	rand.Shuffle(len(perm), func(i, j int) { perm[i], perm[j] = perm[j], perm[i] })
 
-	pairs := make([][2]uint32, 0, minCoverEdges(vertices))
-	for i := uint32(0); i+1 < vertices; i += 2 {
-		pairs = append(pairs, [2]uint32{perm[i], perm[i+1]})
+	edges := make([][2]uint32, 0, vertices-1)
+	for i := uint32(1); i < vertices; i++ {
+		parent := perm[rand.Uint32N(i)]
+		edges = append(edges, [2]uint32{perm[i], parent})
 	}
 
-	if vertices%2 == 1 {
-		// Any vertex other than the leftover one; its pair can't be repeated since the leftover had no edges.
-		last := perm[vertices-1]
-		other := perm[rand.Uint32N(vertices-1)]
-		pairs = append(pairs, [2]uint32{last, other})
-	}
-
-	return pairs
+	return edges
 }

@@ -181,18 +181,38 @@ func TestToMermaidInconsistentGraph(t *testing.T) {
 	}
 }
 
-func TestCreateRandomGraphNoIsolatedVertices(t *testing.T) {
+// Counts how many vertices are reachable from vertex 0.
+func reachableFromZero(t *testing.T, g Graph) uint32 {
+	t.Helper()
+	seen := make([]bool, g.Vertices())
+	seen[0] = true
+	stack := []uint32{0}
+	var count uint32 = 1
+	for len(stack) > 0 {
+		v := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		for n := range neighborsOf(t, g, v) {
+			if !seen[n] {
+				seen[n] = true
+				count++
+				stack = append(stack, n)
+			}
+		}
+	}
+	return count
+}
+
+func TestCreateRandomGraphConnected(t *testing.T) {
 	cases := []struct {
 		name         string
 		verts, edges uint32
 		dfm          float32
 	}{
-		{"min edges even list", 10, 5, 1},
-		{"min edges odd list", 11, 6, 1},
-		{"min edges odd matrix", 11, 6, 0},
+		{"tree list", 10, 9, 1},
+		{"tree matrix", 11, 10, 0},
 		{"two vertices", 2, 1, 0},
 		{"complete matrix", 6, 15, 0},
-		{"sparse list", 50, 40, 1},
+		{"sparse list", 50, 55, 1},
 	}
 
 	for _, tc := range cases {
@@ -203,13 +223,13 @@ func TestCreateRandomGraphNoIsolatedVertices(t *testing.T) {
 					t.Fatal(err)
 				}
 
+				if got := reachableFromZero(t, g); got != tc.verts {
+					t.Fatalf("graph is disconnected: only %d of %d vertices reachable from #0", got, tc.verts)
+				}
+
 				var degreeSum uint32
 				for i := range g.Vertices() {
-					deg := uint32(len(neighborsOf(t, g, i)))
-					if deg == 0 {
-						t.Fatalf("vertex #%d is isolated", i)
-					}
-					degreeSum += deg
+					degreeSum += uint32(len(neighborsOf(t, g, i)))
 				}
 
 				if degreeSum/2 != tc.edges || g.Edges() != tc.edges {
@@ -228,7 +248,7 @@ func TestCreateGraphValidation(t *testing.T) {
 		dfm          float32
 	}{
 		{"random one vertex", CreateRandomGraph, 1, 0, 0},
-		{"random too few edges", CreateRandomGraph, 11, 5, 0},
+		{"random too few edges", CreateRandomGraph, 11, 9, 0},
 		{"random too many edges", CreateRandomGraph, 5, 11, 0},
 		{"random negative dfm", CreateRandomGraph, 5, 5, -1},
 		{"hamiltonian two vertices", CreateHamiltonianGraph, 2, 1, 0},
