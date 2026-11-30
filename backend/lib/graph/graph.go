@@ -99,7 +99,7 @@ func writeDotFooter(w io.Writer) error {
 	return nil
 }
 
-// Parses the `data` field returned by `/api/graph` back into a Graph.
+// Parses the `data` field returned by `/api/graph/{random,hamiltonian}` back into a Graph.
 //
 // r: Reader with the raw JSON of the `data` field (e.g. a request body).
 //
@@ -116,33 +116,103 @@ func ParseFromJson(r io.Reader, gType GraphType) (Graph, error) {
 	}
 }
 
-// vertices: Amount of vertices the resulting graph will have.
-//
-// edges: Amount of edges the resulting graph will have.
-//
-// dfm (Density For Matrix): If graph's density > `d` it will implement an AdjacencyMatrix instead of a AdjacencyList under the hood.
-func CreateGraph(vertices, edges uint32, dfm float32) (Graph, error) {
+// Validates the shared parameters and returns whether the graph should be backed by an AdjacencyMatrix.
+// minEdges is the smallest edge count the generator can satisfy.
+func useMatrix(vertices, edges, minEdges uint32, dfm float32) (bool, error) {
 	if dfm < 0 {
-		return nil, fmt.Errorf("The dfm (Density For Matrix) value must be great or equal to 0")
+		return false, fmt.Errorf("The dfm (Density For Matrix) value must be great or equal to 0")
 	}
 
-	if vertices == 0 {
-		return nil, fmt.Errorf("The graph should have at least 1 vertex")
+	if vertices < 2 {
+		return false, fmt.Errorf("The graph should have at least 2 vertices")
 	}
 
-	if vertices > edges {
-		return nil, fmt.Errorf("The amount of edges must be great or equal to the amount of nodes")
+	if edges < minEdges {
+		return false, fmt.Errorf("The amount of edges must be great or equal to %d for %d vertices", minEdges, vertices)
 	}
 
-	if edges > (vertices*(vertices-1))/2 {
-		return nil, fmt.Errorf("There are more edges than the graph can handle: %d", edges)
+	maxEdges := uint64(vertices) * uint64(vertices-1) / 2
+	if uint64(edges) > maxEdges {
+		return false, fmt.Errorf("There are more edges than the graph can handle: %d (max %d)", edges, maxEdges)
 	}
 
-	density := float32(2*edges) / float32(vertices*(vertices-1))
+	density := float64(edges) / float64(maxEdges)
 	log.Printf("Density: %f", density)
-	if density > dfm {
+	return density > float64(dfm), nil
+}
+
+// Creates a graph that is guaranteed to be Hamiltonian: every vertex is first placed on a random-weighted
+// cycle 0 -> 1 -> ... -> n-1 -> 0 and the remaining edges are added at random.
+//
+// vertices: Amount of vertices the resulting graph will have (at least 3).
+//
+// edges: Amount of edges the resulting graph will have. Must be `>= vertices`.
+//
+// dfm (Density For Matrix): If graph's density > `dfm` it will implement an AdjacencyMatrix instead of a AdjacencyList under the hood.
+func CreateHamiltonianGraph(vertices, edges uint32, dfm float32) (Graph, error) {
+	if vertices < 3 {
+		return nil, fmt.Errorf("A Hamiltonian graph should have at least 3 vertices")
+	}
+
+	matrix, err := useMatrix(vertices, edges, vertices, dfm)
+	if err != nil {
+		return nil, err
+	}
+
+	if matrix {
+		return createHamiltonianAdjacencyMatrix(vertices, edges), nil
+	}
+
+	return createHamiltonianAdjacencyList(vertices, edges), nil
+}
+
+// Creates a random graph with no isolated vertices (every vertex has at least 1 edge).
+// There is no guarantee the graph is connected or Hamiltonian.
+//
+// vertices: Amount of vertices the resulting graph will have (at least 2).
+//
+// edges: Amount of edges the resulting graph will have. Must be `>= ceil(vertices / 2)`.
+//
+// dfm (Density For Matrix): If graph's density > `dfm` it will implement an AdjacencyMatrix instead of a AdjacencyList under the hood.
+func CreateRandomGraph(vertices, edges uint32, dfm float32) (Graph, error) {
+	matrix, err := useMatrix(vertices, edges, minCoverEdges(vertices), dfm)
+	if err != nil {
+		return nil, err
+	}
+
+	if matrix {
 		return createRandomAdjacencyMatrix(vertices, edges), nil
 	}
 
 	return createRandomAdjacencyList(vertices, edges), nil
+}
+
+// Smallest amount of edges that leaves no vertex isolated.
+func minCoverEdges(vertices uint32) uint32 {
+	return (vertices + 1) / 2
+}
+
+// Returns ceil(vertices / 2) random pairs that together touch every vertex exactly once,
+// except when `vertices` is odd: the last vertex is paired with a random other vertex.
+// The pairs are distinct, so they can be added as edges directly.
+func coverPairs(vertices uint32) [][2]uint32 {
+	perm := make([]uint32, vertices)
+	for i := range perm {
+		perm[i] = uint32(i)
+	}
+	rand.Shuffle(len(perm), func(i, j int) { perm[i], perm[j] = perm[j], perm[i] })
+
+	pairs := make([][2]uint32, 0, minCoverEdges(vertices))
+	for i := uint32(0); i+1 < vertices; i += 2 {
+		pairs = append(pairs, [2]uint32{perm[i], perm[i+1]})
+	}
+
+	if vertices%2 == 1 {
+		// Any vertex other than the leftover one; its pair can't be repeated since the leftover had no edges.
+		last := perm[vertices-1]
+		other := perm[rand.Uint32N(vertices-1)]
+		pairs = append(pairs, [2]uint32{last, other})
+	}
+
+	return pairs
 }

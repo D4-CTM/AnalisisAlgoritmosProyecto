@@ -15,8 +15,20 @@ By default it runs on `http://localhost:5461`.
 
 ## Endpoints
 
-### `POST /api/graph`
-Generates a random undirected graph.
+| Method | Path | Description |
+| --- | --- | --- |
+| `POST` | `/api/graph/random` | Generate a random graph with no isolated vertices. |
+| `POST` | `/api/graph/hamiltonian` | Generate a graph guaranteed to have a Hamiltonian cycle. |
+| `PUT` | `/api/graph/:graphType/hamiltonian` | Check whether a graph has a Hamiltonian cycle. |
+| `PUT` | `/api/graph/:graphType/mermaid` | Convert a graph into a Mermaid diagram. |
+| `PUT` | `/api/graph/:graphType/dot` | Convert a graph into a Graphviz `.dot` file. |
+| `GET` | `/api/alg/2`, `/api/alg/3` | Placeholders. |
+
+Invalid input returns `400` with `{"error": "..."}`.
+
+### `POST /api/graph/random`
+Generates a random undirected graph where every vertex has at least 1 edge (no isolated vertices).
+There is no guarantee the graph is connected or Hamiltonian.
 
 Request body:
 ```json
@@ -26,8 +38,8 @@ Request body:
   "dfm": 0.5
 }
 ```
-- `verts`: number of vertices (at least 1).
-- `edges`: number of edges. Must be `>= verts` and `<= verts * (verts - 1) / 2`.
+- `verts`: number of vertices (at least 2).
+- `edges`: number of edges. Must be `>= ceil(verts / 2)` and `<= verts * (verts - 1) / 2`.
 - `dfm` (Density For Matrix): if the graph's density (`2 * edges / (verts * (verts - 1))`) is greater than `dfm`, an adjacency matrix is used; otherwise an adjacency list. Must be `>= 0`.
 
 Response:
@@ -42,16 +54,49 @@ Response:
 
 Example:
 ```bash
-curl -X POST http://localhost:5461/api/graph \
+curl -X POST http://localhost:5461/api/graph/random \
   -H "Content-Type: application/json" \
   -d '{"verts": 5, "edges": 7, "dfm": 0.5}'
 ```
 
-### `POST /api/graph/:graphType/mermaid`
-Converts a graph into a [Mermaid](https://mermaid.js.org/) diagram.
+### `POST /api/graph/hamiltonian`
+Same request and response as `/api/graph/random`, but the graph is guaranteed to have a Hamiltonian cycle: every vertex is first placed on the cycle `0 -> 1 -> ... -> n-1 -> 0`, then the remaining edges are added at random.
 
-- `:graphType`: `0` (matrix) or `1` (list), i.e. the `kind` returned by `/api/graph`.
-- Body: the `data` field returned by `/api/graph` (max 32 MiB). The graph must be undirected (symmetric), with weights `> 0` and no self loops; a matrix must be square.
+- `verts`: at least 3.
+- `edges`: must be `>= verts` and `<= verts * (verts - 1) / 2`.
+
+Example:
+```bash
+curl -X POST http://localhost:5461/api/graph/hamiltonian \
+  -H "Content-Type: application/json" \
+  -d '{"verts": 5, "edges": 7, "dfm": 0.5}'
+```
+
+### Endpoints that take a graph
+The following endpoints all receive a graph produced by one of the generators above:
+
+- `:graphType`: `0` (matrix) or `1` (list), i.e. the `kind` returned by the generator.
+- Body: the `data` field returned by the generator (max 32 MiB). The graph must be undirected (symmetric), with weights `> 0` and no self loops; a matrix must be square.
+
+### `PUT /api/graph/:graphType/hamiltonian`
+Checks whether the graph has a Hamiltonian cycle (a cycle visiting every vertex exactly once). The graph needs at least 3 vertices.
+
+Response:
+```json
+{
+  "isHamiltonian": true
+}
+```
+
+Example:
+```bash
+curl -X PUT http://localhost:5461/api/graph/1/hamiltonian \
+  -H "Content-Type: application/json" \
+  -d '[{"1": 1, "2": 1}, {"0": 1, "2": 1}, {"0": 1, "1": 1}]'
+```
+
+### `PUT /api/graph/:graphType/mermaid`
+Converts a graph into a [Mermaid](https://mermaid.js.org/) diagram.
 
 Response:
 ```json
@@ -62,14 +107,25 @@ Response:
 
 Example:
 ```bash
-curl -X POST http://localhost:5461/api/graph/1/mermaid \
+curl -X PUT http://localhost:5461/api/graph/1/mermaid \
   -H "Content-Type: application/json" \
   -d '[{"1": 3.5}, {"0": 3.5}]'
 ```
 
+### `PUT /api/graph/:graphType/dot`
+Converts a graph into a [Graphviz](https://graphviz.org/) DOT file, returned as a `graph.dot` download (`text/vnd.graphviz`). Edge weights are shown as labels.
+
+Example:
+```bash
+curl -X PUT http://localhost:5461/api/graph/1/dot \
+  -H "Content-Type: application/json" \
+  -d '[{"1": 3.5}, {"0": 3.5}]' \
+  -o graph.dot
+dot -Tpng -o graph.png graph.dot
+```
+
 ### Placeholders
 These are not implemented yet and return `501 Not Implemented`:
-- `GET /api/alg/1`
 - `GET /api/alg/2`
 - `GET /api/alg/3`
 

@@ -21,10 +21,11 @@ func main() {
 	r.SetTrustedProxies([]string{"0.0.0.0"})
 
 	log.Println("Starting server...")
-	r.POST("/api/graph/:graphType/mermaid", routes.ParseToMermaid)
-	r.POST("/api/graph/:graphType/dot", routes.ParseToDot)
-	r.POST("/api/graph", routes.CreateGraph)
-	r.POST("/api/graph/:graphType/hamiltonian", routes.IsHamiltonian)
+	r.POST("/api/graph/hamiltonian", routes.CreateHamiltonianGraph)
+	r.POST("/api/graph/random", routes.CreateRandomGraph)
+	r.PUT("/api/graph/:graphType/hamiltonian", routes.IsHamiltonian)
+	r.PUT("/api/graph/:graphType/mermaid", routes.ParseToMermaid)
+	r.PUT("/api/graph/:graphType/dot", routes.ParseToDot)
 
 	r.GET("/api/alg/2", routes.Algorithm_2)
 	r.GET("/api/alg/3", routes.Algorithm_3)

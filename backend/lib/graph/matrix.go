@@ -149,7 +149,7 @@ func parseAdjacencyMatrix(dec *json.Decoder) (*AdjacencyMatrix, error) {
 	}, nil
 }
 
-func createRandomAdjacencyMatrix(vertices, edges uint32) *AdjacencyMatrix {
+func createHamiltonianAdjacencyMatrix(vertices, edges uint32) *AdjacencyMatrix {
 	log.Println("Creating: AdjacencyMatrix")
 
 	data := make([]float32, vertices*vertices)
@@ -160,7 +160,38 @@ func createRandomAdjacencyMatrix(vertices, edges uint32) *AdjacencyMatrix {
 		data[((i)%vertices)+((i+1)%vertices*vertices)] = next
 	}
 
-	remaining := edges - vertices
+	fillRandomMatrixEdges(data, vertices, edges-vertices)
+
+	return &AdjacencyMatrix{
+		Matrix:    data,
+		VertCount: vertices,
+		EdgeCount: edges,
+	}
+}
+
+func createRandomAdjacencyMatrix(vertices, edges uint32) *AdjacencyMatrix {
+	log.Println("Creating: AdjacencyMatrix")
+
+	data := make([]float32, vertices*vertices)
+
+	pairs := coverPairs(vertices)
+	for _, p := range pairs {
+		w := randF32(rand.IntN(8))
+		data[p[0]*vertices+p[1]] = w
+		data[p[1]*vertices+p[0]] = w
+	}
+
+	fillRandomMatrixEdges(data, vertices, edges-uint32(len(pairs)))
+
+	return &AdjacencyMatrix{
+		Matrix:    data,
+		VertCount: vertices,
+		EdgeCount: edges,
+	}
+}
+
+// Adds `remaining` new random edges between distinct, not yet connected vertices.
+func fillRandomMatrixEdges(data []float32, vertices, remaining uint32) {
 	for remaining > 0 {
 		row := rand.Uint32N(vertices)
 		col := rand.Uint32N(vertices)
@@ -177,11 +208,5 @@ func createRandomAdjacencyMatrix(vertices, edges uint32) *AdjacencyMatrix {
 		data[idx] = w
 		data[col*vertices+row] = w
 		remaining -= 1
-	}
-
-	return &AdjacencyMatrix{
-		Matrix:    data,
-		VertCount: vertices,
-		EdgeCount: edges,
 	}
 }

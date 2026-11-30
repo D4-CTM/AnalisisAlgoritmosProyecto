@@ -25,7 +25,8 @@ func IsHamiltonian(c *gin.Context) {
 
 		return
 	}
-	c.JSON(http.StatusNotImplemented, gin.H{
+
+	c.JSON(http.StatusOK, gin.H{
 		"isHamiltonian": isHam,
 	})
 }

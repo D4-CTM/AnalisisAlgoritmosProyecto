@@ -157,7 +157,7 @@ func (al *AdjacencyList) Neighboors(idx uint32) (iter.Seq2[uint32, float32], err
 	}, nil
 }
 
-func createRandomAdjacencyList(vertices, edges uint32) *AdjacencyList {
+func createHamiltonianAdjacencyList(vertices, edges uint32) *AdjacencyList {
 	log.Println("Creating: AdjacencyList")
 
 	data := make([]map[uint32]float32, vertices)
@@ -173,7 +173,42 @@ func createRandomAdjacencyList(vertices, edges uint32) *AdjacencyList {
 		data[next][i] = w
 	}
 
-	remaining := edges - vertices
+	fillRandomListEdges(data, edges-vertices)
+
+	return &AdjacencyList{
+		List:      data,
+		VertCount: vertices,
+		EdgeCount: edges,
+	}
+}
+
+func createRandomAdjacencyList(vertices, edges uint32) *AdjacencyList {
+	log.Println("Creating: AdjacencyList")
+
+	data := make([]map[uint32]float32, vertices)
+	for i := range vertices {
+		data[i] = make(map[uint32]float32)
+	}
+
+	pairs := coverPairs(vertices)
+	for _, p := range pairs {
+		w := randF32(rand.IntN(8))
+		data[p[0]][p[1]] = w
+		data[p[1]][p[0]] = w
+	}
+
+	fillRandomListEdges(data, edges-uint32(len(pairs)))
+
+	return &AdjacencyList{
+		List:      data,
+		VertCount: vertices,
+		EdgeCount: edges,
+	}
+}
+
+// Adds `remaining` new random edges between distinct, not yet connected vertices.
+func fillRandomListEdges(data []map[uint32]float32, remaining uint32) {
+	vertices := uint32(len(data))
 	for remaining > 0 {
 		vert := rand.Uint32N(vertices)
 		connected := rand.Uint32N(vertices)
@@ -190,11 +225,5 @@ func createRandomAdjacencyList(vertices, edges uint32) *AdjacencyList {
 		data[vert][connected] = weight
 		data[connected][vert] = weight
 		remaining -= 1
-	}
-
-	return &AdjacencyList{
-		List:      data,
-		VertCount: vertices,
-		EdgeCount: edges,
 	}
 }

@@ -2,6 +2,7 @@
 
 graphDir="graphs/"
 dfm=0.5
+graphStrategy="random"
 min=3
 max=100
 
@@ -19,6 +20,7 @@ for idx in $(seq 1 $1); do
 
     echo "[$vert:$edges]"
     hurl ./hurl/createGraph.hurl \
+        --variable strategy=$graphStrategy \
         --variable verts=$vert \
         --variable edges=$edges \
         --variable dfm=$dfm \

@@ -22,14 +22,17 @@ func TestParseFromJsonRoundTrip(t *testing.T) {
 		name         string
 		verts, edges uint32
 		dfm          float32
+		create       func(uint32, uint32, float32) (Graph, error)
 	}{
-		{"list", 10, 20, 1},
-		{"matrix", 10, 40, 0},
+		{"hamiltonian list", 10, 20, 1, CreateHamiltonianGraph},
+		{"hamiltonian matrix", 10, 40, 0, CreateHamiltonianGraph},
+		{"random list", 10, 20, 1, CreateRandomGraph},
+		{"random matrix", 10, 40, 0, CreateRandomGraph},
 	}
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			g, err := CreateGraph(tc.verts, tc.edges, tc.dfm)
+			g, err := tc.create(tc.verts, tc.edges, tc.dfm)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -173,6 +176,70 @@ func TestToMermaidInconsistentGraph(t *testing.T) {
 			}
 			if _, err := tc.g.ToDot(); err == nil {
 				t.Fatal("ToDot: expected error, got nil")
+			}
+		})
+	}
+}
+
+func TestCreateRandomGraphNoIsolatedVertices(t *testing.T) {
+	cases := []struct {
+		name         string
+		verts, edges uint32
+		dfm          float32
+	}{
+		{"min edges even list", 10, 5, 1},
+		{"min edges odd list", 11, 6, 1},
+		{"min edges odd matrix", 11, 6, 0},
+		{"two vertices", 2, 1, 0},
+		{"complete matrix", 6, 15, 0},
+		{"sparse list", 50, 40, 1},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			for range 200 {
+				g, err := CreateRandomGraph(tc.verts, tc.edges, tc.dfm)
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				var degreeSum uint32
+				for i := range g.Vertices() {
+					deg := uint32(len(neighborsOf(t, g, i)))
+					if deg == 0 {
+						t.Fatalf("vertex #%d is isolated", i)
+					}
+					degreeSum += deg
+				}
+
+				if degreeSum/2 != tc.edges || g.Edges() != tc.edges {
+					t.Fatalf("expected %d edges, got %d (reported %d)", tc.edges, degreeSum/2, g.Edges())
+				}
+			}
+		})
+	}
+}
+
+func TestCreateGraphValidation(t *testing.T) {
+	cases := []struct {
+		name         string
+		create       func(uint32, uint32, float32) (Graph, error)
+		verts, edges uint32
+		dfm          float32
+	}{
+		{"random one vertex", CreateRandomGraph, 1, 0, 0},
+		{"random too few edges", CreateRandomGraph, 11, 5, 0},
+		{"random too many edges", CreateRandomGraph, 5, 11, 0},
+		{"random negative dfm", CreateRandomGraph, 5, 5, -1},
+		{"hamiltonian two vertices", CreateHamiltonianGraph, 2, 1, 0},
+		{"hamiltonian too few edges", CreateHamiltonianGraph, 10, 9, 0},
+		{"hamiltonian too many edges", CreateHamiltonianGraph, 5, 11, 0},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := tc.create(tc.verts, tc.edges, tc.dfm); err == nil {
+				t.Fatal("expected error, got nil")
 			}
 		})
 	}

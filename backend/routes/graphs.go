@@ -30,7 +30,7 @@ func parseGraph(c *gin.Context) (graph.Graph, error) {
 		return nil, fmt.Errorf("Invalid graph type received. Expected: [0,1], received: %d", graphType)
 	}
 
-	// The body is the `data` field returned by /api/graph, streamed straight into the decoder.
+	// The body is the `data` field returned by /api/graph/{random,hamiltonian}, streamed straight into the decoder.
 	body := http.MaxBytesReader(c.Writer, c.Request.Body, MAX_GRAPH_BODY_BYTES)
 	g, err := graph.ParseFromJson(body, graph.GraphType(graphType))
 	if err != nil {
@@ -88,7 +88,8 @@ func ParseToDot(c *gin.Context) {
 	c.Data(http.StatusOK, "text/vnd.graphviz; charset=utf-8", []byte(dot))
 }
 
-func CreateGraph(c *gin.Context) {
+// Shared handler body: binds the request and responds with the graph built by `create`.
+func createGraph(c *gin.Context, create func(vertices, edges uint32, dfm float32) (graph.Graph, error)) {
 	var rhc PostCreateGraph
 	if err := c.BindJSON(&rhc); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
@@ -98,9 +99,9 @@ func CreateGraph(c *gin.Context) {
 		return
 	}
 
-	g, err := graph.CreateGraph(rhc.Verts, rhc.Edges, float32(rhc.Dfm))
+	g, err := create(rhc.Verts, rhc.Edges, rhc.Dfm)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
+		c.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),
 		})
 
@@ -111,4 +112,14 @@ func CreateGraph(c *gin.Context) {
 		"kind": g.Kind(),
 		"data": g.Data(),
 	})
+}
+
+// Creates a graph that is guaranteed to have a Hamiltonian cycle.
+func CreateHamiltonianGraph(c *gin.Context) {
+	createGraph(c, graph.CreateHamiltonianGraph)
+}
+
+// Creates a random graph with no isolated vertices and no Hamiltonian guarantee.
+func CreateRandomGraph(c *gin.Context) {
+	createGraph(c, graph.CreateRandomGraph)
 }
