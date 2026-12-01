@@ -26,8 +26,8 @@ func parseGraph(c *gin.Context) (graph.Graph, error) {
 		return nil, err
 	}
 
-	if graphType != int(graph.MATRIX) && graphType != int(graph.LIST) {
-		return nil, fmt.Errorf("Invalid graph type received. Expected: [0,1], received: %d", graphType)
+	if graphType < int(graph.MATRIX) || graphType > int(graph.BIT_MAP) {
+		return nil, fmt.Errorf("Invalid graph type received. Expected: [0,2], received: %d", graphType)
 	}
 
 	// The body is the `data` field returned by /api/graph/{random,hamiltonian}, streamed straight into the decoder.
@@ -35,6 +35,11 @@ func parseGraph(c *gin.Context) (graph.Graph, error) {
 	g, err := graph.ParseFromJson(body, graph.GraphType(graphType))
 	if err != nil {
 		return nil, err
+	}
+
+	// `?useBitmap=true` swaps the parsed matrix/list for an unweighted bitmap with the same connections.
+	if useBitmap, _ := strconv.ParseBool(c.Query("useBitmap")); useBitmap {
+		return graph.ToBitMap(g)
 	}
 
 	return g, nil
@@ -89,7 +94,27 @@ func ParseToDot(c *gin.Context) {
 }
 
 // Shared handler body: binds the request and responds with the graph built by `create`.
-func createGraph(c *gin.Context, create func(vertices, edges uint32, dfm float32) (graph.Graph, error)) {
+//
+// `?type=[matrix|list|bitmap]` skips the density calculation (`dfm` is ignored) and builds that kind with `createOfKind`.
+// It's the only way to create a bitmap.
+func createGraph(
+	c *gin.Context,
+	create func(vertices, edges uint32, dfm float32) (graph.Graph, error),
+	createOfKind func(vertices, edges uint32, kind graph.GraphType) (graph.Graph, error),
+) {
+	typeStr, hasType := c.GetQuery("type")
+	var kind graph.GraphType
+	if hasType {
+		var err error
+		if kind, err = graph.ParseGraphType(typeStr); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{
+				"error": err.Error(),
+			})
+
+			return
+		}
+	}
+
 	var rhc PostCreateGraph
 	if err := c.BindJSON(&rhc); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
@@ -99,7 +124,14 @@ func createGraph(c *gin.Context, create func(vertices, edges uint32, dfm float32
 		return
 	}
 
-	g, err := create(rhc.Verts, rhc.Edges, rhc.Dfm)
+	var g graph.Graph
+	var err error
+	if hasType {
+		g, err = createOfKind(rhc.Verts, rhc.Edges, kind)
+	} else {
+		g, err = create(rhc.Verts, rhc.Edges, rhc.Dfm)
+	}
+
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),
@@ -116,10 +148,10 @@ func createGraph(c *gin.Context, create func(vertices, edges uint32, dfm float32
 
 // Creates a graph that is guaranteed to have a Hamiltonian cycle.
 func CreateHamiltonianGraph(c *gin.Context) {
-	createGraph(c, graph.CreateHamiltonianGraph)
+	createGraph(c, graph.CreateHamiltonianGraph, graph.CreateHamiltonianGraphOfKind)
 }
 
 // Creates a random graph with no isolated vertices and no Hamiltonian guarantee.
 func CreateRandomGraph(c *gin.Context) {
-	createGraph(c, graph.CreateRandomGraph)
+	createGraph(c, graph.CreateRandomGraph, graph.CreateRandomGraphOfKind)
 }

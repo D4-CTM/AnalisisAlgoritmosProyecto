@@ -11,6 +11,17 @@ import (
 	"strconv"
 )
 
+// Drops the values of a key/value iterator.
+func keysOf[K, V any](seq iter.Seq2[K, V]) iter.Seq[K] {
+	return func(yield func(K) bool) {
+		for k := range seq {
+			if !yield(k) {
+				return
+			}
+		}
+	}
+}
+
 func randF32(zeroes int) float32 {
 	return float32(math.Pow10(zeroes)) * (rand.Float32() + 0.1)
 }
@@ -20,6 +31,7 @@ type GraphType uint8
 const (
 	MATRIX GraphType = iota
 	LIST
+	BIT_MAP
 )
 
 type Graph interface {
@@ -29,10 +41,13 @@ type Graph interface {
 	Edges() uint32
 	// Returns underlying structure used to represent the graph
 	Data() any
-	// Returns the implementation type: Matrix or List
+	// Returns the implementation type: Matrix, List or BitMap
 	Kind() GraphType
-	// Returns an iterator with the idx and weight of each node. Verifies the vertex has more than (> req) the second parameter
-	Neighboors(uint32, int) (iter.Seq2[uint32, float32], error)
+	// Returns an iterator with the idx and weight of each neighboor. Verifies the vertex has more than (> req) the second parameter.
+	// Fails on graphs that don't store weights (BitMapGraph).
+	WeightedNeighboors(uint32, int) (iter.Seq2[uint32, float32], error)
+	// Returns an iterator with the idx of each neighboor. Verifies the vertex has more than (> req) the second parameter
+	UnweightedNeighboors(uint32, int) (iter.Seq[uint32], error)
 	// Check if it has the src (param 1) vert idx has the target (param 2) vert idx as a neighboor
 	HasNeighboor(uint32, uint32) bool
 	// Return a mermaid representation of the graph.
@@ -67,6 +82,15 @@ func writeMermaidEdge(w io.Writer, from, to uint32, weight float32) error {
 	return nil
 }
 
+// Writes an undirected edge between `from` and `to` with no weight label.
+func writeMermaidUnweightedEdge(w io.Writer, from, to uint32) error {
+	if _, err := fmt.Fprintf(w, "    n%d --- n%d\n", from, to); err != nil {
+		return fmt.Errorf("Failed to write mermaid edge (%d, %d): %w", from, to, err)
+	}
+
+	return nil
+}
+
 // Opens an undirected DOT graph and writes one circle node per vertex, so isolated vertices are still rendered.
 func writeDotHeader(w io.Writer, vertices uint32) error {
 	if _, err := io.WriteString(w, "graph G {\n    node [shape=circle];\n"); err != nil {
@@ -92,6 +116,15 @@ func writeDotEdge(w io.Writer, from, to uint32, weight float32) error {
 	return nil
 }
 
+// Writes an undirected edge between `from` and `to` with no weight label.
+func writeDotUnweightedEdge(w io.Writer, from, to uint32) error {
+	if _, err := fmt.Fprintf(w, "    n%d -- n%d;\n", from, to); err != nil {
+		return fmt.Errorf("Failed to write dot edge (%d, %d): %w", from, to, err)
+	}
+
+	return nil
+}
+
 // Closes the DOT graph opened by writeDotHeader.
 func writeDotFooter(w io.Writer) error {
 	if _, err := io.WriteString(w, "}\n"); err != nil {
@@ -105,7 +138,8 @@ func writeDotFooter(w io.Writer) error {
 //
 // r: Reader with the raw JSON of the `data` field (e.g. a request body).
 //
-// gType: How `data` is encoded. MATRIX = flat row-major []float32, LIST = []map[uint32]float32.
+// gType: How `data` is encoded. MATRIX = flat row-major []float32, LIST = []map[uint32]float32,
+// BIT_MAP = flat row-major []uint64 bitset with ceil(vertices/64) words per row.
 func ParseFromJson(r io.Reader, gType GraphType) (Graph, error) {
 	dec := json.NewDecoder(r)
 	switch gType {
@@ -113,9 +147,30 @@ func ParseFromJson(r io.Reader, gType GraphType) (Graph, error) {
 		return parseAdjacencyMatrix(dec)
 	case LIST:
 		return parseAdjacencyList(dec)
+	case BIT_MAP:
+		return parseBitMap(dec)
 	default:
-		return nil, fmt.Errorf("Invalid graph type: %d. Expected: [0,1]", gType)
+		return nil, fmt.Errorf("Invalid graph type: %d. Expected: [0,2]", gType)
 	}
+}
+
+// Validates the vertex/edge counts shared by every generator.
+// minEdges is the smallest edge count the generator can satisfy.
+func validateGraphParams(vertices, edges, minEdges uint32) error {
+	if vertices < 2 {
+		return fmt.Errorf("The graph should have at least 2 vertices")
+	}
+
+	if edges < minEdges {
+		return fmt.Errorf("The amount of edges must be great or equal to %d for %d vertices", minEdges, vertices)
+	}
+
+	maxEdges := uint64(vertices) * uint64(vertices-1) / 2
+	if uint64(edges) > maxEdges {
+		return fmt.Errorf("There are more edges than the graph can handle: %d (max %d)", edges, maxEdges)
+	}
+
+	return nil
 }
 
 // Validates the shared parameters and returns whether the graph should be backed by an AdjacencyMatrix.
@@ -125,19 +180,11 @@ func useMatrix(vertices, edges, minEdges uint32, dfm float32) (bool, error) {
 		return false, fmt.Errorf("The dfm (Density For Matrix) value must be great or equal to 0")
 	}
 
-	if vertices < 2 {
-		return false, fmt.Errorf("The graph should have at least 2 vertices")
-	}
-
-	if edges < minEdges {
-		return false, fmt.Errorf("The amount of edges must be great or equal to %d for %d vertices", minEdges, vertices)
+	if err := validateGraphParams(vertices, edges, minEdges); err != nil {
+		return false, err
 	}
 
 	maxEdges := uint64(vertices) * uint64(vertices-1) / 2
-	if uint64(edges) > maxEdges {
-		return false, fmt.Errorf("There are more edges than the graph can handle: %d (max %d)", edges, maxEdges)
-	}
-
 	density := float64(edges) / float64(maxEdges)
 	log.Printf("Density: %f", density)
 	return density > float64(dfm), nil
@@ -161,11 +208,35 @@ func CreateHamiltonianGraph(vertices, edges uint32, dfm float32) (Graph, error) 
 		return nil, err
 	}
 
-	if matrix {
-		return createHamiltonianAdjacencyMatrix(vertices, edges), nil
+	return newHamiltonianGraph(vertices, edges, densityKind(matrix))
+}
+
+// Same as CreateHamiltonianGraph, but skips the density calculation and builds the requested `kind`.
+// This is the only way to create a BitMapGraph, which stores the connections without weights.
+func CreateHamiltonianGraphOfKind(vertices, edges uint32, kind GraphType) (Graph, error) {
+	if vertices < 3 {
+		return nil, fmt.Errorf("A Hamiltonian graph should have at least 3 vertices")
 	}
 
-	return createHamiltonianAdjacencyList(vertices, edges), nil
+	if err := validateGraphParams(vertices, edges, vertices); err != nil {
+		return nil, err
+	}
+
+	return newHamiltonianGraph(vertices, edges, kind)
+}
+
+// Builds a Hamiltonian graph of the given kind. Parameters must already be validated.
+func newHamiltonianGraph(vertices, edges uint32, kind GraphType) (Graph, error) {
+	switch kind {
+	case MATRIX:
+		return createHamiltonianAdjacencyMatrix(vertices, edges), nil
+	case LIST:
+		return createHamiltonianAdjacencyList(vertices, edges), nil
+	case BIT_MAP:
+		return createHamiltonianBitMapGraph(vertices, edges), nil
+	default:
+		return nil, fmt.Errorf("Invalid graph type: %d. Expected: [0,2]", kind)
+	}
 }
 
 // Creates a random connected graph: there is a path between every pair of vertices, so no vertex or group
@@ -182,11 +253,54 @@ func CreateRandomGraph(vertices, edges uint32, dfm float32) (Graph, error) {
 		return nil, err
 	}
 
-	if matrix {
-		return createRandomAdjacencyMatrix(vertices, edges), nil
+	return newRandomGraph(vertices, edges, densityKind(matrix))
+}
+
+// Same as CreateRandomGraph, but skips the density calculation and builds the requested `kind`.
+// This is the only way to create a BitMapGraph, which stores the connections without weights.
+func CreateRandomGraphOfKind(vertices, edges uint32, kind GraphType) (Graph, error) {
+	if err := validateGraphParams(vertices, edges, vertices-1); err != nil {
+		return nil, err
 	}
 
-	return createRandomAdjacencyList(vertices, edges), nil
+	return newRandomGraph(vertices, edges, kind)
+}
+
+// Builds a random connected graph of the given kind. Parameters must already be validated.
+func newRandomGraph(vertices, edges uint32, kind GraphType) (Graph, error) {
+	switch kind {
+	case MATRIX:
+		return createRandomAdjacencyMatrix(vertices, edges), nil
+	case LIST:
+		return createRandomAdjacencyList(vertices, edges), nil
+	case BIT_MAP:
+		return createRandomBitMapGraph(vertices, edges), nil
+	default:
+		return nil, fmt.Errorf("Invalid graph type: %d. Expected: [0,2]", kind)
+	}
+}
+
+// Maps the result of useMatrix to the kind the density-based constructors build.
+func densityKind(matrix bool) GraphType {
+	if matrix {
+		return MATRIX
+	}
+
+	return LIST
+}
+
+// Maps a `type` query value to its GraphType: "matrix", "list" or "bitmap".
+func ParseGraphType(s string) (GraphType, error) {
+	switch s {
+	case "matrix":
+		return MATRIX, nil
+	case "list":
+		return LIST, nil
+	case "bitmap":
+		return BIT_MAP, nil
+	default:
+		return 0, fmt.Errorf("Invalid graph type %q. Expected: matrix, list or bitmap", s)
+	}
 }
 
 // Returns the `vertices - 1` edges of a random spanning tree, which connects every vertex.

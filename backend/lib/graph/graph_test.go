@@ -4,17 +4,27 @@ import (
 	"bytes"
 	"encoding/json"
 	"maps"
+	"slices"
 	"strings"
 	"testing"
 )
 
 func neighborsOf(t *testing.T, g Graph, i uint32) map[uint32]float32 {
 	t.Helper()
-	seq, err := g.Neighboors(i)
+	seq, err := g.WeightedNeighboors(i, -1)
 	if err != nil {
 		t.Fatal(err)
 	}
 	return maps.Collect(seq)
+}
+
+func unweightedNeighborsOf(t *testing.T, g Graph, i uint32) []uint32 {
+	t.Helper()
+	seq, err := g.UnweightedNeighboors(i, -1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return slices.Sorted(seq)
 }
 
 func TestParseFromJsonRoundTrip(t *testing.T) {
@@ -191,7 +201,7 @@ func reachableFromZero(t *testing.T, g Graph) uint32 {
 	for len(stack) > 0 {
 		v := stack[len(stack)-1]
 		stack = stack[:len(stack)-1]
-		for n := range neighborsOf(t, g, v) {
+		for _, n := range unweightedNeighborsOf(t, g, v) {
 			if !seen[n] {
 				seen[n] = true
 				count++

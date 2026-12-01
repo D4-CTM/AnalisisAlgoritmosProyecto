@@ -40,7 +40,16 @@ func (am *AdjacencyMatrix) HasNeighboor(src uint32, target uint32) bool {
 	return am.Matrix[src*am.VertCount+target] > 0
 }
 
-func (am *AdjacencyMatrix) Neighboors(idx uint32, req int) (iter.Seq2[uint32, float32], error) {
+func (am *AdjacencyMatrix) UnweightedNeighboors(idx uint32, req int) (iter.Seq[uint32], error) {
+	seq, err := am.WeightedNeighboors(idx, req)
+	if err != nil {
+		return nil, err
+	}
+
+	return keysOf(seq), nil
+}
+
+func (am *AdjacencyMatrix) WeightedNeighboors(idx uint32, req int) (iter.Seq2[uint32, float32], error) {
 	if idx >= am.VertCount {
 		return nil, fmt.Errorf("Vertex #%d doesn't exist. Current vertex count: %d", idx, am.VertCount)
 	}
