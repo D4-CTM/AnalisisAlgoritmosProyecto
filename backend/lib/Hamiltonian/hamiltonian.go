@@ -6,75 +6,27 @@ import (
 	"time"
 )
 
-type _VisitorNode struct {
-	idx     uint32
-	visited uint32
+// Reports whether a graph has a Hamiltonian cycle and how long the search took.
+type SolverFunc func(graph.Graph) (bool, time.Duration, error)
+
+// Version used when the request doesn't name one.
+const DEFAULT_VERSION = "v2"
+
+var solvers = map[string]SolverFunc{
+	"v1": SolverV1,
+	"v2": SolverV2,
 }
 
-func Solver(g graph.Graph) (bool, time.Duration, error) {
-	var nodeA uint32 = 0
-	verts := g.Vertices()
-
-	if nodeA == verts-1 {
-		return false, 0, fmt.Errorf("Single node graph")
+// Returns the solver for `version` ("v1" or "v2"). An empty string selects DEFAULT_VERSION.
+func GetSolver(version string) (SolverFunc, error) {
+	if version == "" {
+		version = DEFAULT_VERSION
 	}
 
-	if verts < 3 {
-		return false, 0, fmt.Errorf("Hamiltonian cycle graph's require at least 3 nodes")
+	solve, ok := solvers[version]
+	if !ok {
+		return nil, fmt.Errorf("Invalid solver version %q. Expected: v1 or v2", version)
 	}
 
-	vA := _VisitorNode{
-		idx:     nodeA,
-		visited: 1,
-	}
-
-	vB := _VisitorNode{
-		idx:     0,
-		visited: 0,
-	}
-
-	visited := make([]bool, verts)
-	visited[vA.idx] = true
-
-	beg := time.Now()
-	solved, err := solver(&vA, &vB, visited, g, verts)
-	dur := time.Since(beg)
-
-	if err != nil {
-		return false, 0, err
-	}
-
-	return solved, dur, err
-}
-
-func solver(head, tail *_VisitorNode, visitMap []bool, g graph.Graph, verts uint32) (bool, error) {
-	if (head.visited + tail.visited) == verts {
-		return g.HasNeighboor(head.idx, tail.idx), nil
-	}
-	from := head.idx
-	neighboors, err := g.UnweightedNeighboors(from, 1)
-
-	if err != nil {
-		return false, err
-	}
-
-	for idx := range neighboors {
-		if visitMap[idx] {
-			continue
-		}
-
-		visitMap[idx] = true
-		head.idx = idx
-		head.visited += 1
-
-		if ok, err := solver(tail, head, visitMap, g, verts); err != nil || ok {
-			return ok, err
-		}
-
-		visitMap[idx] = false
-		head.visited -= 1
-		head.idx = from
-	}
-
-	return false, nil
+	return solve, nil
 }

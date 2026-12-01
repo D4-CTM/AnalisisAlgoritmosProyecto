@@ -19,7 +19,7 @@ By default it runs on `http://localhost:5461`.
 | --- | --- | --- |
 | `POST` | `/api/graph/random` | Generate a random connected graph. |
 | `POST` | `/api/graph/hamiltonian` | Generate a graph guaranteed to have a Hamiltonian cycle. |
-| `PUT` | `/api/graph/:graphType/hamiltonian` | Check whether a graph has a Hamiltonian cycle and how long it took. |
+| `PUT` | `/api/graph/:graphType/hamiltonian[/:version]` | Check whether a graph has a Hamiltonian cycle and how long it took. |
 | `PUT` | `/api/graph/:graphType/mermaid` | Convert a graph into a Mermaid diagram. |
 | `PUT` | `/api/graph/:graphType/dot` | Convert a graph into a Graphviz `.dot` file. |
 | `GET` | `/api/alg/2`, `/api/alg/3` | Placeholders. |
@@ -104,14 +104,19 @@ The following endpoints all receive a graph produced by one of the generators ab
 - Body: the `data` field returned by the generator (max 32 MiB). The graph must be undirected (symmetric), with weights `> 0` and no self loops; a matrix must be square, and a bitmap's length must match `verts * ceil(verts / 64)`.
 - `?useBitmap=true` (optional): converts a matrix or list into a bitmap after parsing it, dropping the weights. Useful to run the solver on a graph you already have in another format.
 
-### `PUT /api/graph/:graphType/hamiltonian`
+### `PUT /api/graph/:graphType/hamiltonian[/:version]`
 Checks whether the graph has a Hamiltonian cycle (a cycle visiting every vertex exactly once). The graph needs at least 3 vertices.
 Weights are ignored, so the solver behaves the same on every graph type.
+
+`:version` (optional) picks the solver. Anything else returns `400`.
+- `v2` (default): converts the graph to a bitmap and backtracks over it directly. Fails up front if any vertex has 1 or fewer edges.
+- `v1`: the original backtracking over the generic graph interface. Kept for comparison: it's roughly 13–25x slower.
 
 Response:
 ```json
 {
   "isHamiltonian": true,
+  "version": "v2",
   "duration": {
     "nanoseconds": 7694,
     "microseconds": 7,
@@ -119,7 +124,8 @@ Response:
   }
 }
 ```
-- `duration`: time spent in the solver only (parsing the request isn't counted).
+- `version`: the solver that ran.
+- `duration`: time spent in the solver only (parsing the request and v2's bitmap conversion aren't counted).
 
 Example:
 ```bash
@@ -127,8 +133,8 @@ curl -X PUT http://localhost:5461/api/graph/1/hamiltonian \
   -H "Content-Type: application/json" \
   -d '[{"1": 1, "2": 1}, {"0": 1, "2": 1}, {"0": 1, "1": 1}]'
 
-# Same triangle as a bitmap: vertex 0 -> bits 1,2 (6), vertex 1 -> bits 0,2 (5), vertex 2 -> bits 0,1 (3)
-curl -X PUT http://localhost:5461/api/graph/2/hamiltonian \
+# Same triangle as a bitmap: vertex 0 -> bits 1,2 (6), vertex 1 -> bits 0,2 (5), vertex 2 -> bits 0,1 (3), solved with v1
+curl -X PUT http://localhost:5461/api/graph/2/hamiltonian/v1 \
   -H "Content-Type: application/json" \
   -d '[6, 5, 3]'
 ```
