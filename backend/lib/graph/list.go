@@ -152,11 +152,16 @@ func parseAdjacencyList(dec *json.Decoder) (*AdjacencyList, error) {
 	}, nil
 }
 
-func (al *AdjacencyList) Neighboors(idx uint32) (iter.Seq2[uint32, float32], error) {
+func (al *AdjacencyList) Neighboors(idx uint32, req int) (iter.Seq2[uint32, float32], error) {
 	if idx >= al.VertCount {
 		return nil, fmt.Errorf("Vertex #%d doesn't exist. Current vertex count: %d", idx, al.VertCount)
 	}
 	m := al.List[idx]
+
+	if len(m) <= req {
+		return nil, fmt.Errorf("Vertex #%d needs more than %d edges", idx, req)
+	}
+
 	return func(yield func(uint32, float32) bool) {
 		for k, v := range m {
 			if !yield(k, v) {

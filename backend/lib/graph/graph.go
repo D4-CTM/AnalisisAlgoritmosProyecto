@@ -31,8 +31,8 @@ type Graph interface {
 	Data() any
 	// Returns the implementation type: Matrix or List
 	Kind() GraphType
-	// Returns an iterator with the idx and weight of each node
-	Neighboors(uint32) (iter.Seq2[uint32, float32], error)
+	// Returns an iterator with the idx and weight of each node. Verifies the vertex has more than (> req) the second parameter
+	Neighboors(uint32, int) (iter.Seq2[uint32, float32], error)
 	// Check if it has the src (param 1) vert idx has the target (param 2) vert idx as a neighboor
 	HasNeighboor(uint32, uint32) bool
 	// Return a mermaid representation of the graph.

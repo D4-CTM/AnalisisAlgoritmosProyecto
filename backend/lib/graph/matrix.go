@@ -40,13 +40,25 @@ func (am *AdjacencyMatrix) HasNeighboor(src uint32, target uint32) bool {
 	return am.Matrix[src*am.VertCount+target] > 0
 }
 
-func (am *AdjacencyMatrix) Neighboors(idx uint32) (iter.Seq2[uint32, float32], error) {
+func (am *AdjacencyMatrix) Neighboors(idx uint32, req int) (iter.Seq2[uint32, float32], error) {
 	if idx >= am.VertCount {
 		return nil, fmt.Errorf("Vertex #%d doesn't exist. Current vertex count: %d", idx, am.VertCount)
 	}
 
 	pos := idx * am.VertCount
 	row := am.Matrix[pos : pos+am.VertCount]
+
+	edges := 0
+	for _, col := range row {
+		if col > 0 {
+			edges += 1
+		}
+	}
+
+	if edges <= req {
+		return nil, fmt.Errorf("Vertex #%d needs more than %d edges", idx, req)
+	}
+
 	return func(yield func(uint32, float32) bool) {
 		for i, cell := range row {
 			if cell != 0 {

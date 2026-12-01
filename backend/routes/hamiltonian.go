@@ -28,6 +28,10 @@ func IsHamiltonian(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{
 		"isHamiltonian": isHam,
-		"duration": dur.Abs().Milliseconds(),
+		"duration": gin.H{
+			"nanoseconds":  dur.Nanoseconds(),
+			"microseconds": dur.Microseconds(),
+			"milliseconds": dur.Milliseconds(),
+		},
 	})
 }

@@ -15,7 +15,7 @@ func Solver(g graph.Graph) (bool, time.Duration, error) {
 	var nodeA uint32 = 0
 	verts := g.Vertices()
 
-	if nodeA == verts {
+	if nodeA == verts-1 {
 		return false, 0, fmt.Errorf("Single node graph")
 	}
 
@@ -28,26 +28,31 @@ func Solver(g graph.Graph) (bool, time.Duration, error) {
 		visited: 1,
 	}
 
+	vB := _VisitorNode{
+		idx:     0,
+		visited: 0,
+	}
+
 	visited := make([]bool, verts)
-	visited[nodeA] = true
+	visited[vA.idx] = true
+
 	beg := time.Now()
-	solved, err := solver(&vA, visited, g, verts)
-	end := time.Now()
+	solved, err := solver(&vA, &vB, visited, g, verts)
+	dur := time.Since(beg)
 
 	if err != nil {
 		return false, 0, err
 	}
 
-	dur := beg.Sub(end)
 	return solved, dur, err
 }
 
-func solver(head *_VisitorNode, visitMap []bool, g graph.Graph, verts uint32) (bool, error) {
-	if head.visited == verts {
-		return g.HasNeighboor(head.idx, 0), nil
+func solver(head, tail *_VisitorNode, visitMap []bool, g graph.Graph, verts uint32) (bool, error) {
+	if (head.visited + tail.visited) == verts {
+		return g.HasNeighboor(head.idx, tail.idx), nil
 	}
 	from := head.idx
-	neighboors, err := g.Neighboors(from)
+	neighboors, err := g.Neighboors(from, 1)
 
 	if err != nil {
 		return false, err
@@ -62,7 +67,7 @@ func solver(head *_VisitorNode, visitMap []bool, g graph.Graph, verts uint32) (b
 		head.idx = idx
 		head.visited += 1
 
-		if ok, err := solver(head, visitMap, g, verts); err != nil || ok {
+		if ok, err := solver(tail, head, visitMap, g, verts); err != nil || ok {
 			return ok, err
 		}
 
@@ -70,5 +75,6 @@ func solver(head *_VisitorNode, visitMap []bool, g graph.Graph, verts uint32) (b
 		head.visited -= 1
 		head.idx = from
 	}
+
 	return false, nil
 }
