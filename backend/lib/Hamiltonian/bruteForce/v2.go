@@ -1,7 +1,7 @@
 package bruteforce
 
 import (
-	"backend/lib/graph"
+	"backend/lib/structures/graphs/graph"
 	"fmt"
 	"math/bits"
 	"time"

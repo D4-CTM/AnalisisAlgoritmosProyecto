@@ -1,7 +1,7 @@
 package routes
 
 import (
-	"backend/lib/graph/bfs"
+	"backend/lib/structures/bfs"
 	"fmt"
 	"net/http"
 	"strconv"

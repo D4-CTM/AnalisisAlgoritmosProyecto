@@ -1,7 +1,7 @@
 package bfs
 
 import (
-	"backend/lib/graph"
+	"backend/lib/structures/graphs/graph"
 	"fmt"
 	"slices"
 	"strings"
