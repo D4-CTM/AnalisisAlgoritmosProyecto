@@ -10,7 +10,7 @@ var kinds = []graph.GraphType{graph.MATRIX, graph.LIST, graph.BIT_MAP}
 
 func neighborsOf(t *testing.T, g graph.Graph, i uint32) []uint32 {
 	t.Helper()
-	seq, err := g.UnweightedNeighboors(i, -1)
+	seq, _, err := g.UnweightedNeighboors(i, -1)
 	if err != nil {
 		t.Fatal(err)
 	}

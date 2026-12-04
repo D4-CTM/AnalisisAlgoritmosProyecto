@@ -37,18 +37,18 @@ func (am *AdjacencyMatrix) HasNeighboor(src uint32, target uint32) bool {
 	return am.Matrix[src*am.VertCount+target] > 0
 }
 
-func (am *AdjacencyMatrix) UnweightedNeighboors(idx uint32, req int) (iter.Seq[uint32], error) {
-	seq, err := am.WeightedNeighboors(idx, req)
+func (am *AdjacencyMatrix) UnweightedNeighboors(idx uint32, req int) (iter.Seq[uint32], uint32, error) {
+	seq, count, err := am.WeightedNeighboors(idx, req)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 
-	return keysOf(seq), nil
+	return keysOf(seq), count, nil
 }
 
-func (am *AdjacencyMatrix) WeightedNeighboors(idx uint32, req int) (iter.Seq2[uint32, float32], error) {
+func (am *AdjacencyMatrix) WeightedNeighboors(idx uint32, req int) (iter.Seq2[uint32, float32], uint32, error) {
 	if idx >= am.VertCount {
-		return nil, fmt.Errorf("Vertex #%d doesn't exist. Current vertex count: %d", idx, am.VertCount)
+		return nil, 0, fmt.Errorf("Vertex #%d doesn't exist. Current vertex count: %d", idx, am.VertCount)
 	}
 
 	pos := idx * am.VertCount
@@ -62,7 +62,7 @@ func (am *AdjacencyMatrix) WeightedNeighboors(idx uint32, req int) (iter.Seq2[ui
 	}
 
 	if edges <= req {
-		return nil, fmt.Errorf("Vertex #%d needs more than %d edges", idx, req)
+		return nil, 0, fmt.Errorf("Vertex #%d needs more than %d edges", idx, req)
 	}
 
 	return func(yield func(uint32, float32) bool) {
@@ -73,7 +73,7 @@ func (am *AdjacencyMatrix) WeightedNeighboors(idx uint32, req int) (iter.Seq2[ui
 				}
 			}
 		}
-	}, nil
+	}, uint32(edges), nil
 }
 
 func (am *AdjacencyMatrix) Weighted() bool {

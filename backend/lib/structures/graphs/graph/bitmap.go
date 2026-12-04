@@ -55,13 +55,13 @@ func (bmg *BitMapGraph) HasNeighboor(src uint32, target uint32) bool {
 	return bmg.row(src)[target/64]&(1<<(target%64)) != 0
 }
 
-func (bmg *BitMapGraph) WeightedNeighboors(uint32, int) (iter.Seq2[uint32, float32], error) {
-	return nil, fmt.Errorf("BitMapGraph doesn't store weights, use UnweightedNeighboors")
+func (bmg *BitMapGraph) WeightedNeighboors(uint32, int) (iter.Seq2[uint32, float32], uint32, error) {
+	return nil, 0, fmt.Errorf("BitMapGraph doesn't store weights, use UnweightedNeighboors")
 }
 
-func (bmg *BitMapGraph) UnweightedNeighboors(idx uint32, req int) (iter.Seq[uint32], error) {
+func (bmg *BitMapGraph) UnweightedNeighboors(idx uint32, req int) (iter.Seq[uint32], uint32, error) {
 	if idx >= bmg.VertCount {
-		return nil, fmt.Errorf("Vertex #%d doesn't exist. Current vertex count: %d", idx, bmg.VertCount)
+		return nil, 0, fmt.Errorf("Vertex #%d doesn't exist. Current vertex count: %d", idx, bmg.VertCount)
 	}
 	row := bmg.row(idx)
 
@@ -71,7 +71,7 @@ func (bmg *BitMapGraph) UnweightedNeighboors(idx uint32, req int) (iter.Seq[uint
 	}
 
 	if edges <= req {
-		return nil, fmt.Errorf("Vertex #%d needs more than %d edges", idx, req)
+		return nil, 0, fmt.Errorf("Vertex #%d needs more than %d edges", idx, req)
 	}
 
 	return func(yield func(uint32) bool) {
@@ -84,7 +84,7 @@ func (bmg *BitMapGraph) UnweightedNeighboors(idx uint32, req int) (iter.Seq[uint
 				word &= word - 1 // clear the lowest set bit
 			}
 		}
-	}, nil
+	}, uint32(edges), nil
 }
 
 func (bmg *BitMapGraph) Weighted() bool {
@@ -103,7 +103,7 @@ func (bmg *BitMapGraph) Validate() error {
 
 // Same as UnweightedNeighboors without the degree check. `idx` must be in range.
 func (bmg *BitMapGraph) neighbors(idx uint32) iter.Seq[uint32] {
-	seq, _ := bmg.UnweightedNeighboors(idx, -1)
+	seq, _, _ := bmg.UnweightedNeighboors(idx, -1)
 	return seq
 }
 
@@ -187,7 +187,7 @@ func ToBitMap(g Graph) (*BitMapGraph, error) {
 	data := make([]uint64, uint64(v)*uint64(w))
 
 	for i := range v {
-		neighbors, err := g.UnweightedNeighboors(i, -1)
+		neighbors, _, err := g.UnweightedNeighboors(i, -1)
 		if err != nil {
 			return nil, err
 		}

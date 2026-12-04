@@ -45,17 +45,17 @@ func TestBitMapNeighboors(t *testing.T) {
 		t.Fatalf("got %v, want %v", got, want)
 	}
 
-	if _, err := g.UnweightedNeighboors(0, 4); err == nil {
+	if _, _, err := g.UnweightedNeighboors(0, 4); err == nil {
 		t.Fatal("expected error when degree <= req")
 	}
-	if _, err := g.UnweightedNeighboors(0, 3); err != nil {
+	if _, _, err := g.UnweightedNeighboors(0, 3); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := g.UnweightedNeighboors(100, -1); err == nil {
+	if _, _, err := g.UnweightedNeighboors(100, -1); err == nil {
 		t.Fatal("expected error for out of range vertex")
 	}
 
-	if _, err := g.WeightedNeighboors(0, -1); err == nil {
+	if _, _, err := g.WeightedNeighboors(0, -1); err == nil {
 		t.Fatal("WeightedNeighboors should fail on a BitMapGraph")
 	}
 
@@ -64,7 +64,7 @@ func TestBitMapNeighboors(t *testing.T) {
 	}
 
 	// Early break must stop the iterator.
-	seq, _ := g.UnweightedNeighboors(0, -1)
+	seq, _, _ := g.UnweightedNeighboors(0, -1)
 	count := 0
 	for range seq {
 		count++

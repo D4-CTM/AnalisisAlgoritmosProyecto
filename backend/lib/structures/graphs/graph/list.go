@@ -95,23 +95,23 @@ func parseAdjacencyList(dec *json.Decoder) (*AdjacencyList, error) {
 	}, nil
 }
 
-func (al *AdjacencyList) UnweightedNeighboors(idx uint32, req int) (iter.Seq[uint32], error) {
-	seq, err := al.WeightedNeighboors(idx, req)
+func (al *AdjacencyList) UnweightedNeighboors(idx uint32, req int) (iter.Seq[uint32], uint32, error) {
+	seq, count, err := al.WeightedNeighboors(idx, req)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 
-	return keysOf(seq), nil
+	return keysOf(seq), count, nil
 }
 
-func (al *AdjacencyList) WeightedNeighboors(idx uint32, req int) (iter.Seq2[uint32, float32], error) {
+func (al *AdjacencyList) WeightedNeighboors(idx uint32, req int) (iter.Seq2[uint32, float32], uint32, error) {
 	if idx >= al.VertCount {
-		return nil, fmt.Errorf("Vertex #%d doesn't exist. Current vertex count: %d", idx, al.VertCount)
+		return nil, 0, fmt.Errorf("Vertex #%d doesn't exist. Current vertex count: %d", idx, al.VertCount)
 	}
 	m := al.List[idx]
-
+	
 	if len(m) <= req {
-		return nil, fmt.Errorf("Vertex #%d needs more than %d edges", idx, req)
+		return nil, 0, fmt.Errorf("Vertex #%d needs more than %d edges", idx, req)
 	}
 
 	return func(yield func(uint32, float32) bool) {
@@ -120,7 +120,7 @@ func (al *AdjacencyList) WeightedNeighboors(idx uint32, req int) (iter.Seq2[uint
 				return
 			}
 		}
-	}, nil
+	}, uint32(len(m)), nil
 }
 
 func newEmptyAdjacencyList(vertices uint32) *AdjacencyList {

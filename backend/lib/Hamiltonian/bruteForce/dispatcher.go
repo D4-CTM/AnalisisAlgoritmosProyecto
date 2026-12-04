@@ -7,18 +7,18 @@ import (
 )
 
 // Reports whether a graph has a Hamiltonian cycle and how long the search took.
-type SolverFunc func(graph.Graph) (bool, time.Duration, error)
+type BruteForceFunc func(graph.Graph) (bool, time.Duration, error)
 
 // Version used when the request doesn't name one.
 const DEFAULT_VERSION = "v2"
 
-var solvers = map[string]SolverFunc{
+var solvers = map[string]BruteForceFunc{
 	"v1": SolverV1,
 	"v2": SolverV2,
 }
 
 // Returns the solver for `version` ("v1" or "v2"). An empty string selects DEFAULT_VERSION.
-func GetSolver(version string) (SolverFunc, error) {
+func GetSolver(version string) (BruteForceFunc, error) {
 	if version == "" {
 		version = DEFAULT_VERSION
 	}

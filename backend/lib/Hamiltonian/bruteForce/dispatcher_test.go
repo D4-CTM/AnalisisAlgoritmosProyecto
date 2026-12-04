@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-var versions = map[string]SolverFunc{"v1": SolverV1, "v2": SolverV2}
+var versions = map[string]BruteForceFunc{"v1": SolverV1, "v2": SolverV2}
 
 // Builds an unweighted BitMapGraph from an edge list.
 func bitMapFromEdges(verts uint32, edges [][2]uint32) *graph.BitMapGraph {

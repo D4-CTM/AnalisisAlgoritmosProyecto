@@ -53,7 +53,7 @@ func solver(head, tail *_VisitorNode, visitMap []bool, g graph.Graph, verts uint
 		return g.HasNeighboor(head.idx, tail.idx), nil
 	}
 	from := head.idx
-	neighboors, err := g.UnweightedNeighboors(from, 1)
+	neighboors, _, err := g.UnweightedNeighboors(from, 1)
 
 	if err != nil {
 		return false, err

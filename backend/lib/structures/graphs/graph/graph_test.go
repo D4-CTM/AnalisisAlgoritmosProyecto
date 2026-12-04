@@ -12,7 +12,7 @@ import (
 
 func neighborsOf(t *testing.T, g Graph, i uint32) map[uint32]float32 {
 	t.Helper()
-	seq, err := g.WeightedNeighboors(i, -1)
+	seq, _, err := g.WeightedNeighboors(i, -1)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -21,7 +21,7 @@ func neighborsOf(t *testing.T, g Graph, i uint32) map[uint32]float32 {
 
 func unweightedNeighborsOf(t *testing.T, g Graph, i uint32) []uint32 {
 	t.Helper()
-	seq, err := g.UnweightedNeighboors(i, -1)
+	seq, _, err := g.UnweightedNeighboors(i, -1)
 	if err != nil {
 		t.Fatal(err)
 	}
