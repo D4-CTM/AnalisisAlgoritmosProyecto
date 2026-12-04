@@ -23,8 +23,8 @@ func main() {
 	log.Println("Starting server...")
 	r.POST("/api/graph/hamiltonian", routes.CreateHamiltonianGraph)
 	r.POST("/api/graph/random", routes.CreateRandomGraph)
-	r.PUT("/api/graph/:graphType/hamiltonian", routes.IsHamiltonian)
-	r.PUT("/api/graph/:graphType/hamiltonian/:version", routes.IsHamiltonian)
+	r.PUT("/api/graph/:graphType/hamiltonian", routes.BruteForceSolver)
+	r.PUT("/api/graph/:graphType/hamiltonian/:version", routes.BruteForceSolver)
 	r.PUT("/api/graph/:graphType/mermaid", routes.ParseToMermaid)
 	r.PUT("/api/graph/:graphType/dot", routes.ParseToDot)
 

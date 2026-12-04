@@ -1,20 +1,20 @@
 package routes
 
 import (
-	hamiltonian "backend/lib/Hamiltonian"
+	bf "backend/lib/Hamiltonian/bruteForce"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 )
 
 // `:version` picks the solver ("v1" or "v2"). Without it, hamiltonian.DEFAULT_VERSION is used.
-func IsHamiltonian(c *gin.Context) {
+func BruteForceSolver(c *gin.Context) {
 	version := c.Param("version")
 	if version == "" {
-		version = hamiltonian.DEFAULT_VERSION
+		version = bf.DEFAULT_VERSION
 	}
 
-	solve, err := hamiltonian.GetSolver(version)
+	solve, err := bf.GetSolver(version)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),

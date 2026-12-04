@@ -1,4 +1,4 @@
-package hamiltonian
+package bruteforce
 
 import (
 	"backend/lib/graph"
