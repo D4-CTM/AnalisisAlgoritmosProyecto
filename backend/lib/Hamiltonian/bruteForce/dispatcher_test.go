@@ -1,6 +1,7 @@
 package bruteforce
 
 import (
+	"backend/lib/structures/graphs/creator"
 	"backend/lib/structures/graphs/graph"
 	"testing"
 )
@@ -49,7 +50,7 @@ func bruteForce(g graph.Graph) bool {
 func TestSolverHamiltonianGraphs(t *testing.T) {
 	for _, kind := range []graph.GraphType{graph.MATRIX, graph.LIST, graph.BIT_MAP} {
 		for _, n := range []uint32{3, 10, 20} {
-			g, err := graph.CreateHamiltonianGraphOfKind(n, min(n+n/2, n*(n-1)/2), kind)
+			g, err := creator.Hamiltonian(n, min(n+n/2, n*(n-1)/2), kind)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -133,7 +134,7 @@ func TestGetSolver(t *testing.T) {
 
 func TestSolverMatchesBruteForce(t *testing.T) {
 	for range 200 {
-		g, err := graph.CreateRandomGraphOfKind(8, 12, graph.BIT_MAP)
+		g, err := creator.Random(8, 12, graph.BIT_MAP)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -141,8 +142,9 @@ func TestSolverMatchesBruteForce(t *testing.T) {
 		want := bruteForce(g)
 		for name, solve := range versions {
 			ok, _, err := solve(g)
+			// creator.Random guarantees every vertex has >= 2 edges, so the leaf early stop never triggers.
 			if err != nil {
-				continue // a vertex with 1 edge stops the search by design
+				t.Fatalf("%s: unexpected error %v for %v", name, err, g.Data())
 			}
 
 			if ok != want {

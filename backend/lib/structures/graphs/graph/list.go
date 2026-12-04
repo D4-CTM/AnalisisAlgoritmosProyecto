@@ -4,8 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"iter"
-	"log"
-	"math/rand/v2"
 )
 
 type AdjacencyList struct {
@@ -125,73 +123,26 @@ func (al *AdjacencyList) WeightedNeighboors(idx uint32, req int) (iter.Seq2[uint
 	}, nil
 }
 
-func createHamiltonianAdjacencyList(vertices, edges uint32) *AdjacencyList {
-	log.Println("Creating: AdjacencyList")
-
+func newEmptyAdjacencyList(vertices uint32) *AdjacencyList {
 	data := make([]map[uint32]float32, vertices)
-
-	for i := range vertices {
+	for i := range data {
 		data[i] = make(map[uint32]float32)
 	}
 
-	for i := range vertices {
-		next := (i + 1) % vertices
-		w := randF32(rand.IntN(8))
-		data[i][next] = w
-		data[next][i] = w
-	}
-
-	fillRandomListEdges(data, edges-vertices)
-
-	return &AdjacencyList{
-		List:      data,
-		VertCount: vertices,
-		EdgeCount: edges,
-	}
+	return &AdjacencyList{List: data, VertCount: vertices}
 }
 
-func createRandomAdjacencyList(vertices, edges uint32) *AdjacencyList {
-	log.Println("Creating: AdjacencyList")
-
-	data := make([]map[uint32]float32, vertices)
-	for i := range vertices {
-		data[i] = make(map[uint32]float32)
+func (al *AdjacencyList) AddEdge(a, b uint32, w float32) bool {
+	if a == b || a >= al.VertCount || b >= al.VertCount || w <= 0 {
+		return false
 	}
 
-	treeEdges := spanningTreeEdges(vertices)
-	for _, p := range treeEdges {
-		w := randF32(rand.IntN(8))
-		data[p[0]][p[1]] = w
-		data[p[1]][p[0]] = w
+	if _, ok := al.List[a][b]; ok {
+		return false
 	}
 
-	fillRandomListEdges(data, edges-uint32(len(treeEdges)))
-
-	return &AdjacencyList{
-		List:      data,
-		VertCount: vertices,
-		EdgeCount: edges,
-	}
-}
-
-// Adds `remaining` new random edges between distinct, not yet connected vertices.
-func fillRandomListEdges(data []map[uint32]float32, remaining uint32) {
-	vertices := uint32(len(data))
-	for remaining > 0 {
-		vert := rand.Uint32N(vertices)
-		connected := rand.Uint32N(vertices)
-
-		if vert == connected {
-			continue
-		}
-
-		if _, ok := data[vert][connected]; ok {
-			continue
-		}
-
-		weight := randF32(rand.IntN(8))
-		data[vert][connected] = weight
-		data[connected][vert] = weight
-		remaining -= 1
-	}
+	al.List[a][b] = w
+	al.List[b][a] = w
+	al.EdgeCount++
+	return true
 }

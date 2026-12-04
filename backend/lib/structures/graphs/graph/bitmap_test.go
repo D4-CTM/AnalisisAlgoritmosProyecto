@@ -8,22 +8,6 @@ import (
 	"testing"
 )
 
-func createHamiltonianBitMap(vertices, edges uint32) (*BitMapGraph, error) {
-	g, err := CreateHamiltonianGraphOfKind(vertices, edges, BIT_MAP)
-	if err != nil {
-		return nil, err
-	}
-	return g.(*BitMapGraph), nil
-}
-
-func createRandomBitMap(vertices, edges uint32) (*BitMapGraph, error) {
-	g, err := CreateRandomGraphOfKind(vertices, edges, BIT_MAP)
-	if err != nil {
-		return nil, err
-	}
-	return g.(*BitMapGraph), nil
-}
-
 // Checks the structural invariants every BitMapGraph must hold.
 func checkBitMapInvariants(t *testing.T, g *BitMapGraph, edges uint32) {
 	t.Helper()
@@ -46,92 +30,6 @@ func checkBitMapInvariants(t *testing.T, g *BitMapGraph, edges uint32) {
 
 	if degreeSum/2 != edges || g.Edges() != edges {
 		t.Fatalf("expected %d edges, got %d (reported %d)", edges, degreeSum/2, g.Edges())
-	}
-}
-
-func TestCreateHamiltonianBitMapGraph(t *testing.T) {
-	cases := []struct {
-		name         string
-		verts, edges uint32
-	}{
-		{"cycle only", 3, 3},
-		{"small", 10, 20},
-		{"exactly one word", 64, 100},
-		{"multi word", 65, 130},
-		{"large", 200, 1000},
-		{"complete", 70, 70 * 69 / 2},
-	}
-
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			for range 20 {
-				g, err := createHamiltonianBitMap(tc.verts, tc.edges)
-				if err != nil {
-					t.Fatal(err)
-				}
-				checkBitMapInvariants(t, g, tc.edges)
-
-				// The generator places the cycle 0 -> 1 -> ... -> n-1 -> 0.
-				for i := range tc.verts {
-					if next := (i + 1) % tc.verts; !g.HasNeighboor(i, next) {
-						t.Fatalf("missing cycle edge (%d, %d)", i, next)
-					}
-				}
-			}
-		})
-	}
-}
-
-func TestCreateRandomBitMapGraphConnected(t *testing.T) {
-	cases := []struct {
-		name         string
-		verts, edges uint32
-	}{
-		{"two vertices", 2, 1},
-		{"tree", 10, 9},
-		{"multi word tree", 130, 129},
-		{"sparse", 100, 150},
-	}
-
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			for range 50 {
-				g, err := createRandomBitMap(tc.verts, tc.edges)
-				if err != nil {
-					t.Fatal(err)
-				}
-				checkBitMapInvariants(t, g, tc.edges)
-
-				if got := reachableFromZero(t, g); got != tc.verts {
-					t.Fatalf("graph is disconnected: only %d of %d vertices reachable from #0", got, tc.verts)
-				}
-			}
-		})
-	}
-}
-
-func TestCreateBitMapGraphValidation(t *testing.T) {
-	cases := []struct {
-		name   string
-		create func(uint32, uint32) (*BitMapGraph, error)
-		verts  uint32
-		edges  uint32
-	}{
-		{"hamiltonian two vertices", createHamiltonianBitMap, 2, 1},
-		{"hamiltonian too few edges", createHamiltonianBitMap, 10, 9},
-		{"hamiltonian too many edges", createHamiltonianBitMap, 5, 11},
-		{"random zero vertices", createRandomBitMap, 0, 0},
-		{"random one vertex", createRandomBitMap, 1, 0},
-		{"random too few edges", createRandomBitMap, 11, 9},
-		{"random too many edges", createRandomBitMap, 5, 11},
-	}
-
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			if _, err := tc.create(tc.verts, tc.edges); err == nil {
-				t.Fatal("expected error, got nil")
-			}
-		})
 	}
 }
 
@@ -195,10 +93,7 @@ func TestBitMapVertices(t *testing.T) {
 
 func TestBitMapParseRoundTrip(t *testing.T) {
 	for _, verts := range []uint32{5, 64, 65, 150} {
-		g, err := createHamiltonianBitMap(verts, verts*2)
-		if err != nil {
-			t.Fatal(err)
-		}
+		g := testGraph(t, BIT_MAP, verts, verts*2)
 
 		raw, err := json.Marshal(g.Data())
 		if err != nil {
@@ -250,19 +145,16 @@ func TestToBitMap(t *testing.T) {
 	cases := []struct {
 		name         string
 		verts, edges uint32
-		dfm          float32
+		kind         GraphType
 	}{
-		{"from list", 100, 300, 1},
-		{"from matrix", 70, 1500, 0},
-		{"from small matrix", 5, 7, 0},
+		{"from list", 100, 300, LIST},
+		{"from matrix", 70, 1500, MATRIX},
+		{"from small matrix", 5, 7, MATRIX},
 	}
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			g, err := CreateHamiltonianGraph(tc.verts, tc.edges, tc.dfm)
-			if err != nil {
-				t.Fatal(err)
-			}
+			g := testGraph(t, tc.kind, tc.verts, tc.edges)
 
 			bmg, err := ToBitMap(g)
 			if err != nil {
@@ -282,49 +174,6 @@ func TestToBitMap(t *testing.T) {
 				t.Fatal("converting a BitMapGraph should return it unchanged")
 			}
 		})
-	}
-}
-
-func TestCreateGraphOfKind(t *testing.T) {
-	creators := []struct {
-		name   string
-		create func(uint32, uint32, GraphType) (Graph, error)
-	}{
-		{"hamiltonian", CreateHamiltonianGraphOfKind},
-		{"random", CreateRandomGraphOfKind},
-	}
-
-	for _, c := range creators {
-		for _, kind := range []GraphType{MATRIX, LIST, BIT_MAP} {
-			// A sparse graph would pick a list and a dense one a matrix; the kind must win regardless.
-			for _, edges := range []uint32{20, 180} {
-				g, err := c.create(20, edges, kind)
-				if err != nil {
-					t.Fatal(err)
-				}
-				if g.Kind() != kind || g.Vertices() != 20 || g.Edges() != edges {
-					t.Fatalf("%s: got kind %d verts %d edges %d, want kind %d verts 20 edges %d",
-						c.name, g.Kind(), g.Vertices(), g.Edges(), kind, edges)
-				}
-				if got := reachableFromZero(t, g); got != 20 {
-					t.Fatalf("%s kind %d: only %d of 20 vertices reachable", c.name, kind, got)
-				}
-			}
-		}
-
-		if _, err := c.create(20, 20, 7); err == nil {
-			t.Fatalf("%s: expected error for invalid kind", c.name)
-		}
-		if _, err := c.create(5, 11, MATRIX); err == nil {
-			t.Fatalf("%s: expected error for too many edges", c.name)
-		}
-	}
-
-	// The density-based constructors never build a bitmap.
-	for _, dfm := range []float32{0, 1} {
-		if g, _ := CreateHamiltonianGraph(20, 40, dfm); g.Kind() == BIT_MAP {
-			t.Fatal("CreateHamiltonianGraph built a bitmap")
-		}
 	}
 }
 

@@ -4,9 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"iter"
-	"log"
 	"math"
-	"math/rand/v2"
 )
 
 type AdjacencyMatrix struct {
@@ -136,64 +134,26 @@ func parseAdjacencyMatrix(dec *json.Decoder) (*AdjacencyMatrix, error) {
 	}, nil
 }
 
-func createHamiltonianAdjacencyMatrix(vertices, edges uint32) *AdjacencyMatrix {
-	log.Println("Creating: AdjacencyMatrix")
-
-	data := make([]float32, vertices*vertices)
-
-	for i := range vertices {
-		next := randF32(rand.IntN(8))
-		data[((i+1)%vertices)+(i*vertices)] = next
-		data[((i)%vertices)+((i+1)%vertices*vertices)] = next
-	}
-
-	fillRandomMatrixEdges(data, vertices, edges-vertices)
-
+func newEmptyAdjacencyMatrix(vertices uint32) *AdjacencyMatrix {
 	return &AdjacencyMatrix{
-		Matrix:    data,
+		Matrix:    make([]float32, uint64(vertices)*uint64(vertices)),
 		VertCount: vertices,
-		EdgeCount: edges,
 	}
 }
 
-func createRandomAdjacencyMatrix(vertices, edges uint32) *AdjacencyMatrix {
-	log.Println("Creating: AdjacencyMatrix")
-
-	data := make([]float32, vertices*vertices)
-
-	treeEdges := spanningTreeEdges(vertices)
-	for _, p := range treeEdges {
-		w := randF32(rand.IntN(8))
-		data[p[0]*vertices+p[1]] = w
-		data[p[1]*vertices+p[0]] = w
+func (am *AdjacencyMatrix) AddEdge(a, b uint32, w float32) bool {
+	v := uint64(am.VertCount)
+	if a == b || uint64(a) >= v || uint64(b) >= v || w <= 0 {
+		return false
 	}
 
-	fillRandomMatrixEdges(data, vertices, edges-uint32(len(treeEdges)))
-
-	return &AdjacencyMatrix{
-		Matrix:    data,
-		VertCount: vertices,
-		EdgeCount: edges,
+	idx := uint64(a)*v + uint64(b)
+	if am.Matrix[idx] != 0 {
+		return false
 	}
-}
 
-// Adds `remaining` new random edges between distinct, not yet connected vertices.
-func fillRandomMatrixEdges(data []float32, vertices, remaining uint32) {
-	for remaining > 0 {
-		row := rand.Uint32N(vertices)
-		col := rand.Uint32N(vertices)
-		if row == col {
-			continue
-		}
-
-		idx := row*vertices + col
-		if data[idx] != 0 {
-			continue
-		}
-
-		w := randF32(rand.IntN(8))
-		data[idx] = w
-		data[col*vertices+row] = w
-		remaining -= 1
-	}
+	am.Matrix[idx] = w
+	am.Matrix[uint64(b)*v+uint64(a)] = w
+	am.EdgeCount++
+	return true
 }

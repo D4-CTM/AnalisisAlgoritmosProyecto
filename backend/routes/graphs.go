@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"backend/lib/structures/graphs/creator"
 	"backend/lib/structures/graphs/drawer"
 	"backend/lib/structures/graphs/graph"
 	"fmt"
@@ -94,19 +95,23 @@ func ParseToDot(c *gin.Context) {
 	c.Data(http.StatusOK, "text/vnd.graphviz; charset=utf-8", []byte(dot))
 }
 
-// Shared handler body: binds the request and responds with the graph built by `create`.
+// Creates a graph with the strategy named by `:creationStrategy` (see creator.GetCreator).
 //
-// `?type=[matrix|list|bitmap]` skips the density calculation (`dfm` is ignored) and builds that kind with `createOfKind`.
-// It's the only way to create a bitmap.
-func createGraph(
-	c *gin.Context,
-	create func(vertices, edges uint32, dfm float32) (graph.Graph, error),
-	createOfKind func(vertices, edges uint32, kind graph.GraphType) (graph.Graph, error),
-) {
+// `?type=[matrix|list|bitmap]` builds that kind directly (`dfm` is ignored). It's the only way to create a bitmap.
+// Without it, the kind is picked from the density: see creator.KindByDensity.
+func CreateGraph(c *gin.Context) {
+	create, err := creator.GetCreator(c.Param("creationStrategy"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": err.Error(),
+		})
+
+		return
+	}
+
 	typeStr, hasType := c.GetQuery("type")
 	var kind graph.GraphType
 	if hasType {
-		var err error
 		if kind, err = graph.ParseGraphType(typeStr); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{
 				"error": err.Error(),
@@ -125,14 +130,17 @@ func createGraph(
 		return
 	}
 
-	var g graph.Graph
-	var err error
-	if hasType {
-		g, err = createOfKind(rhc.Verts, rhc.Edges, kind)
-	} else {
-		g, err = create(rhc.Verts, rhc.Edges, rhc.Dfm)
+	if !hasType {
+		if kind, err = creator.KindByDensity(rhc.Verts, rhc.Edges, rhc.Dfm); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{
+				"error": err.Error(),
+			})
+
+			return
+		}
 	}
 
+	g, err := create(rhc.Verts, rhc.Edges, kind)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),
@@ -145,14 +153,4 @@ func createGraph(
 		"kind": g.Kind(),
 		"data": g.Data(),
 	})
-}
-
-// Creates a graph that is guaranteed to have a Hamiltonian cycle.
-func CreateHamiltonianGraph(c *gin.Context) {
-	createGraph(c, graph.CreateHamiltonianGraph, graph.CreateHamiltonianGraphOfKind)
-}
-
-// Creates a random graph with no isolated vertices and no Hamiltonian guarantee.
-func CreateRandomGraph(c *gin.Context) {
-	createGraph(c, graph.CreateRandomGraph, graph.CreateRandomGraphOfKind)
 }

@@ -22,8 +22,7 @@ func main() {
 
 	log.Println("Starting server...")
 	// Graph creators
-	r.POST("/api/graph/hamiltonian", routes.CreateHamiltonianGraph)
-	r.POST("/api/graph/random", routes.CreateRandomGraph)
+	r.POST("/api/graph/:creationStrategy", routes.CreateGraph)
 
 	// Hamiltonian Solvers
 	r.PUT("/api/graph/:graphType/hamiltonian", routes.BruteForceSolver)

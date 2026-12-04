@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"maps"
+	"math/rand/v2"
 	"slices"
 	"strings"
 	"testing"
@@ -27,25 +28,40 @@ func unweightedNeighborsOf(t *testing.T, g Graph, i uint32) []uint32 {
 	return slices.Sorted(seq)
 }
 
+// Builds a test graph of `kind`: the cycle 0 -> 1 -> ... -> n-1 -> 0 plus random edges up to `edges`.
+// The creator package can't be used here (it imports this one), and these tests only need some valid graph.
+func testGraph(t *testing.T, kind GraphType, vertices, edges uint32) MutableGraph {
+	t.Helper()
+	g, err := NewEmpty(vertices, kind)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for i := range vertices {
+		g.AddEdge(i, (i+1)%vertices, rand.Float32()+0.1)
+	}
+	for g.Edges() < edges {
+		g.AddEdge(rand.Uint32N(vertices), rand.Uint32N(vertices), rand.Float32()+0.1)
+	}
+
+	return g
+}
+
 func TestParseFromJsonRoundTrip(t *testing.T) {
 	cases := []struct {
 		name         string
 		verts, edges uint32
-		dfm          float32
-		create       func(uint32, uint32, float32) (Graph, error)
+		kind         GraphType
 	}{
-		{"hamiltonian list", 10, 20, 1, CreateHamiltonianGraph},
-		{"hamiltonian matrix", 10, 40, 0, CreateHamiltonianGraph},
-		{"random list", 10, 20, 1, CreateRandomGraph},
-		{"random matrix", 10, 40, 0, CreateRandomGraph},
+		{"sparse list", 10, 20, LIST},
+		{"dense list", 10, 40, LIST},
+		{"sparse matrix", 10, 20, MATRIX},
+		{"dense matrix", 10, 40, MATRIX},
 	}
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			g, err := tc.create(tc.verts, tc.edges, tc.dfm)
-			if err != nil {
-				t.Fatal(err)
-			}
+			g := testGraph(t, tc.kind, tc.verts, tc.edges)
 
 			raw, err := json.Marshal(g.Data())
 			if err != nil {
@@ -100,86 +116,39 @@ func TestParseFromJsonErrors(t *testing.T) {
 	}
 }
 
-// Counts how many vertices are reachable from vertex 0.
-func reachableFromZero(t *testing.T, g Graph) uint32 {
-	t.Helper()
-	seen := make([]bool, g.Vertices())
-	seen[0] = true
-	stack := []uint32{0}
-	var count uint32 = 1
-	for len(stack) > 0 {
-		v := stack[len(stack)-1]
-		stack = stack[:len(stack)-1]
-		for _, n := range unweightedNeighborsOf(t, g, v) {
-			if !seen[n] {
-				seen[n] = true
-				count++
-				stack = append(stack, n)
-			}
+func TestNewEmptyAndAddEdge(t *testing.T) {
+	for _, kind := range []GraphType{MATRIX, LIST, BIT_MAP} {
+		g, err := NewEmpty(70, kind)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if g.Kind() != kind || g.Vertices() != 70 || g.Edges() != 0 {
+			t.Fatalf("kind %d: got kind %d verts %d edges %d", kind, g.Kind(), g.Vertices(), g.Edges())
+		}
+		if err := g.Validate(); err != nil {
+			t.Fatal(err)
+		}
+
+		// 0-69 crosses the bitmap word boundary.
+		if !g.AddEdge(0, 69, 2.5) || !g.AddEdge(3, 4, 1) {
+			t.Fatalf("kind %d: valid edges were rejected", kind)
+		}
+		if g.AddEdge(69, 0, 1) || g.AddEdge(5, 5, 1) || g.AddEdge(0, 70, 1) || g.AddEdge(70, 0, 1) {
+			t.Fatalf("kind %d: accepted a duplicate, self loop or out of range edge", kind)
+		}
+		if g.Weighted() && g.AddEdge(1, 2, 0) {
+			t.Fatalf("kind %d: accepted a zero weight", kind)
+		}
+
+		if g.Edges() != 2 || !g.HasNeighboor(69, 0) || !g.HasNeighboor(4, 3) || g.HasNeighboor(1, 2) {
+			t.Fatalf("kind %d: wrong edges after AddEdge (count %d)", kind, g.Edges())
+		}
+		if g.Weighted() && neighborsOf(t, g, 69)[0] != 2.5 {
+			t.Fatalf("kind %d: weight not stored", kind)
 		}
 	}
-	return count
-}
 
-func TestCreateRandomGraphConnected(t *testing.T) {
-	cases := []struct {
-		name         string
-		verts, edges uint32
-		dfm          float32
-	}{
-		{"tree list", 10, 9, 1},
-		{"tree matrix", 11, 10, 0},
-		{"two vertices", 2, 1, 0},
-		{"complete matrix", 6, 15, 0},
-		{"sparse list", 50, 55, 1},
-	}
-
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			for range 200 {
-				g, err := CreateRandomGraph(tc.verts, tc.edges, tc.dfm)
-				if err != nil {
-					t.Fatal(err)
-				}
-
-				if got := reachableFromZero(t, g); got != tc.verts {
-					t.Fatalf("graph is disconnected: only %d of %d vertices reachable from #0", got, tc.verts)
-				}
-
-				var degreeSum uint32
-				for i := range g.Vertices() {
-					degreeSum += uint32(len(neighborsOf(t, g, i)))
-				}
-
-				if degreeSum/2 != tc.edges || g.Edges() != tc.edges {
-					t.Fatalf("expected %d edges, got %d (reported %d)", tc.edges, degreeSum/2, g.Edges())
-				}
-			}
-		})
-	}
-}
-
-func TestCreateGraphValidation(t *testing.T) {
-	cases := []struct {
-		name         string
-		create       func(uint32, uint32, float32) (Graph, error)
-		verts, edges uint32
-		dfm          float32
-	}{
-		{"random one vertex", CreateRandomGraph, 1, 0, 0},
-		{"random too few edges", CreateRandomGraph, 11, 9, 0},
-		{"random too many edges", CreateRandomGraph, 5, 11, 0},
-		{"random negative dfm", CreateRandomGraph, 5, 5, -1},
-		{"hamiltonian two vertices", CreateHamiltonianGraph, 2, 1, 0},
-		{"hamiltonian too few edges", CreateHamiltonianGraph, 10, 9, 0},
-		{"hamiltonian too many edges", CreateHamiltonianGraph, 5, 11, 0},
-	}
-
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			if _, err := tc.create(tc.verts, tc.edges, tc.dfm); err == nil {
-				t.Fatal("expected error, got nil")
-			}
-		})
+	if _, err := NewEmpty(5, 7); err == nil {
+		t.Fatal("expected error for invalid kind")
 	}
 }

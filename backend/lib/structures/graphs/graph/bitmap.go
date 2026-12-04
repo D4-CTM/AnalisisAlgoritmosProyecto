@@ -4,9 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"iter"
-	"log"
 	"math/bits"
-	"math/rand/v2"
 )
 
 // Optimization which ignores weights and simply stores the connections.
@@ -177,69 +175,6 @@ func setBitMapEdge(data []uint64, w, a, b uint32) {
 	data[uint64(b)*uint64(w)+uint64(a/64)] |= 1 << (a % 64)
 }
 
-func hasBitMapEdge(data []uint64, w, a, b uint32) bool {
-	return data[uint64(a)*uint64(w)+uint64(b/64)]&(1<<(b%64)) != 0
-}
-
-func createHamiltonianBitMapGraph(vertices, edges uint32) *BitMapGraph {
-	log.Println("Creating: BitMapGraph")
-
-	w := rowWords(vertices)
-	data := make([]uint64, uint64(vertices)*uint64(w))
-
-	for i := range vertices {
-		setBitMapEdge(data, w, i, (i+1)%vertices)
-	}
-
-	fillRandomBitMapEdges(data, vertices, edges-vertices)
-
-	return &BitMapGraph{
-		VertCount: vertices,
-		EdgeCount: edges,
-		BitMap:    data,
-	}
-}
-
-func createRandomBitMapGraph(vertices, edges uint32) *BitMapGraph {
-	log.Println("Creating: BitMapGraph")
-
-	w := rowWords(vertices)
-	data := make([]uint64, uint64(vertices)*uint64(w))
-
-	treeEdges := spanningTreeEdges(vertices)
-	for _, p := range treeEdges {
-		setBitMapEdge(data, w, p[0], p[1])
-	}
-
-	fillRandomBitMapEdges(data, vertices, edges-uint32(len(treeEdges)))
-
-	return &BitMapGraph{
-		VertCount: vertices,
-		EdgeCount: edges,
-		BitMap:    data,
-	}
-}
-
-// Adds `remaining` new random edges between distinct, not yet connected vertices.
-func fillRandomBitMapEdges(data []uint64, vertices, remaining uint32) {
-	w := rowWords(vertices)
-	for remaining > 0 {
-		vert := rand.Uint32N(vertices)
-		connected := rand.Uint32N(vertices)
-
-		if vert == connected {
-			continue
-		}
-
-		if hasBitMapEdge(data, w, vert, connected) {
-			continue
-		}
-
-		setBitMapEdge(data, w, vert, connected)
-		remaining -= 1
-	}
-}
-
 // Builds an unweighted BitMapGraph with the same connections as `g`. Weights are dropped.
 // If `g` is already a BitMapGraph it is returned as is.
 func ToBitMap(g Graph) (*BitMapGraph, error) {
@@ -273,4 +208,22 @@ func ToBitMap(g Graph) (*BitMapGraph, error) {
 		EdgeCount: g.Edges(),
 		BitMap:    data,
 	}, nil
+}
+
+func newEmptyBitMapGraph(vertices uint32) *BitMapGraph {
+	return &BitMapGraph{
+		VertCount: vertices,
+		BitMap:    make([]uint64, uint64(vertices)*uint64(rowWords(vertices))),
+	}
+}
+
+// The weight is ignored: BitMapGraph only stores connections.
+func (bmg *BitMapGraph) AddEdge(a, b uint32, _ float32) bool {
+	if a == b || bmg.HasNeighboor(a, b) || a >= bmg.VertCount || b >= bmg.VertCount {
+		return false
+	}
+
+	setBitMapEdge(bmg.BitMap, rowWords(bmg.VertCount), a, b)
+	bmg.EdgeCount++
+	return true
 }
