@@ -27,7 +27,7 @@ func createRandomBitMap(vertices, edges uint32) (*BitMapGraph, error) {
 // Checks the structural invariants every BitMapGraph must hold.
 func checkBitMapInvariants(t *testing.T, g *BitMapGraph, edges uint32) {
 	t.Helper()
-	if err := g.checkSize(); err != nil {
+	if err := g.Validate(); err != nil {
 		t.Fatal(err)
 	}
 
@@ -243,41 +243,6 @@ func TestBitMapParseErrors(t *testing.T) {
 				t.Fatal("expected error, got nil")
 			}
 		})
-	}
-}
-
-func TestBitMapToMermaidAndDot(t *testing.T) {
-	// Triangle 0-1-2 plus isolated vertex 3.
-	g, err := ParseFromJson(strings.NewReader(`[6,5,3,0]`), BIT_MAP)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	wantMermaid := "graph LR\n" +
-		"    n0((0))\n    n1((1))\n    n2((2))\n    n3((3))\n" +
-		"    n0 --- n1\n" +
-		"    n0 --- n2\n" +
-		"    n1 --- n2\n"
-	if got, err := g.ToMermaid(); err != nil || got != wantMermaid {
-		t.Fatalf("mermaid err=%v got:\n%s\nwant:\n%s", err, got, wantMermaid)
-	}
-
-	wantDot := "graph G {\n    node [shape=circle];\n" +
-		"    n0 [label=\"0\"];\n    n1 [label=\"1\"];\n    n2 [label=\"2\"];\n    n3 [label=\"3\"];\n" +
-		"    n0 -- n1;\n" +
-		"    n0 -- n2;\n" +
-		"    n1 -- n2;\n" +
-		"}\n"
-	if got, err := g.ToDot(); err != nil || got != wantDot {
-		t.Fatalf("dot err=%v got:\n%s\nwant:\n%s", err, got, wantDot)
-	}
-
-	bad := &BitMapGraph{VertCount: 65, BitMap: make([]uint64, 65)}
-	if _, err := bad.ToMermaid(); err == nil {
-		t.Fatal("ToMermaid: expected error for wrong-sized bitmap")
-	}
-	if _, err := bad.ToDot(); err == nil {
-		t.Fatal("ToDot: expected error for wrong-sized bitmap")
 	}
 }
 

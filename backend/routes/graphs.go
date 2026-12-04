@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"backend/lib/structures/graphs/drawer"
 	"backend/lib/structures/graphs/graph"
 	"fmt"
 	"net/http"
@@ -55,7 +56,7 @@ func ParseToMermaid(c *gin.Context) {
 		return
 	}
 
-	mermaid, err := g.ToMermaid()
+	mermaid, err := drawer.Mermaid(g)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": err.Error(),
@@ -80,7 +81,7 @@ func ParseToDot(c *gin.Context) {
 		return
 	}
 
-	dot, err := g.ToDot()
+	dot, err := drawer.Dot(g)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": err.Error(),

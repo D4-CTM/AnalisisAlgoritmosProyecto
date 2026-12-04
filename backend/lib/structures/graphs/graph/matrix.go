@@ -7,7 +7,6 @@ import (
 	"log"
 	"math"
 	"math/rand/v2"
-	"strings"
 )
 
 type AdjacencyMatrix struct {
@@ -79,58 +78,17 @@ func (am *AdjacencyMatrix) WeightedNeighboors(idx uint32, req int) (iter.Seq2[ui
 	}, nil
 }
 
-func (am *AdjacencyMatrix) ToMermaid() (string, error) {
-	v := am.VertCount
-	if uint64(len(am.Matrix)) != uint64(v)*uint64(v) {
-		return "", fmt.Errorf("The adjacency matrix has %d cells, expected %d for %d vertices", len(am.Matrix), uint64(v)*uint64(v), v)
-	}
-
-	var b strings.Builder
-	if err := writeMermaidHeader(&b, v); err != nil {
-		return "", err
-	}
-
-	for i := range v {
-		// Only the upper triangle: the matrix is symmetric.
-		for j := i + 1; j < v; j++ {
-			if w := am.Matrix[i*v+j]; w != 0 {
-				if err := writeMermaidEdge(&b, i, j, w); err != nil {
-					return "", err
-				}
-			}
-		}
-	}
-
-	return b.String(), nil
+func (am *AdjacencyMatrix) Weighted() bool {
+	return true
 }
 
-func (am *AdjacencyMatrix) ToDot() (string, error) {
+func (am *AdjacencyMatrix) Validate() error {
 	v := am.VertCount
 	if uint64(len(am.Matrix)) != uint64(v)*uint64(v) {
-		return "", fmt.Errorf("The adjacency matrix has %d cells, expected %d for %d vertices", len(am.Matrix), uint64(v)*uint64(v), v)
+		return fmt.Errorf("The adjacency matrix has %d cells, expected %d for %d vertices", len(am.Matrix), uint64(v)*uint64(v), v)
 	}
 
-	var b strings.Builder
-	if err := writeDotHeader(&b, v); err != nil {
-		return "", err
-	}
-
-	for i := range v {
-		// Only the upper triangle: the matrix is symmetric.
-		for j := i + 1; j < v; j++ {
-			if w := am.Matrix[i*v+j]; w != 0 {
-				if err := writeDotEdge(&b, i, j, w); err != nil {
-					return "", err
-				}
-			}
-		}
-	}
-
-	if err := writeDotFooter(&b); err != nil {
-		return "", err
-	}
-
-	return b.String(), nil
+	return nil
 }
 
 func parseAdjacencyMatrix(dec *json.Decoder) (*AdjacencyMatrix, error) {

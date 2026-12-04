@@ -5,10 +5,7 @@ import (
 	"fmt"
 	"iter"
 	"log"
-	"maps"
 	"math/rand/v2"
-	"slices"
-	"strings"
 )
 
 type AdjacencyList struct {
@@ -42,68 +39,16 @@ func (al *AdjacencyList) HasNeighboor(src uint32, target uint32) bool {
 	return ok
 }
 
-func (al *AdjacencyList) ToMermaid() (string, error) {
-	v := al.VertCount
-	if uint64(len(al.List)) != uint64(v) {
-		return "", fmt.Errorf("The adjacency list has %d entries, expected %d vertices", len(al.List), v)
-	}
-
-	var b strings.Builder
-	if err := writeMermaidHeader(&b, v); err != nil {
-		return "", err
-	}
-
-	for i, neighbors := range al.List {
-		// Sorted so the output is deterministic (map iteration order is random).
-		for _, j := range slices.Sorted(maps.Keys(neighbors)) {
-			if j >= v {
-				return "", fmt.Errorf("Vertex #%d references non-existent vertex #%d", i, j)
-			}
-
-			// Each undirected edge is stored twice; emit it once.
-			if j > uint32(i) {
-				if err := writeMermaidEdge(&b, uint32(i), j, neighbors[j]); err != nil {
-					return "", err
-				}
-			}
-		}
-	}
-
-	return b.String(), nil
+func (al *AdjacencyList) Weighted() bool {
+	return true
 }
 
-func (al *AdjacencyList) ToDot() (string, error) {
-	v := al.VertCount
-	if uint64(len(al.List)) != uint64(v) {
-		return "", fmt.Errorf("The adjacency list has %d entries, expected %d vertices", len(al.List), v)
+func (al *AdjacencyList) Validate() error {
+	if uint64(len(al.List)) != uint64(al.VertCount) {
+		return fmt.Errorf("The adjacency list has %d entries, expected %d vertices", len(al.List), al.VertCount)
 	}
 
-	var b strings.Builder
-	if err := writeDotHeader(&b, v); err != nil {
-		return "", err
-	}
-
-	for i, neighbors := range al.List {
-		// Sorted so the output is deterministic (map iteration order is random).
-		for _, j := range slices.Sorted(maps.Keys(neighbors)) {
-			if j >= v {
-				return "", fmt.Errorf("Vertex #%d references non-existent vertex #%d", i, j)
-			}
-
-			// Each undirected edge is stored twice; emit it once.
-			if j > uint32(i) {
-				if err := writeDotEdge(&b, uint32(i), j, neighbors[j]); err != nil {
-					return "", err
-				}
-			}
-		}
-	}
-
-	if err := writeDotFooter(&b); err != nil {
-		return "", err
-	}
-
-	return b.String(), nil
+	return nil
 }
 
 func parseAdjacencyList(dec *json.Decoder) (*AdjacencyList, error) {

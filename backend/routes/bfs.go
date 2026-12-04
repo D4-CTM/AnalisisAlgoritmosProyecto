@@ -2,6 +2,7 @@ package routes
 
 import (
 	"backend/lib/structures/bfs"
+	"backend/lib/structures/graphs/drawer"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -39,7 +40,7 @@ func BfsToDot(c *gin.Context) {
 		return
 	}
 
-	dot, err := bt.ToDot()
+	dot, err := drawer.BfsDot(bt)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": err.Error(),
@@ -63,7 +64,7 @@ func BfsToMermaid(c *gin.Context) {
 		return
 	}
 
-	mermaid, err := bt.ToMermaid()
+	mermaid, err := drawer.BfsMermaid(bt)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": err.Error(),

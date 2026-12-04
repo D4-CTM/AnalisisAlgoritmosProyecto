@@ -7,14 +7,13 @@ import (
 	"log"
 	"math/bits"
 	"math/rand/v2"
-	"strings"
 )
 
 // Optimization which ignores weights and simply stores the connections.
 //
 // BitMap is a flat, row-major bitset: vertex `i` owns the `rowWords(VertCount)` words starting at
 // `i * rowWords(VertCount)`, and bit `j` of that row is set when `i` and `j` are connected.
-// Weights are not stored: WeightedNeighboors always fails and ToMermaid/ToDot write edges without labels.
+// Weights are not stored: WeightedNeighboors always fails and Weighted reports false.
 //
 // The only size limit is memory: the bitmap takes v * ceil(v/64) * 8 bytes, roughly v²/8
 // (10k vertices ≈ 12.5 MB, 100k vertices ≈ 1.25 GB).
@@ -90,26 +89,15 @@ func (bmg *BitMapGraph) UnweightedNeighboors(idx uint32, req int) (iter.Seq[uint
 	}, nil
 }
 
+func (bmg *BitMapGraph) Weighted() bool {
+	return false
+}
+
 // Validates that BitMap's length matches VertCount.
-func (bmg *BitMapGraph) checkSize() error {
+func (bmg *BitMapGraph) Validate() error {
 	want := uint64(bmg.VertCount) * uint64(rowWords(bmg.VertCount))
 	if uint64(len(bmg.BitMap)) != want {
 		return fmt.Errorf("The bitmap has %d words, expected %d for %d vertices", len(bmg.BitMap), want, bmg.VertCount)
-	}
-
-	return nil
-}
-
-// Calls `emit` once per undirected edge (i < j), in ascending order.
-func (bmg *BitMapGraph) upperEdges(emit func(i, j uint32) error) error {
-	for i := range bmg.VertCount {
-		for j := range bmg.neighbors(i) {
-			if j > i {
-				if err := emit(i, j); err != nil {
-					return err
-				}
-			}
-		}
 	}
 
 	return nil
@@ -119,44 +107,6 @@ func (bmg *BitMapGraph) upperEdges(emit func(i, j uint32) error) error {
 func (bmg *BitMapGraph) neighbors(idx uint32) iter.Seq[uint32] {
 	seq, _ := bmg.UnweightedNeighboors(idx, -1)
 	return seq
-}
-
-func (bmg *BitMapGraph) ToMermaid() (string, error) {
-	if err := bmg.checkSize(); err != nil {
-		return "", err
-	}
-
-	var b strings.Builder
-	if err := writeMermaidHeader(&b, bmg.VertCount); err != nil {
-		return "", err
-	}
-
-	if err := bmg.upperEdges(func(i, j uint32) error { return writeMermaidUnweightedEdge(&b, i, j) }); err != nil {
-		return "", err
-	}
-
-	return b.String(), nil
-}
-
-func (bmg *BitMapGraph) ToDot() (string, error) {
-	if err := bmg.checkSize(); err != nil {
-		return "", err
-	}
-
-	var b strings.Builder
-	if err := writeDotHeader(&b, bmg.VertCount); err != nil {
-		return "", err
-	}
-
-	if err := bmg.upperEdges(func(i, j uint32) error { return writeDotUnweightedEdge(&b, i, j) }); err != nil {
-		return "", err
-	}
-
-	if err := writeDotFooter(&b); err != nil {
-		return "", err
-	}
-
-	return b.String(), nil
 }
 
 // Recovers the vertex count from the bitmap length. `v * rowWords(v)` is strictly increasing in `v`,
