@@ -29,11 +29,8 @@ func main() {
 	r.PUT("/api/graph/:graphType/hamiltonian/:version", routes.BruteForceSolver)
 
 	// To graphic representation
-	r.PUT("/api/graph/:graphType/mermaid", routes.ParseToMermaid)
-	r.PUT("/api/graph/:graphType/dot", routes.ParseToDot)
-
-	r.PUT("/api/graph/:graphType/bfs/mermaid", routes.BfsToMermaid)
-	r.PUT("/api/graph/:graphType/bfs/dot", routes.BfsToDot)
+	r.PUT("/api/graph/:graphType/drawer/:format", routes.DrawGraph)
+	r.PUT("/api/graph/:graphType/bfs/drawer/:format", routes.DrawBfsTree)
 
 	// Placeholders
 	r.GET("/api/alg/2", routes.Algorithm_2)

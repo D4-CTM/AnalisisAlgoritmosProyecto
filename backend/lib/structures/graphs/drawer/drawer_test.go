@@ -167,3 +167,48 @@ func TestBfsMermaidAndDot(t *testing.T) {
 		t.Fatalf("dot err=%v got:\n%s\nwant:\n%s", err, got, wantDot)
 	}
 }
+
+func TestGetFormat(t *testing.T) {
+	g, err := graph.ParseFromJson(strings.NewReader(`[6,5,3,0]`), graph.BIT_MAP)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bt, err := bfs.CreateBfsTree(g, 0, -1, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Each name must be wired to the functions that draw that format.
+	cases := []struct {
+		name, graphPrefix, bfsPrefix, ext string
+	}{
+		{"mermaid", "graph LR\n", "graph TD\n", "mmd"},
+		{"dot", "graph G {\n", "digraph BFS {\n", "dot"},
+	}
+	if len(cases) != len(formats) {
+		t.Fatalf("%d formats registered, %d tested", len(formats), len(cases))
+	}
+
+	for _, tc := range cases {
+		f, err := GetFormat(tc.name)
+		if err != nil {
+			t.Fatalf("%q: %v", tc.name, err)
+		}
+		if f.ContentType == "" || f.Extension != tc.ext {
+			t.Fatalf("%q: content type %q, extension %q", tc.name, f.ContentType, f.Extension)
+		}
+
+		if out, err := f.Graph(g); err != nil || !strings.HasPrefix(out, tc.graphPrefix) {
+			t.Fatalf("%q graph: err=%v got:\n%s", tc.name, err, out)
+		}
+		if out, err := f.Bfs(bt); err != nil || !strings.HasPrefix(out, tc.bfsPrefix) {
+			t.Fatalf("%q bfs: err=%v got:\n%s", tc.name, err, out)
+		}
+	}
+
+	for _, name := range []string{"", "Mermaid", "png", "dot/"} {
+		if _, err := GetFormat(name); err == nil {
+			t.Errorf("%q: expected an error", name)
+		}
+	}
+}

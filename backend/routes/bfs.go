@@ -29,8 +29,17 @@ func parseBfsTree(c *gin.Context) (*bfs.BfsTree, error) {
 	return bfs.CreateBfsTree(g, uint32(root), -1, false)
 }
 
-// Returns the BFS tree of the graph as a downloadable Graphviz `bfs.dot` file.
-func BfsToDot(c *gin.Context) {
+// Draws the BFS tree of the graph in the format named by `:format` (see drawer.GetFormat).
+func DrawBfsTree(c *gin.Context) {
+	format, err := drawer.GetFormat(c.Param("format"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": err.Error(),
+		})
+
+		return
+	}
+
 	bt, err := parseBfsTree(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
@@ -40,40 +49,6 @@ func BfsToDot(c *gin.Context) {
 		return
 	}
 
-	dot, err := drawer.BfsDot(bt)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": err.Error(),
-		})
-
-		return
-	}
-
-	c.Header("Content-Disposition", `attachment; filename="bfs.dot"`)
-	c.Data(http.StatusOK, "text/vnd.graphviz; charset=utf-8", []byte(dot))
-}
-
-// Returns the BFS tree of the graph as a Mermaid flowchart.
-func BfsToMermaid(c *gin.Context) {
-	bt, err := parseBfsTree(c)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": err.Error(),
-		})
-
-		return
-	}
-
-	mermaid, err := drawer.BfsMermaid(bt)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": err.Error(),
-		})
-
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{
-		"mermaid": mermaid,
-	})
+	out, err := format.Bfs(bt)
+	sendDrawing(c, format, "bfs", out, err)
 }

@@ -17,11 +17,10 @@ By default it runs on `http://localhost:5461`.
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `POST` | `/api/graph/random` | Generate a random connected graph. |
-| `POST` | `/api/graph/hamiltonian` | Generate a graph guaranteed to have a Hamiltonian cycle. |
+| `POST` | `/api/graph/:creationStrategy` | Generate a graph: `random` or `hamiltonian`. |
 | `PUT` | `/api/graph/:graphType/hamiltonian[/:version]` | Check whether a graph has a Hamiltonian cycle and how long it took. |
-| `PUT` | `/api/graph/:graphType/mermaid` | Convert a graph into a Mermaid diagram. |
-| `PUT` | `/api/graph/:graphType/dot` | Convert a graph into a Graphviz `.dot` file. |
+| `PUT` | `/api/graph/:graphType/drawer/:format` | Draw a graph: `mermaid` or `dot`. |
+| `PUT` | `/api/graph/:graphType/bfs/drawer/:format` | Draw the graph's BFS tree: `mermaid` or `dot`. |
 | `GET` | `/api/alg/2`, `/api/alg/3` | Placeholders. |
 
 Invalid input returns `400` with `{"error": "..."}`.
@@ -36,9 +35,15 @@ Invalid input returns `400` with `{"error": "..."}`.
 The bitmap only stores which vertices are connected, so it takes about `verts² / 8` bytes (10k vertices ≈ 12.5 MB, against 400 MB for a matrix).
 It is never picked by `dfm`: it can only be created with `?type=bitmap`.
 
-### `POST /api/graph/random`
-Generates a random undirected **connected** graph: there is a path between every pair of vertices, so no vertex or group of vertices is left apart from the rest.
-There is no guarantee the graph is Hamiltonian. It's built from a random spanning tree (`verts - 1` edges), then the remaining edges are added at random.
+### `POST /api/graph/:creationStrategy`
+Generates a graph with the given strategy. An unknown strategy returns `400`.
+- `random`: see [`random`](#random) below.
+- `hamiltonian`: see [`hamiltonian`](#hamiltonian) below.
+
+#### `random`
+Generates a random undirected **connected** graph where **every vertex has at least 2 edges**.
+There is no guarantee the graph is Hamiltonian (nor that it isn't). It starts with a random cycle, then hangs paths of new vertices between two vertices already placed, so every vertex enters with 2 edges; the remaining edges are added at random. Vertex labels are shuffled.
+With `edges == verts` the result is always a single cycle.
 
 Request body:
 ```json
@@ -48,8 +53,8 @@ Request body:
   "dfm": 0.5
 }
 ```
-- `verts`: number of vertices (at least 2).
-- `edges`: number of edges. Must be `>= verts - 1` and `<= verts * (verts - 1) / 2`.
+- `verts`: number of vertices (at least 3).
+- `edges`: number of edges. Must be `>= verts` and `<= verts * (verts - 1) / 2`.
 - `dfm` (Density For Matrix): if the graph's density (`2 * edges / (verts * (verts - 1))`) is greater than `dfm`, an adjacency matrix is used; otherwise an adjacency list. Must be `>= 0`. Ignored when `?type` is given.
 
 Query parameters:
@@ -84,8 +89,8 @@ curl -X POST "http://localhost:5461/api/graph/random?type=bitmap" \
   -d '{"verts": 5, "edges": 7}'
 ```
 
-### `POST /api/graph/hamiltonian`
-Same request and response as `/api/graph/random`, but the graph is guaranteed to have a Hamiltonian cycle: every vertex is first placed on the cycle `0 -> 1 -> ... -> n-1 -> 0`, then the remaining edges are added at random.
+#### `hamiltonian`
+Same request and response as `random`, but the graph is guaranteed to have a Hamiltonian cycle: every vertex is first placed on the cycle `0 -> 1 -> ... -> n-1 -> 0`, then the remaining edges are added at random.
 
 - `verts`: at least 3.
 - `edges`: must be `>= verts` and `<= verts * (verts - 1) / 2`.
@@ -139,33 +144,39 @@ curl -X PUT http://localhost:5461/api/graph/2/hamiltonian/v1 \
   -d '[6, 5, 3]'
 ```
 
-### `PUT /api/graph/:graphType/mermaid`
-Converts a graph into a [Mermaid](https://mermaid.js.org/) diagram. Bitmap edges have no weight label.
+### `PUT /api/graph/:graphType/drawer/:format`
+Draws the graph. `:format` picks the output; anything else returns `400`.
 
-Response:
-```json
-{
-  "mermaid": "graph ..."
-}
-```
+| `:format` | Output | Download name | `Content-Type` |
+| --- | --- | --- | --- |
+| `mermaid` | [Mermaid](https://mermaid.js.org/) flowchart | `graph.mmd` | `text/plain` |
+| `dot` | [Graphviz](https://graphviz.org/) undirected graph | `graph.dot` | `text/vnd.graphviz` |
+
+The response body is the drawing itself (not JSON), sent as a download. Edge weights are shown as labels; bitmap edges have none.
 
 Example:
 ```bash
-curl -X PUT http://localhost:5461/api/graph/1/mermaid \
+curl -X PUT http://localhost:5461/api/graph/1/drawer/mermaid \
   -H "Content-Type: application/json" \
   -d '[{"1": 3.5}, {"0": 3.5}]'
-```
 
-### `PUT /api/graph/:graphType/dot`
-Converts a graph into a [Graphviz](https://graphviz.org/) DOT file, returned as a `graph.dot` download (`text/vnd.graphviz`). Edge weights are shown as labels (bitmap edges have none).
-
-Example:
-```bash
-curl -X PUT http://localhost:5461/api/graph/1/dot \
+curl -X PUT http://localhost:5461/api/graph/1/drawer/dot \
   -H "Content-Type: application/json" \
   -d '[{"1": 3.5}, {"0": 3.5}]' \
   -o graph.dot
 dot -Tpng -o graph.png graph.dot
+```
+
+### `PUT /api/graph/:graphType/bfs/drawer/:format`
+Draws the BFS tree of the graph, starting at `?root=` (default `0`), in the same formats (downloaded as `bfs.mmd` / `bfs.dot`).
+Tree edges are arrows from parent to son; the graph's other edges are dotted (Mermaid) or dashed gray (DOT). Vertices that can't be reached from the root are left out.
+
+Example:
+```bash
+curl -X PUT "http://localhost:5461/api/graph/2/bfs/drawer/dot?root=0" \
+  -H "Content-Type: application/json" \
+  -d '[6, 5, 3]' \
+  -o bfs.dot
 ```
 
 ## Scripts

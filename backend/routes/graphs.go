@@ -2,7 +2,6 @@ package routes
 
 import (
 	"backend/lib/structures/graphs/creator"
-	"backend/lib/structures/graphs/drawer"
 	"backend/lib/structures/graphs/graph"
 	"fmt"
 	"net/http"
@@ -47,54 +46,6 @@ func parseGraph(c *gin.Context) (graph.Graph, error) {
 	return g, nil
 }
 
-func ParseToMermaid(c *gin.Context) {
-	g, err := parseGraph(c)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": err.Error(),
-		})
-
-		return
-	}
-
-	mermaid, err := drawer.Mermaid(g)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": err.Error(),
-		})
-
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{
-		"mermaid": mermaid,
-	})
-}
-
-// Returns the graph as a downloadable Graphviz `graph.dot` file.
-func ParseToDot(c *gin.Context) {
-	g, err := parseGraph(c)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": err.Error(),
-		})
-
-		return
-	}
-
-	dot, err := drawer.Dot(g)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": err.Error(),
-		})
-
-		return
-	}
-
-	c.Header("Content-Disposition", `attachment; filename="graph.dot"`)
-	c.Data(http.StatusOK, "text/vnd.graphviz; charset=utf-8", []byte(dot))
-}
-
 // Creates a graph with the strategy named by `:creationStrategy` (see creator.GetCreator).
 //
 // `?type=[matrix|list|bitmap]` builds that kind directly (`dfm` is ignored). It's the only way to create a bitmap.
@@ -121,8 +72,8 @@ func CreateGraph(c *gin.Context) {
 		}
 	}
 
-	var rhc PostCreateGraph
-	if err := c.BindJSON(&rhc); err != nil {
+	var pcg PostCreateGraph
+	if err := c.BindJSON(&pcg); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),
 		})
@@ -131,7 +82,7 @@ func CreateGraph(c *gin.Context) {
 	}
 
 	if !hasType {
-		if kind, err = creator.KindByDensity(rhc.Verts, rhc.Edges, rhc.Dfm); err != nil {
+		if kind, err = creator.KindByDensity(pcg.Verts, pcg.Edges, pcg.Dfm); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{
 				"error": err.Error(),
 			})
@@ -140,7 +91,7 @@ func CreateGraph(c *gin.Context) {
 		}
 	}
 
-	g, err := create(rhc.Verts, rhc.Edges, kind)
+	g, err := create(pcg.Verts, pcg.Edges, kind)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),
