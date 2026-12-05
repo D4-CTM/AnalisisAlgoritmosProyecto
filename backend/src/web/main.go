@@ -1,7 +1,7 @@
 package main
 
 import (
-	"backend/routes"
+	"backend/src/web/routes"
 	"context"
 	"log"
 	"os"
