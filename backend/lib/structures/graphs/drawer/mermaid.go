@@ -52,13 +52,13 @@ func BfsMermaid(bt *bfs.BfsTree) (string, error) {
 		}
 	}
 
-	for parent, son := range bt.TreeEdges() {
+	for parent, son := range treeEdges(bt) {
 		if _, err := fmt.Fprintf(&b, "    n%d --> n%d\n", parent, son); err != nil {
 			return "", fmt.Errorf("Failed to write mermaid tree edge (%d, %d): %w", parent, son, err)
 		}
 	}
 
-	for u, v := range bt.CrossEdges() {
+	for u, v := range crossEdges(bt) {
 		if _, err := fmt.Fprintf(&b, "    n%d -.- n%d\n", u, v); err != nil {
 			return "", fmt.Errorf("Failed to write mermaid cross edge (%d, %d): %w", u, v, err)
 		}

@@ -3,13 +3,322 @@ package branchpruner
 import (
 	"backend/lib/structures/bfs"
 	"backend/lib/structures/graphs/graph"
+	"slices"
 	"time"
 )
 
-func branchPruner(b *bfs.BfsTree) error {
-	_ = b
+type MoveRange struct {
+	Branch, Start, End uint32
+}
+
+// Puts the stretch source.Start…source.End between target.Start and its son target.End, or under target.Start when
+// both are the same (a leaf). source.Start must be adjacent to target.Start and source.End to target.End, and
+// source.Branch is the branch of the stretch's top.
+//
+// Returns the pieces left detached below the stretch
+func splice(bt *bfs.BfsTree, target MoveRange, source MoveRange) ([]uint32, bool) {
+	// The stretch can't hold an ancestor of target.Start. If any of it is one, so is its top
+	if bt.IsAncestorBranch(source.Branch, target.Start) {
+		return nil, false
+	}
+
+	// down: the stretch from top to bottom. ins: the order it goes in
+	down := bt.ChainBetween(source.Start, source.End)
+	ins := down
+	if down == nil {
+		down = bt.ChainBetween(source.End, source.Start)
+		if down == nil {
+			return nil, false
+		}
+		ins = slices.Clone(down)
+		slices.Reverse(ins)
+	}
+
+	// Cut it out. What hangs below it becomes detached pieces, each its own branch
+	hi, lo := down[0], down[len(down)-1]
+	bt.Cut(hi)
+
+	left := slices.Clone(bt.Sons[lo])
+	for _, s := range left {
+		bt.Cut(s)
+		bt.SetBranch(s, bt.NewBranch(s))
+	}
+
+	// Link it in: target.Start → ins… → target.End
+	prev := target.Start
+	for _, v := range ins {
+		bt.Link(prev, v)
+		bt.VertBranch[v] = target.Branch
+		prev = v
+	}
+
+	if target.End == target.Start {
+		bt.Sons[prev] = bt.Sons[prev][:0]
+		return left, true
+	}
+
+	// The old edge target.Start-target.End becomes a cross edge
+	bt.Link(prev, target.End)
+	bt.AddCross(target.Start, target.End)
+
+	return left, true
+}
+
+// The first vertex of the chain from `top` that is adjacent to `f`
+// Function created by claude
+func firstNextTo(bt *bfs.BfsTree, top, f uint32) (uint32, bool) {
+	cur := top
+	br, _ := bt.ChainFrom(&cur)
+
+	for v := range br {
+		if slices.Contains(bt.Cross[v], f) {
+			return v, true
+		}
+	}
+
+	return 0, false
+}
+
+// Enters the piece at `top`: for each tree vertex x it touches, looks for a piece vertex adjacent to x's father or
+// son and puts the stretch between them in between
+func giveBetween(bt *bfs.BfsTree, top uint32) ([]uint32, bool) {
+	for _, x := range bt.Cross[top] {
+		if !bt.Attached(x) {
+			continue
+		}
+
+		branch := bt.VertBranch[x]
+		fam, _ := bt.FamilyOf(x)
+
+		if p, ok := fam.Parent.Get(); ok {
+			if e, ok := firstNextTo(bt, top, p); ok {
+				left, ok := splice(bt, MoveRange{branch, p, x}, MoveRange{bt.VertBranch[top], e, top})
+				if ok {
+					return left, true
+				}
+			}
+		}
+		if s, ok := fam.Son.Get(); ok {
+			if e, ok := firstNextTo(bt, top, s); ok {
+				left, ok := splice(bt, MoveRange{branch, x, s}, MoveRange{bt.VertBranch[top], top, e})
+				if ok {
+					return left, true
+				}
+			}
+		}
+	}
+
+	return nil, false
+}
+
+// Hangs the piece at `top` under a leaf it touches. Its chain joins the leaf's branch
+func giveUnder(bt *bfs.BfsTree, top uint32) bool {
+	for _, x := range bt.Cross[top] {
+		if len(bt.Sons[x]) == 0 && bt.Attached(x) {
+			bt.Link(x, top)
+			bt.SetBranch(top, bt.VertBranch[x])
+			return true
+		}
+	}
+
+	return false
+}
+
+// Gives the detached pieces back to the tree. What's left below a given stretch is given next, and a piece that fits
+// nowhere stays detached. Reports whether anything was given
+func give(bt *bfs.BfsTree, pieces []uint32) bool {
+	moved := false
+
+	for len(pieces) > 0 {
+		top := pieces[len(pieces)-1]
+		pieces = pieces[:len(pieces)-1]
+
+		left, given := giveBetween(bt, top)
+		if !given {
+			given = giveUnder(bt, top)
+		}
+
+		pieces = append(pieces, left...)
+		moved = moved || given
+	}
+
+	return moved
+}
+
+// av: Adjacent Vertices from the source vertex, one per branch
+//
+// mr: Target move range. The tree edge (Start and its son End) a stretch from another branch is moved into
+//
+// famVert: either the son or the parent of the source vertex
+func takeBetween(b *bfs.BfsTree, av map[uint32]uint32, mr MoveRange, famVert uint32) bool {
+	famVertSons, _ := b.OtherBranchNeighbours(famVert)
+
+	for famVertSon := range famVertSons {
+		famVertSonBranch := b.VertBranch[famVertSon]
+
+		avSon, ok := av[famVertSonBranch]
+		if !ok {
+			continue
+		}
+
+		// The stretch starts next to mr.Start and ends next to mr.End
+		source := MoveRange{Branch: famVertSonBranch, Start: avSon, End: famVertSon}
+		if famVert == mr.Start {
+			source.Start, source.End = famVertSon, avSon
+		}
+
+		left, ok := splice(b, mr, source)
+		if !ok {
+			continue
+		}
+
+		give(b, left)
+		return true
+	}
+
+	return false
+}
+
+// v is a leaf: hangs under it a stretch from an adjacent vertex `a`. From `a` down to its tail when `a` has sons,
+// from `a` up to its branch's head when it's a leaf
+func takeUnder(b *bfs.BfsTree, v uint32) bool {
+	adj, _ := b.OtherBranchNeighbours(v)
+
+	for a := range adj {
+		end := b.BranchHead[b.VertBranch[a]]
+		if len(b.Sons[a]) > 0 {
+			end = b.TailOf(a)
+		}
+
+		left, ok := splice(b, MoveRange{b.VertBranch[v], v, v}, MoveRange{b.VertBranch[a], a, end})
+		if ok {
+			give(b, left)
+			return true
+		}
+	}
+
+	return false
+}
+
+// Tries to take a stretch from another branch around `v`. Reports whether anything moved
+func takeAt(b *bfs.BfsTree, v uint32, cur *uint32) bool {
+	av := map[uint32]uint32{}
+
+	adj, _ := b.OtherBranchNeighbours(v)
+	for a := range adj {
+		av[b.VertBranch[a]] = a
+	}
+
+	if len(av) == 0 {
+		return false
+	}
+
+	branch := b.VertBranch[v]
+	fam, _ := b.FamilyOf(v)
+	if parent, ok := fam.Parent.Get(); ok {
+		if takeBetween(b, av, MoveRange{Branch: branch, Start: parent, End: v}, parent) {
+			// Walk again through what was put above v
+			*cur = parent
+			return true
+		}
+	}
+	if son, ok := fam.Son.Get(); ok {
+		return takeBetween(b, av, MoveRange{Branch: branch, Start: v, End: son}, son)
+	}
+	if len(b.Sons[v]) == 0 {
+		return takeUnder(b, v)
+	}
+
+	return false
+}
+
+// Walks every branch under `root` once. Reports whether anything moved
+func walkBranches(b *bfs.BfsTree, root uint32) (bool, error) {
+	sons, err := b.SonsOf(root)
+	if err != nil {
+		return false, err
+	}
+
+	moved := false
+
+	// Merges change root's sons: walk a copy and skip the ones moved away
+	for _, son := range slices.Clone(sons) {
+		if b.Parent[son] != root {
+			continue
+		}
+
+		cur := son
+		br, err := b.ChainFrom(&cur)
+		if err != nil {
+			return false, err
+		}
+
+		for vert := range br {
+			moved = takeAt(b, vert, &cur) || moved
+		}
+
+		if len(b.Sons[cur]) > 1 {
+			sub, err := walkBranches(b, cur)
+			if err != nil {
+				return false, err
+			}
+			moved = moved || sub
+		}
+	}
+
+	return moved, nil
+}
+
+// Walks the branches and gives the detached pieces until the tree is a cycle or nothing moves.
+// Branches take from each other, so it's capped at one pass per vertex
+// Function created by claude
+func prune(b *bfs.BfsTree, root uint32) error {
+	for range b.VertCount {
+		moved, err := walkBranches(b, root)
+		if err != nil {
+			return err
+		}
+
+		moved = give(b, b.Detached()) || moved
+		if !moved || isCycle(b, root) {
+			return nil
+		}
+	}
 
 	return nil
+}
+
+// The tree is a Hamiltonian cycle when it's one line through the root covering every vertex, with adjacent ends
+// Function created by claude
+func isCycle(b *bfs.BfsTree, root uint32) bool {
+	ends := []uint32{}
+	count := uint32(1)
+
+	for _, son := range b.Sons[root] {
+		cur := son
+		br, _ := b.ChainFrom(&cur)
+		for range br {
+			count++
+		}
+
+		if len(b.Sons[cur]) != 0 {
+			return false
+		}
+		ends = append(ends, cur)
+	}
+
+	if count != b.VertCount || count < 3 {
+		return false
+	}
+
+	switch len(ends) {
+	case 1:
+		return slices.Contains(b.Cross[ends[0]], root)
+	case 2:
+		return slices.Contains(b.Cross[ends[0]], ends[1])
+	}
+
+	return false
 }
 
 func V1(g graph.Graph, root uint32, errorOnDisjointed bool) (bool, time.Duration, error) {
@@ -19,12 +328,13 @@ func V1(g graph.Graph, root uint32, errorOnDisjointed bool) (bool, time.Duration
 	}
 
 	now := time.Now()
-	err = branchPruner(b)
+	err = prune(b, root)
+	ok := err == nil && isCycle(b, root)
 	dur := time.Since(now)
 
 	if err != nil {
 		return false, 0, err
 	}
 
-	return false, dur, nil
+	return ok, dur, nil
 }
