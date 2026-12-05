@@ -34,3 +34,77 @@ func TestEdit(t *testing.T) {
 		t.Fatalf("the root's branch should be above 3")
 	}
 }
+
+// A BFS tree of the line 0 - 1 - … - n-1, plus the cross edges `extra`: a BFS never leaves a cross edge that far up
+func lineTree(t *testing.T, n uint32, extra ...[2]uint32) *BfsTree {
+	t.Helper()
+	edges := [][2]uint32{}
+	for v := range n - 1 {
+		edges = append(edges, [2]uint32{v, v + 1})
+	}
+	bt, err := CreateBfsTree(build(t, graph.MATRIX, n, edges), 0, -1, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range extra {
+		bt.AddCross(e[0], e[1])
+	}
+	return bt
+}
+
+func TestRotations(t *testing.T) {
+	// 0 → 1 → 2 → 3 → 4 plus 4-1: becomes 0 → 1 → 4 → 3 → 2, and 1-2 the cross edge
+	bt := lineTree(t, 5, [2]uint32{4, 1})
+	if bt.PosaRotation(3, 0) {
+		t.Fatalf("3 isn't adjacent to 0")
+	}
+	if !bt.PosaRotation(4, 1) {
+		t.Fatalf("rotation refused")
+	}
+	if got := bt.ChainBetween(0, 2); !slices.Equal(got, []uint32{0, 1, 4, 3, 2}) || len(bt.Sons[2]) != 0 {
+		t.Fatalf("line %v, sons of 2 %v", got, bt.Sons[2])
+	}
+	if !slices.Equal(bt.Cross[1], []uint32{2}) || !slices.Equal(bt.Cross[2], []uint32{1}) || len(bt.Cross[4]) != 0 {
+		t.Fatalf("cross %v", bt.Cross)
+	}
+	for v, b := range bt.VertBranch {
+		if b != 0 {
+			t.Fatalf("vertex %d left branch 0: %v", v, bt.VertBranch)
+		}
+	}
+
+	// 0 → … → 5 plus 4-1: 4 keeps its son 5 and forks into 5 and 3 → 2
+	bt = lineTree(t, 6, [2]uint32{4, 1})
+	if !bt.PosaRotation(4, 1) {
+		t.Fatalf("rotation refused")
+	}
+	b := bt.VertBranch
+	if bt.Parent[4] != 1 || bt.Parent[3] != 4 || bt.Parent[5] != 4 || len(bt.Sons[4]) != 2 {
+		t.Fatalf("parents %v, sons %v", bt.Parent, bt.Sons)
+	}
+	if b[4] != 0 || b[3] != b[2] || b[3] == 0 || b[5] == 0 || b[5] == b[3] {
+		t.Fatalf("branches %v", b)
+	}
+	if bt.BranchHead[b[3]] != 3 || bt.BranchHead[b[5]] != 5 || bt.TailOf(3) != 2 {
+		t.Fatalf("heads %v", bt.BranchHead)
+	}
+
+	// 0 → 1 → 2 plus 2-0: becomes 0 → 2 → 1
+	bt = lineTree(t, 3, [2]uint32{2, 0})
+	if !bt.SimpleRotation(2) || !slices.Equal(bt.ChainBetween(0, 1), []uint32{0, 2, 1}) {
+		t.Fatalf("simple rotation: sons %v", bt.Sons)
+	}
+	if bt.SimpleRotation(2) {
+		t.Fatalf("2 is now the root's son")
+	}
+
+	// 0 → 1 → {2 → 3, 4} plus 3-0: 1 forks in the middle of the stretch
+	bt, err := CreateBfsTree(build(t, graph.MATRIX, 5, [][2]uint32{{0, 1}, {1, 2}, {2, 3}, {1, 4}}), 0, -1, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bt.AddCross(3, 0)
+	if bt.PosaRotation(3, 0) {
+		t.Fatalf("rotated through a fork")
+	}
+}
