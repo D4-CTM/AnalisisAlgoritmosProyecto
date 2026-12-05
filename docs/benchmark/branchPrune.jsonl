@@ -1,0 +1,9 @@
+{"id":0,"type":"seven","vertices":7,"edges":8,"data":[98,5,10,20,40,81,33]}
+{"id":1,"type":"ravc","vertices":8,"edges":9,"data":[14,17,97,129,34,20,132,72]}
+{"id":2,"type":"ladder2x3","vertices":6,"edges":7,"data":[22,9,33,18,41,20]}
+{"id":3,"type":"closingSearch","vertices":6,"edges":10,"data":[26,45,26,23,45,18]}
+{"id":4,"type":"extension","vertices":6,"edges":7,"data":[38,25,17,34,6,9]}
+{"id":5,"type":"tugOfWar","vertices":12,"edges":15,"data":[280,1568,1040,33,133,10,768,2320,193,2114,6,640]}
+{"id":6,"type":"k4","vertices":4,"edges":6,"data":[14,13,11,7]}
+{"id":7,"type":"twoTriangles","vertices":6,"edges":7,"data":[6,5,11,52,40,24]}
+{"id":8,"type":"petersen","vertices":10,"edges":15,"data":[50,69,138,276,521,385,770,548,104,208]}

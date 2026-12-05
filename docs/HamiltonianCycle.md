@@ -99,13 +99,14 @@ Lo que sí se puede mejorar es el caso práctico: cuántos grafos se resuelven s
 
 ## Solvers del proyecto
 
-| Solver | Endpoint | Idea | Peor caso |
+| Solver | Paquete (`backend/lib/solvers/hamiltonian/`) | Idea | Peor caso |
 | --- | --- | --- | --- |
-| Fuerza bruta V1 | `PUT /api/graph/:graphType/hamiltonian/brute-force/v1` | *Backtracking* sobre la interfaz `Graph`, creciendo el camino por ambos extremos de forma alternada. | O(n!) |
-| Fuerza bruta V2 (por defecto) | `PUT /api/graph/:graphType/hamiltonian/brute-force/v2` | El mismo *backtracking*, convirtiendo el grafo a bitmap: busca vecinos no visitados de 64 en 64 con operaciones de bits. | O(n!) |
-| Branch & prune (`RawSolver`, oficial para benchmarks) | `go run ./cmd/bench` (`branch-prune-raw`) | Solo el algoritmo central: árbol BFS desde el vértice 0, división en caminos y unión con inserciones y rotaciones de Pósa. Construye el ciclo o responde "desconocido". | Polinomial, pero puede no responder |
-| Branch & prune completo (`Solve`) | `PUT /api/graph/:graphType/hamiltonian/branch-prune` | `RawSolver` más lo que se sabe que ayuda: orden por grado, validaciones (Dirac, Chvátal, aristas forzadas), pruebas estructurales y una búsqueda exacta con poda cuando la unión se atasca. Siempre responde. | Exponencial |
+| Fuerza bruta v1 | `bruteForce` | *Backtracking* sobre la interfaz `Graph`, creciendo el camino por ambos extremos de forma alternada. | O(n!) |
+| Fuerza bruta v2 (por defecto) | `bruteForce` | El mismo *backtracking*, convirtiendo el grafo a bitmap: busca vecinos no visitados de 64 en 64 con operaciones de bits. | O(n!) |
+| Held–Karp v1 | `heldKarp` | Programación dinámica sobre subconjuntos de vértices, desde el vértice 0. Acepta hasta 28 vértices. | O(2ⁿ · n) |
+| Branch & prune v1 | `branchPruner` | Árbol BFS cuyas ramas se toman tramos entre sí, devuelven los vértices sueltos y rotan cuando no queda otra opción. Responde "no se encontró", no "no existe". | Polinomial, pero puede no encontrar el ciclo |
 
-Ambas versiones de fuerza bruta (y `Solve`) se detienen con un error si algún vértice tiene 1 arista o menos. Para comparar algoritmos se usa `RawSolver`, sin validaciones; la comparación con Held–Karp está planeada.
+- Fuerza bruta se usa por HTTP en `PUT /api/graph/:graphType/hamiltonian[/:version]`. Los tres se comparan con la herramienta de benchmarks (`-solvers held,brute,branch`).
+- Fuerza bruta y branch & prune se detienen con un error si algún vértice tiene 1 arista o menos.
 
-Detalles de implementación y diseño del solver nuevo: [BranchPrunningSolver.md](BranchPrunningSolver.md).
+Branch & prune: la idea en [BranchPruneIdea.es.md](BranchPruneIdea.es.md) ([English](BranchPruneIdea.md)) y la implementación en [BranchPruneImplementation.md](BranchPruneImplementation.md).

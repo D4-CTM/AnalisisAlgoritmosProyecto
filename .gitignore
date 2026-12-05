@@ -31,5 +31,7 @@
 scripts/
 
 # Benchmark CLI output (datasets and CSV reports)
-backend/benchmark/
-backend/bin/
+**/benchmark/
+**/bin/
+**/testdata
+!docs/benchmark
