@@ -1,10 +1,11 @@
 package branchpruner
 
 import (
-	bruteforce "backend/lib/Hamiltonian/bruteForce"
+	bruteforce "backend/lib/solvers/hamiltonian/bruteForce"
 	"backend/lib/structures/bfs"
 	"backend/lib/structures/graphs/creator"
 	"backend/lib/structures/graphs/graph"
+	"context"
 	"math/rand/v2"
 	"slices"
 	"testing"
@@ -51,11 +52,11 @@ func TestV1CyclesAreValid(t *testing.T) {
 			continue // a vertex with ≤ 1 edge, or disconnected
 		}
 
-		if err := prune(b, root); err != nil {
+		if err := prune(context.Background(), b, root); err != nil {
 			t.Fatal(err)
 		}
 
-		if ham, _, _ := bruteforce.SolverV2(g); ham {
+		if ham, _ := bruteforce.SolverV2(context.Background(), g); ham {
 			hamiltonian++
 		}
 		if !isCycle(b, root) {
@@ -75,4 +76,19 @@ func TestV1CyclesAreValid(t *testing.T) {
 	}
 
 	t.Logf("cycles found on %d of %d Hamiltonian graphs", found, hamiltonian)
+}
+
+// A cancelled context stops the pruning before its first pass.
+func TestV1Cancelled(t *testing.T) {
+	g, err := creator.Random(30, 45, graph.BIT_MAP)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	if _, err := V1(ctx, g, 0, true); err != context.Canceled {
+		t.Errorf("got %v, want context.Canceled", err)
+	}
 }

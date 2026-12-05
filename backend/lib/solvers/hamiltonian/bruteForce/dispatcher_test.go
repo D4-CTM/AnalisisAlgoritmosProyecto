@@ -3,10 +3,11 @@ package bruteforce
 import (
 	"backend/lib/structures/graphs/creator"
 	"backend/lib/structures/graphs/graph"
+	"context"
 	"testing"
 )
 
-var versions = map[string]BruteForceFunc{"v1": SolverV1, "v2": SolverV2}
+var typed = map[string]func(context.Context, graph.Graph) (bool, error){"v1": SolverV1, "v2": SolverV2}
 
 // Builds an unweighted BitMapGraph from an edge list.
 func bitMapFromEdges(verts uint32, edges [][2]uint32) *graph.BitMapGraph {
@@ -55,8 +56,8 @@ func TestSolverHamiltonianGraphs(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			for name, solve := range versions {
-				ok, _, err := solve(g)
+			for name, solve := range typed {
+				ok, err := solve(context.Background(), g)
 				if err != nil || !ok {
 					t.Errorf("%s kind=%d n=%d: got (%v, %v), want (true, nil)", name, kind, n, ok, err)
 				}
@@ -74,8 +75,8 @@ func TestSolverCrossesWordBoundary(t *testing.T) {
 	}
 
 	g := bitMapFromEdges(n, edges)
-	for name, solve := range versions {
-		ok, _, err := solve(g)
+	for name, solve := range typed {
+		ok, err := solve(context.Background(), g)
 		if err != nil || !ok {
 			t.Errorf("%s: got (%v, %v), want (true, nil)", name, ok, err)
 		}
@@ -91,8 +92,8 @@ func TestSolverPetersen(t *testing.T) {
 	}
 
 	g := bitMapFromEdges(10, edges)
-	for name, solve := range versions {
-		ok, _, err := solve(g)
+	for name, solve := range typed {
+		ok, err := solve(context.Background(), g)
 		if err != nil || ok {
 			t.Errorf("%s: got (%v, %v), want (false, nil)", name, ok, err)
 		}
@@ -103,9 +104,9 @@ func TestSolverErrors(t *testing.T) {
 	tooSmall := bitMapFromEdges(2, [][2]uint32{{0, 1}})
 	single := bitMapFromEdges(1, nil)
 
-	for version, solve := range versions {
+	for version, solve := range typed {
 		for name, g := range map[string]graph.Graph{"two vertices": tooSmall, "single": single} {
-			if _, _, err := solve(g); err == nil {
+			if _, err := solve(context.Background(), g); err == nil {
 				t.Errorf("%s %s: expected an error", version, name)
 			}
 		}
@@ -113,7 +114,7 @@ func TestSolverErrors(t *testing.T) {
 
 	// v2 checks every degree before searching. v1 only fails if the search reaches the leaf.
 	leaf := bitMapFromEdges(4, [][2]uint32{{0, 1}, {1, 2}, {2, 0}, {2, 3}})
-	if _, _, err := SolverV2(leaf); err == nil {
+	if _, err := SolverV2(context.Background(), leaf); err == nil {
 		t.Error("v2 leaf: expected an error")
 	}
 }
@@ -140,8 +141,8 @@ func TestSolverMatchesBruteForce(t *testing.T) {
 		}
 
 		want := bruteForce(g)
-		for name, solve := range versions {
-			ok, _, err := solve(g)
+		for name, solve := range typed {
+			ok, err := solve(context.Background(), g)
 			// creator.Random guarantees every vertex has >= 2 edges, so the leaf early stop never triggers.
 			if err != nil {
 				t.Fatalf("%s: unexpected error %v for %v", name, err, g.Data())
@@ -150,6 +151,23 @@ func TestSolverMatchesBruteForce(t *testing.T) {
 			if ok != want {
 				t.Fatalf("%s=%v brute force=%v for %v", name, ok, want, g.Data())
 			}
+		}
+	}
+}
+
+// A cancelled context stops the search. The graph is too large to finish before the first check.
+func TestSolverCancelled(t *testing.T) {
+	g, err := creator.Random(60, 90, graph.BIT_MAP)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	for name, solve := range typed {
+		if _, err := solve(ctx, g); err != context.Canceled {
+			t.Errorf("%s: got %v, want context.Canceled", name, err)
 		}
 	}
 }

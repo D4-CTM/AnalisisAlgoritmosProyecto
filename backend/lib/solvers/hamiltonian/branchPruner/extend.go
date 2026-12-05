@@ -2,6 +2,7 @@ package branchpruner
 
 import (
 	"backend/lib/structures/bfs"
+	"context"
 	"slices"
 )
 
@@ -95,13 +96,13 @@ func nextLines(b *bfs.BfsTree, root uint32) []*bfs.BfsTree {
 // Searches the rotations of the line's ends, breadth first, for one where `goal` holds and keeps it. Each pair of ends
 // is tried once, so it's at most n² lines
 // Function created by claude
-func searchLine(b *bfs.BfsTree, root uint32, goal func(c *bfs.BfsTree, e1, e2 uint32) bool) bool {
+func searchLine(ctx context.Context, b *bfs.BfsTree, root uint32, goal func(c *bfs.BfsTree, e1, e2 uint32) bool) (bool, error) {
 	e1, e2, _, ok := lineEnds(b, root)
 	if !ok {
-		return false
+		return false, nil
 	}
 	if goal(b, e1, e2) {
-		return true
+		return true, nil
 	}
 
 	// One label per half, so rotations can run the whole half
@@ -117,6 +118,10 @@ func searchLine(b *bfs.BfsTree, root uint32, goal func(c *bfs.BfsTree, e1, e2 ui
 	queue := []*bfs.BfsTree{b}
 
 	for len(queue) > 0 {
+		if err := ctx.Err(); err != nil {
+			return false, err
+		}
+
 		cur := queue[0]
 		queue = queue[1:]
 
@@ -127,7 +132,7 @@ func searchLine(b *bfs.BfsTree, root uint32, goal func(c *bfs.BfsTree, e1, e2 ui
 			}
 			if goal(next, x, y) {
 				*b = *next
-				return true
+				return true, nil
 			}
 
 			seen[pair(x, y)] = true
@@ -135,7 +140,7 @@ func searchLine(b *bfs.BfsTree, root uint32, goal func(c *bfs.BfsTree, e1, e2 ui
 		}
 	}
 
-	return false
+	return false, nil
 }
 
 // The ends are adjacent
@@ -178,7 +183,7 @@ func cutForks(b *bfs.BfsTree, root uint32) {
 // Pósa's rotation–extension: cuts the forks into pieces, then rotates the line's ends until one touches a piece, hangs
 // the piece there (under the root too, when it's an end), and gives the rest. Once every vertex is on the line, rotates until its ends close. Every extension
 // adds a vertex, so it's at most n searches
-func extendLine(b *bfs.BfsTree, root uint32) {
+func extendLine(ctx context.Context, b *bfs.BfsTree, root uint32) error {
 	touches := func(c *bfs.BfsTree, e1, e2 uint32) bool {
 		_, _, ok := pieceNextTo(c, e1, e2)
 		return ok
@@ -190,14 +195,14 @@ func extendLine(b *bfs.BfsTree, root uint32) {
 	for !isCycle(b, root) {
 		_, _, count, ok := lineEnds(b, root)
 		if !ok {
-			return
+			return nil
 		}
 		if count == b.VertCount {
-			searchLine(b, root, closes)
-			return
+			_, err := searchLine(ctx, b, root, closes)
+			return err
 		}
-		if !searchLine(b, root, touches) {
-			return
+		if found, err := searchLine(ctx, b, root, touches); err != nil || !found {
+			return err
 		}
 
 		e1, e2, _, _ := lineEnds(b, root)
@@ -205,8 +210,10 @@ func extendLine(b *bfs.BfsTree, root uint32) {
 		if e == root {
 			hangUnderRoot(b, root, x)
 		} else if _, ok := hangUnder(b, e, x); !ok {
-			return
+			return nil
 		}
 		give(b, b.Detached())
 	}
+
+	return nil
 }

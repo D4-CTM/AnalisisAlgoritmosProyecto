@@ -1,9 +1,10 @@
 package heldkarp
 
 import (
-	bruteforce "backend/lib/Hamiltonian/bruteForce"
+	bruteforce "backend/lib/solvers/hamiltonian/bruteForce"
 	"backend/lib/structures/graphs/creator"
 	"backend/lib/structures/graphs/graph"
+	"context"
 	"testing"
 )
 
@@ -28,7 +29,7 @@ func TestSolverHamiltonianGraphs(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if ok, _, err := SolverV1(g); err != nil || !ok {
+			if ok, err := SolverV1(context.Background(), g); err != nil || !ok {
 				t.Errorf("kind=%d n=%d: got (%v, %v), want (true, nil)", kind, n, ok, err)
 			}
 		}
@@ -43,7 +44,7 @@ func TestSolverPetersen(t *testing.T) {
 		{0, 5}, {1, 6}, {2, 7}, {3, 8}, {4, 9},
 	}
 
-	if ok, _, err := SolverV1(bitMapFromEdges(10, edges)); err != nil || ok {
+	if ok, err := SolverV1(context.Background(), bitMapFromEdges(10, edges)); err != nil || ok {
 		t.Errorf("got (%v, %v), want (false, nil)", ok, err)
 	}
 }
@@ -54,7 +55,7 @@ func TestSolverErrors(t *testing.T) {
 		"two vertices": bitMapFromEdges(2, [][2]uint32{{0, 1}}),
 		"too large":    bitMapFromEdges(MAX_VERTICES+1, nil),
 	} {
-		if _, _, err := SolverV1(g); err == nil {
+		if _, err := SolverV1(context.Background(), g); err == nil {
 			t.Errorf("%s: expected an error", name)
 		}
 	}
@@ -82,14 +83,29 @@ func TestSolverMatchesBruteForce(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			want, _, err := bruteforce.SolverV2(g)
+			want, err := bruteforce.SolverV2(context.Background(), g)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if ok, _, err := SolverV1(g); err != nil || ok != want {
+			if ok, err := SolverV1(context.Background(), g); err != nil || ok != want {
 				t.Fatalf("held-karp=(%v, %v) brute force=%v for %v", ok, err, want, g.Data())
 			}
 		}
+	}
+}
+
+// A cancelled context stops the table fill. 25 vertices means 2^24 masks, past the first check.
+func TestSolverCancelled(t *testing.T) {
+	g, err := creator.Random(25, 40, graph.BIT_MAP)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	if _, err := SolverV1(ctx, g); err != context.Canceled {
+		t.Errorf("got %v, want context.Canceled", err)
 	}
 }

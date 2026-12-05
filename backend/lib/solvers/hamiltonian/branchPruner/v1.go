@@ -3,8 +3,8 @@ package branchpruner
 import (
 	"backend/lib/structures/bfs"
 	"backend/lib/structures/graphs/graph"
+	"context"
 	"slices"
-	"time"
 )
 
 type MoveRange struct {
@@ -299,8 +299,12 @@ func walkBranches(b *bfs.BfsTree, root uint32) (bool, error) {
 // Walks the branches and gives the detached pieces until the tree is a cycle or nothing moves, then extends and closes
 // the line with rotations. Branches take from each other, so the walk is capped at one pass per vertex
 // Function created by claude
-func prune(b *bfs.BfsTree, root uint32) error {
+func prune(ctx context.Context, b *bfs.BfsTree, root uint32) error {
 	for range b.VertCount {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+
 		moved, err := walkBranches(b, root)
 		if err != nil {
 			return err
@@ -312,8 +316,7 @@ func prune(b *bfs.BfsTree, root uint32) error {
 		}
 	}
 
-	extendLine(b, root)
-	return nil
+	return extendLine(ctx, b, root)
 }
 
 // The tree is a Hamiltonian cycle when it's one line through the root covering every vertex, with adjacent ends
@@ -323,20 +326,17 @@ func isCycle(b *bfs.BfsTree, root uint32) bool {
 	return ok && count == b.VertCount && count >= 3 && slices.Contains(b.Cross[e1], e2)
 }
 
-func V1(g graph.Graph, root uint32, errorOnDisjointed bool) (bool, time.Duration, error) {
-	var b, err = bfs.CreateBfsTree(g, root, 1, errorOnDisjointed)
+// Reports whether the branch & prune finds a Hamiltonian cycle in `g`, starting the BFS tree at `root`.
+// `false` means no cycle was found, not that none exists. Fails with ctx.Err() once `ctx` is done.
+func V1(ctx context.Context, g graph.Graph, root uint32, errorOnDisjointed bool) (bool, error) {
+	b, err := bfs.CreateBfsTree(g, root, 1, errorOnDisjointed)
 	if err != nil {
-		return false, 0, err
+		return false, err
 	}
 
-	now := time.Now()
-	err = prune(b, root)
-	ok := err == nil && isCycle(b, root)
-	dur := time.Since(now)
-
-	if err != nil {
-		return false, 0, err
+	if err := prune(ctx, b, root); err != nil {
+		return false, err
 	}
 
-	return ok, dur, nil
+	return isCycle(b, root), nil
 }

@@ -1,7 +1,8 @@
 package routes
 
 import (
-	bf "backend/lib/Hamiltonian/bruteForce"
+	"backend/lib/solvers"
+	bf "backend/lib/solvers/hamiltonian/bruteForce"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -32,7 +33,7 @@ func BruteForceSolver(c *gin.Context) {
 		return
 	}
 
-	isHam, dur, err := solve(g)
+	isHam, dur, err := solvers.ExecuteSolver(c.Request.Context(), solve, g)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),
