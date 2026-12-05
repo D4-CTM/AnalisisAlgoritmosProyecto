@@ -5,6 +5,7 @@ import (
 	"backend/lib/structures/graphs/graph"
 	"fmt"
 	"iter"
+	"slices"
 )
 
 type VertFamily struct {
@@ -220,4 +221,29 @@ func (bt *BfsTree) FamilyOf(v uint32) (VertFamily, error) {
 	}
 
 	return vf, nil
+}
+
+// A deep copy of the tree
+// Function created by claude
+func (bt *BfsTree) Copy() *BfsTree {
+	c := *bt
+	c.Sons = cloneAll(bt.Sons)
+	c.Cross = cloneAll(bt.Cross)
+	c.Level = cloneAll(bt.Level)
+	c.Parent = slices.Clone(bt.Parent)
+	c.VertDepth = slices.Clone(bt.VertDepth)
+	c.VertBranch = slices.Clone(bt.VertBranch)
+	c.BranchParent = slices.Clone(bt.BranchParent)
+	c.BranchTail = slices.Clone(bt.BranchTail)
+	c.BranchHead = slices.Clone(bt.BranchHead)
+	return &c
+}
+
+// Function created by claude
+func cloneAll(s [][]uint32) [][]uint32 {
+	out := make([][]uint32, len(s))
+	for i := range s {
+		out[i] = slices.Clone(s[i])
+	}
+	return out
 }

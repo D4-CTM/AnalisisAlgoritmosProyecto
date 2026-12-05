@@ -179,22 +179,49 @@ func takeBetween(b *bfs.BfsTree, av map[uint32]uint32, mr MoveRange, famVert uin
 	return false
 }
 
-// v is a leaf: hangs under it a stretch from an adjacent vertex `a`. From `a` down to its tail when `a` has sons,
-// from `a` up to its branch's head when it's a leaf
+// Hangs under the leaf `v` the stretch from its neighbour `a`: down to a's tail when `a` has sons, up to its branch's
+// head when it's a leaf. Returns the pieces left detached
+func hangUnder(b *bfs.BfsTree, v, a uint32) ([]uint32, bool) {
+	end := b.BranchHead[b.VertBranch[a]]
+	if len(b.Sons[a]) > 0 {
+		end = b.TailOf(a)
+	}
+
+	return splice(b, MoveRange{b.VertBranch[v], v, v}, MoveRange{b.VertBranch[a], a, end})
+}
+
+// v is a leaf: hangs under it a stretch from an adjacent vertex in another branch
 func takeUnder(b *bfs.BfsTree, v uint32) bool {
 	adj, _ := b.OtherBranchNeighbours(v)
 
 	for a := range adj {
-		end := b.BranchHead[b.VertBranch[a]]
-		if len(b.Sons[a]) > 0 {
-			end = b.TailOf(a)
-		}
-
-		left, ok := splice(b, MoveRange{b.VertBranch[v], v, v}, MoveRange{b.VertBranch[a], a, end})
-		if ok {
+		if left, ok := hangUnder(b, v, a); ok {
 			give(b, left)
 			return true
 		}
+	}
+
+	return false
+}
+
+// v is a stuck leaf: rotates it on a vertex above it that it's adjacent to, and takes under the new end. Rotates back
+// when that doesn't help
+// Function created by claude
+func rotateUnder(b *bfs.BfsTree, v uint32) bool {
+	if isCycle(b, b.Root) {
+		return false
+	}
+
+	for _, a := range slices.Clone(b.Cross[v]) {
+		if !b.PosaRotation(v, a) {
+			continue
+		}
+
+		end := b.TailOf(v)
+		if takeUnder(b, end) || isCycle(b, b.Root) {
+			return true
+		}
+		b.PosaRotation(end, a)
 	}
 
 	return false
@@ -210,7 +237,7 @@ func takeAt(b *bfs.BfsTree, v uint32, cur *uint32) bool {
 	}
 
 	if len(av) == 0 {
-		return false
+		return len(b.Sons[v]) == 0 && rotateUnder(b, v)
 	}
 
 	branch := b.VertBranch[v]
@@ -226,7 +253,7 @@ func takeAt(b *bfs.BfsTree, v uint32, cur *uint32) bool {
 		return takeBetween(b, av, MoveRange{Branch: branch, Start: v, End: son}, son)
 	}
 	if len(b.Sons[v]) == 0 {
-		return takeUnder(b, v)
+		return takeUnder(b, v) || rotateUnder(b, v)
 	}
 
 	return false
@@ -269,8 +296,8 @@ func walkBranches(b *bfs.BfsTree, root uint32) (bool, error) {
 	return moved, nil
 }
 
-// Walks the branches and gives the detached pieces until the tree is a cycle or nothing moves.
-// Branches take from each other, so it's capped at one pass per vertex
+// Walks the branches and gives the detached pieces until the tree is a cycle or nothing moves, then extends and closes
+// the line with rotations. Branches take from each other, so the walk is capped at one pass per vertex
 // Function created by claude
 func prune(b *bfs.BfsTree, root uint32) error {
 	for range b.VertCount {
@@ -281,44 +308,19 @@ func prune(b *bfs.BfsTree, root uint32) error {
 
 		moved = give(b, b.Detached()) || moved
 		if !moved || isCycle(b, root) {
-			return nil
+			break
 		}
 	}
 
+	extendLine(b, root)
 	return nil
 }
 
 // The tree is a Hamiltonian cycle when it's one line through the root covering every vertex, with adjacent ends
 // Function created by claude
 func isCycle(b *bfs.BfsTree, root uint32) bool {
-	ends := []uint32{}
-	count := uint32(1)
-
-	for _, son := range b.Sons[root] {
-		cur := son
-		br, _ := b.ChainFrom(&cur)
-		for range br {
-			count++
-		}
-
-		if len(b.Sons[cur]) != 0 {
-			return false
-		}
-		ends = append(ends, cur)
-	}
-
-	if count != b.VertCount || count < 3 {
-		return false
-	}
-
-	switch len(ends) {
-	case 1:
-		return slices.Contains(b.Cross[ends[0]], root)
-	case 2:
-		return slices.Contains(b.Cross[ends[0]], ends[1])
-	}
-
-	return false
+	e1, e2, count, ok := lineEnds(b, root)
+	return ok && count == b.VertCount && count >= 3 && slices.Contains(b.Cross[e1], e2)
 }
 
 func V1(g graph.Graph, root uint32, errorOnDisjointed bool) (bool, time.Duration, error) {

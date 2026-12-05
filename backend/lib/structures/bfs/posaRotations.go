@@ -21,10 +21,11 @@ func (bt *BfsTree) PosaRotation(v, bAdj uint32) bool {
 		return false
 	}
 
-	// path: the stretch from bAdj's son down to v
+	// path: the stretch from bAdj's son down to v. One chain with one label: a cut fork can leave an only son
+	// that still heads its own branch
 	path := []uint32{v}
 	for u := bt.Parent[v]; u != bAdj; u = bt.Parent[u] {
-		if bt.Parent[u] == u || len(bt.Sons[u]) != 1 {
+		if bt.Parent[u] == u || len(bt.Sons[u]) != 1 || bt.VertBranch[u] != bt.VertBranch[v] {
 			return false
 		}
 		path = append(path, u)
