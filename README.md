@@ -3,15 +3,30 @@
 > [!IMPORTANT]
 > As a prerequisite Golang must be installed in the system.
 
-How to run:
+## How to run
+The backend has two programs, each with its own `main.go`:
+
+| App | Source | What it is |
+| --- | --- | --- |
+| `web` | `backend/src/web` | The HTTP API (see [Endpoints](#endpoints)). |
+| `cmd` | `backend/src/cmd` | The benchmark CLI (see [Benchmark CLI](#benchmark-cli)). |
+
+Run everything from `backend/` with `make`:
 ```bash
 cd backend
 go mod tidy
 # This will take some seconds the first time as it will fetch the gin dependency.
-go run .
+
+make run web                 # start the API
+make run cmd ARGS="-h"       # run the benchmark CLI; its flags go in ARGS
+
+make build web               # -> bin/web
+make build cmd               # -> bin/cmd
 ```
 
-By default it runs on `http://localhost:5461`.
+Without `make`, use `go run ./src/web` or `go run ./src/cmd <flags>` from `backend/`.
+
+By default the API runs on `http://localhost:5461`.
 
 ## Endpoints
 
@@ -130,7 +145,9 @@ Response:
 }
 ```
 - `version`: the solver that ran.
-- `duration`: time spent in the solver only (parsing the request and v2's bitmap conversion aren't counted).
+- `duration`: time spent in the whole solver call, including the conversion to a bitmap (which costs nothing when the graph is already a bitmap). Parsing the request isn't counted.
+
+If the client disconnects, the search stops and the request ends with `400`.
 
 Example:
 ```bash
@@ -177,6 +194,60 @@ curl -X PUT "http://localhost:5461/api/graph/2/bfs/drawer/dot?root=0" \
   -H "Content-Type: application/json" \
   -d '[6, 5, 3]' \
   -o bfs.dot
+```
+
+## Benchmark CLI
+Generates a dataset of graphs, runs the selected solvers on each one and writes a CSV report.
+
+```bash
+cd backend
+make run cmd ARGS="-vert-range 8-16 -density 0.1-0.4 -graphs 500 -solvers held,brute,branch -timeout-on 10s"
+make run cmd ARGS="-h"   # every flag of the selected problem
+```
+
+### Flags
+Shared by every problem:
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `-problem` | `hamiltonian` | NP problem to benchmark. Only `hamiltonian` exists for now. |
+| `-graphs` | `100` | Graphs to generate. `0` skips generation and benchmarks the existing `-graph-output`. |
+| `-graph-output` | `benchmark/data/graphs.jsonl` | Dataset the graphs are written to and read from. |
+| `-csv-output` | `benchmark/<problem>-<YYYYMMDD-HHMMSS>.csv` | CSV report. The timestamp keeps runs from overwriting each other. |
+
+`hamiltonian`:
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `-vert-range` | `8-14` | Vertices per graph, as `min-max` or `[min-max]`. At least 3. |
+| `-density` | `0.1-0.5` | Edge density range within `(0, 1]`. A graph never gets fewer edges than vertices, so very low densities are raised to that. |
+| `-solvers` | `held,brute,branch` | Comma separated: `held` (Held–Karp), `brute` (brute force v2), `branch` (branch & prune v1, rooted at vertex 0). |
+| `-timeout-on` | `1m` | Limit per solver run, e.g. `30s` or `2m`. `0` disables it. |
+
+Paths are relative to `backend/`. `backend/benchmark/` is ignored by git.
+
+### Dataset
+One JSON object per line. Each graph draws its vertex count and density from the ranges, and is `random` or `hamiltonian` with a 50/50 chance. Graphs are stored as bitmaps (same `data` as `POST /api/graph/...?type=bitmap`):
+```json
+{"id":0,"type":"hamiltonian","vertices":9,"edges":13,"data":[258,21,106,20,42,84,420,320,193]}
+```
+
+### Report
+```csv
+graph_id,graph_type,solver_type,solver_time,is_hamiltonian
+0,hamiltonian,heldKarp,6839,true
+0,hamiltonian,brute,990,true
+0,hamiltonian,branch,24468,true
+```
+- `solver_type`: `heldKarp`, `brute` or `branch`.
+- `solver_time`: nanoseconds, for the whole solver call.
+- `is_hamiltonian`: for `branch`, `false` means no cycle was found, not that none exists.
+
+Runs that fail get no row and are logged instead: a timeout, or Held–Karp on a graph with more than 28 vertices.
+
+The CSV can be queried directly with [duckdb](https://duckdb.org/):
+```bash
+duckdb -c "select solver_type, graph_type, count(*), avg(solver_time)/1e6 as avg_ms from 'benchmark/hamiltonian-*.csv' group by all"
 ```
 
 ## Scripts

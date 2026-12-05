@@ -29,3 +29,7 @@
 **/*.png
 **/*.jp[e]g
 scripts/
+
+# Benchmark CLI output (datasets and CSV reports)
+backend/benchmark/
+backend/bin/
