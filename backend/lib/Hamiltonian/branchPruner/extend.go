@@ -42,6 +42,14 @@ func splitAt(b *bfs.BfsTree, root, x uint32) bool {
 		return false
 	}
 
+	hangUnderRoot(b, root, x)
+	return true
+}
+
+// The root has one son and touches `x`: x and what hangs below it become the root's second son. If x was in a piece,
+// what was above it stays a piece
+// Function created by claude
+func hangUnderRoot(b *bfs.BfsTree, root, x uint32) {
 	b.Cut(x)
 	b.DelCross(root, x)
 	b.Sons[root] = append(b.Sons[root], x)
@@ -50,7 +58,6 @@ func splitAt(b *bfs.BfsTree, root, x uint32) bool {
 	for _, s := range b.Sons[root] {
 		b.SetBranch(s, b.NewBranch(s))
 	}
-	return true
 }
 
 // The lines one move away from `b`: a rotation at either end, inside its half or across the root
@@ -137,13 +144,10 @@ func closes(b *bfs.BfsTree, e1, e2 uint32) bool {
 	return slices.Contains(b.Cross[e1], e2)
 }
 
-// A detached vertex next to an end that isn't the root
+// A detached vertex next to an end
 // Function created by claude
-func pieceNextTo(b *bfs.BfsTree, root uint32, e1, e2 uint32) (uint32, uint32, bool) {
+func pieceNextTo(b *bfs.BfsTree, e1, e2 uint32) (uint32, uint32, bool) {
 	for _, e := range []uint32{e1, e2} {
-		if e == root {
-			continue
-		}
 		for _, x := range b.Cross[e] {
 			if !b.Attached(x) {
 				return e, x, true
@@ -172,11 +176,11 @@ func cutForks(b *bfs.BfsTree, root uint32) {
 }
 
 // Pósa's rotation–extension: cuts the forks into pieces, then rotates the line's ends until one touches a piece, hangs
-// the piece there, and gives the rest. Once every vertex is on the line, rotates until its ends close. Every extension
+// the piece there (under the root too, when it's an end), and gives the rest. Once every vertex is on the line, rotates until its ends close. Every extension
 // adds a vertex, so it's at most n searches
 func extendLine(b *bfs.BfsTree, root uint32) {
 	touches := func(c *bfs.BfsTree, e1, e2 uint32) bool {
-		_, _, ok := pieceNextTo(c, root, e1, e2)
+		_, _, ok := pieceNextTo(c, e1, e2)
 		return ok
 	}
 
@@ -197,8 +201,10 @@ func extendLine(b *bfs.BfsTree, root uint32) {
 		}
 
 		e1, e2, _, _ := lineEnds(b, root)
-		e, x, _ := pieceNextTo(b, root, e1, e2)
-		if _, ok := hangUnder(b, e, x); !ok {
+		e, x, _ := pieceNextTo(b, e1, e2)
+		if e == root {
+			hangUnderRoot(b, root, x)
+		} else if _, ok := hangUnder(b, e, x); !ok {
 			return
 		}
 		give(b, b.Detached())

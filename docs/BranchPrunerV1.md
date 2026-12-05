@@ -4,15 +4,14 @@ As of 2026-12-05. Code: `backend/lib/Hamiltonian/branchPruner` and `backend/lib/
 
 ## Summary
 
-The branch & prune solver (v1) now finds a Hamiltonian cycle on 94–100% of Hamiltonian test graphs, up from about 48% at the start of this work. Every cycle it reports is checked edge by edge against the graph, and none has been invalid.
+The branch & prune solver (v1) now finds a Hamiltonian cycle on 96–100% of Hamiltonian test graphs with a random root, up from about 48% at the start of this work. Every cycle it reports is checked edge by edge against the graph, and none has been invalid.
 
 | Graph size | Cycles found |
 | --- | --- |
-| n = 5–20 | about 99.7% |
-| n = 5–44 | about 97.5% |
-| n = 5–84 | about 94% |
+| n = 5–20 | about 99.9% |
+| n = 5–84 | about 96% |
 
-The failures that remain happen when Pósa rotations run out of reachable line ends on sparse graphs. Retrying from up to 5 different roots found a cycle on every test graph, at 4–14% more time. Retries are not in v1 yet.
+The failures that remain depend on the root, not the graph: every failing graph was solved from other roots. Starting from the highest-degree root and retrying the next ones found a cycle on all 3600 test graphs (n = 5–200) within 7 roots. Neither the root choice nor retries is in v1.
 
 ## How v1 works
 
@@ -30,7 +29,7 @@ Cut every fork, give again         the tree and every piece become plain lines
 All n vertices on the line? ◄──────────────┐
         │ no                               │ piece hung: check again
         ├──► Extension search ─────────────┘   rotate ends until one touches a piece,
-        │         │ no end reaches a piece     hang it there, give
+        │         │ no end reaches a piece     hang it there (under the root too), give
         │         ▼
         │    No cycle found
         │ yes
@@ -89,6 +88,10 @@ Three changes made v1 what it is: the closing search, the extension search and c
 | Forced edges, walk only | The guard is on during the walk, off for the search | +0.3–0.9% for 20–30% more time | No |
 | Forced edges, search only | The guard is on during the search only | n = 5–84: 2823 → 2403 | No |
 | dev12 | Keep up to k = 2, 4 or 8 different lines per pair of ends | No change, 15–25% slower | No |
+| dev13 | A piece can hang under the root when the root is an end of the line (`hangUnderRoot`) | n = 5–84, random root: 3744 → 3830 of 4000, same time | Yes, promoted |
+| dev14 | dev13 + join pieces with adjacent ends after each extension | +4–5 graphs of 4000 | No |
+| Highest-degree root | Start from the vertex with the most edges instead of a random one | n = 5–84: 3740 → 3855 of 4000 (lowest-degree root: 3674) | Not adopted |
+| Retries | Try the next-highest-degree roots until one works | 100% of 3600 graphs within 7 roots | Not adopted |
 
 ## Bugs found and fixed
 
@@ -101,13 +104,28 @@ Three changes made v1 what it is: the closing search, the extension search and c
 
 ## Where it still fails
 
-On n = 5–84, v1 fails on about 6% of Hamiltonian graphs, and every failure is the rotation search running out of lines to try. Of 189 failures logged, 157 stopped while extending the line and 32 while closing it; hanging a piece was never refused.
+Every failure is the rotation search running out of lines to try: it already tries every pair of ends it can reach, so a bigger search did not help (dev12). The patterns below come from 4000 graphs with n = 5–84 and a random root, before the root-end fix.
 
-- **About two thirds** end with more than 3 vertices left out of the line.
-- **About a quarter** end with 1–3 vertices left out.
-- **About a tenth** end with a full line whose ends never become adjacent.
+| Pattern | What was measured |
+| --- | --- |
+| The root fails, not the graph | Every failing graph was solved from at least 14 other roots, and from 80% of its roots on average |
+| Low-degree roots fail | Failure rate by root degree: 2 → 16.2%, 3 → 8.1%, 4 → 6.1%, 5 → 3.4%, 6 or more → 0% |
+| Size | Almost no failures below n = 25; 10–20% at n = 65–84 |
+| A hard density band | Failure rate by edges per vertex: 1.0 → 1.7%, 1.2 → 13.6%, 1.4 → 11.8%, 1.6 → 5.7%, 1.9 → 0.3% |
+| Missing vertices are chains of degree-2 vertices | Two thirds of the missing vertices have two edges, mostly to other missing vertices; pieces average about 10 vertices and touch the line only at their two ends |
+| The line uses the wrong edges | In full lines that never close, the line uses the graph's extra edges in place of the planted cycle's; a rotation swaps one edge, and no chain of swaps reaches adjacent ends |
+| LIST graphs depend on neighbour order | The same graph and root can fail or succeed between runs, because the list graph stores neighbours in Go maps |
 
-The search already tries every pair of ends it can reach, so a bigger search did not help (dev12). Rotations reach few ends on sparse graphs: the test graphs have between n and 2n edges, so 2–4 edges per vertex. This is a known limit of Pósa rotations, which work best on dense graphs.
+### The root-end blind spot (fixed)
+
+A root with only two edges stays an end of the line forever: `splitAt` needs a second line neighbour, and it has none. If its other neighbour was left out, nothing could hang it there, because the extension skipped the root end.
+
+```
+root 4 (edges to 3 and 5)    line: 9 0 1 6 7 8 2 3 4
+missing: 5 (edges to 4 and 6)
+```
+
+`hangUnderRoot` now hangs 5 from the root as its second son, and the closing search finishes the cycle. This removed about a third of the failures with a random root. It adds little with the highest-degree root, which rarely has only two edges.
 
 ### Restarting from another root
 
@@ -120,11 +138,13 @@ A different root gives a different BFS tree and a different starting line. Tryin
 | up to 3 | 2999, 1.21 s | 2989, 6.86 s |
 | up to 5 | **3000, 1.21 s** | **3000, 6.90 s** |
 
-Restarts only run on the graphs that failed, so the time barely grows. On a graph with no Hamiltonian cycle every try fails, so it costs R full runs; R should stay a small fixed number such as 5. Adding it to `V1` is about 10 lines and `prune` doesn't change.
+Restarts only run on the graphs that failed, so the time barely grows. On a graph with no Hamiltonian cycle every try fails, so it costs R full runs. Ordering the roots by degree, highest first, needed at most 7 roots on 3600 graphs with n = 5–200. Retries were not adopted; reaching 100% without them needs a move stronger than a single rotation.
 
 ### Open questions
 
-- Add restarts to `V1`, and with which R?
+- A stronger move than one rotation, such as swapping two edges at once or undoing an earlier placement, for the lines that use the wrong edges.
+- Test against a standard set: the FHCP Challenge Set (about 1000 hard Hamiltonian graphs) needs a loader for its TSPLIB-style `.hcp` files.
+- v1 cannot prove a graph is not Hamiltonian; its "no" means "not found". A real "no" needs cheap checks plus an exact fallback, and graphs like Petersen need the exact fallback.
 - The search copies the whole tree for every move it tries. That dominates the time on large graphs (about 6 s for 3000 graphs with n up to 84); exact undo moves would remove the copies.
 - Forced edges may be more useful for proving a graph has no Hamiltonian cycle than for finding one.
 
@@ -135,7 +155,7 @@ All solver code is under `backend/lib`. Functions written by Claude, without a m
 | File | Holds | Created by Claude |
 | --- | --- | --- |
 | `Hamiltonian/branchPruner/v1.go` | `splice`, take and give moves, `rotateUnder`, `walkBranches`, `prune`, `isCycle`, `V1` | `firstNextTo`, `rotateUnder`, `prune`, `isCycle` |
-| `Hamiltonian/branchPruner/extend.go` | Line search: `lineEnds`, `splitAt`, `nextLines`, `searchLine`, `cutForks`, `extendLine` | `lineEnds`, `nextLines`, `searchLine`, `closes`, `pieceNextTo` |
+| `Hamiltonian/branchPruner/extend.go` | Line search: `lineEnds`, `splitAt`, `hangUnderRoot`, `nextLines`, `searchLine`, `cutForks`, `extendLine` | `lineEnds`, `hangUnderRoot`, `nextLines`, `searchLine`, `closes`, `pieceNextTo` |
 | `Hamiltonian/branchPruner/v1_test.go` | `TestV1CyclesAreValid`: 3000 random graphs, every cycle checked against the graph | — |
 | `structures/bfs/posaRotations.go` | `PosaRotation`, `SimpleRotation` | — |
 | `structures/bfs/tree.go` | The tree, `NewBranch`, `Copy` | `assignBranches`, `NewBranch`, `Copy`, `cloneAll` |
