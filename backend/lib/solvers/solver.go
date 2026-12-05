@@ -34,3 +34,15 @@ func Arg[T any](args []any, i int) (T, error) {
 
 	return v, nil
 }
+
+// Like Arg, but a missing or untyped nil args[i] returns T's zero value instead of failing. Meant for optional
+// arguments, such as an output pointer the caller may leave out (see AGENTS.md, "Returning more than a bool").
+// Still fails when args[i] holds another type.
+func OptArg[T any](args []any, i int) (T, error) {
+	if i < 0 || i >= len(args) || args[i] == nil {
+		var zero T
+		return zero, nil
+	}
+
+	return Arg[T](args, i)
+}
