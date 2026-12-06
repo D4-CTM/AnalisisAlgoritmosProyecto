@@ -241,9 +241,19 @@ func (bt *BfsTree) Copy() *BfsTree {
 
 // Function created by claude
 func cloneAll(s [][]uint32) [][]uint32 {
+	total := 0
+	for _, x := range s {
+		total += len(x)
+	}
+
+	// One backing array for all of them. Each is capped at its own length, so an append moves it out instead of
+	// writing over the next one
+	flat := make([]uint32, 0, total)
 	out := make([][]uint32, len(s))
-	for i := range s {
-		out[i] = slices.Clone(s[i])
+	for i, x := range s {
+		start := len(flat)
+		flat = append(flat, x...)
+		out[i] = flat[start:len(flat):len(flat)]
 	}
 	return out
 }

@@ -239,6 +239,7 @@ Each idea was built as a separate copy and run on the same 3000–6000 random gr
 | `noCycleForced` before the moves | proves 1716 of 1799 small graphs with no cycle; median time with no cycle 16 ms → 0.8 ms (n = 20–40) | Yes |
 | Only try moves near the ends or a piece | slowest 10% 2.0 s → 1.1 s, and loses 2 graphs | No |
 | One `seen` set shared by every try | about 99% of the searched shapes were repeats; slowest graph with no cycle: timeout (3 s) → 1 s | Yes |
+| Fewer allocations: one backing array per copied adjacency list, a failed move's copy reused for the next move, no slices in `lineEnds` or `shapeKey` | same answers on every graph; total time on `devScaling` 4.5 s → 2.6 s, `v1Sparse` 2.0 s → 1.2 s; slowest graph 3.4 s → 1.8 s | Yes |
 
 Bugs found along the way:
 

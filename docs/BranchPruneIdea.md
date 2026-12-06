@@ -289,7 +289,7 @@ Bench runs with the repair (root 0, analyzed with duckdb; regenerate with the sa
 | `v1Sparse` (`-seed 2 -graphs 2000 -vert-range 15-26 -density 0.05-0.2`) | `hamiltonian` | 1027 | 1027 (100%) | 0 | 17.9 µs | 1.1 µs | — |
 | | `random` | 691 | 691 (100%) | 0 | 43.9 µs | 1.8 µs | — |
 
-`devScaling` (`-seed 42 -graphs 150 -vert-range 20-40 -density 0.05-0.15`): 109 of 109 cycles, no false claims. One 40-vertex graph with no cycle takes v1 3.7 s (brute force: 167 s).
+`devScaling` (`-seed 42 -graphs 150 -vert-range 20-40 -density 0.05-0.15`): 109 of 109 cycles, no false claims. One 40-vertex graph with no cycle takes v1 1.8 s (brute force: 167 s).
 
 Before the repair (`-vert-range 8-24 -density 0.1-0.35 -graphs 3000`, unseeded): 1501 of 1502 and 1209 of 1211.
 

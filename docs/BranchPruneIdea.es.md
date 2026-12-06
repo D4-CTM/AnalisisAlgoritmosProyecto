@@ -289,7 +289,7 @@ Corridas del benchmark con la reparación (raíz 0, analizadas con duckdb; se re
 | `v1Sparse` (`-seed 2 -graphs 2000 -vert-range 15-26 -density 0.05-0.2`) | `hamiltonian` | 1027 | 1027 (100 %) | 0 | 17.9 µs | 1.1 µs | — |
 | | `random` | 691 | 691 (100 %) | 0 | 43.9 µs | 1.8 µs | — |
 
-`devScaling` (`-seed 42 -graphs 150 -vert-range 20-40 -density 0.05-0.15`): 109 de 109 ciclos, sin afirmaciones falsas. Un grafo de 40 vértices sin ciclo le toma 3.7 s a la v1 (fuerza bruta: 167 s).
+`devScaling` (`-seed 42 -graphs 150 -vert-range 20-40 -density 0.05-0.15`): 109 de 109 ciclos, sin afirmaciones falsas. Un grafo de 40 vértices sin ciclo le toma 1.8 s a la v1 (fuerza bruta: 167 s).
 
 Antes de la reparación (`-vert-range 8-24 -density 0.1-0.35 -graphs 3000`, sin semilla): 1501 de 1502 y 1209 de 1211.
 

@@ -244,6 +244,8 @@ func repair(ctx context.Context, b *bfs.BfsTree, root uint32) error {
 	seen := map[string]bool{}
 	moves := []func(bt *bfs.BfsTree, a, c uint32) bool{flip, swapTails}
 	for _, l := range lines {
+		// A move that fails leaves its copy as it was, so the next one reuses it
+		var try *bfs.BfsTree
 		for a := range l.VertCount {
 			for _, c := range l.Cross[a] {
 				for _, move := range moves {
@@ -251,7 +253,9 @@ func repair(ctx context.Context, b *bfs.BfsTree, root uint32) error {
 						return err
 					}
 
-					try := l.Copy()
+					if try == nil {
+						try = l.Copy()
+					}
 					if !move(try, a, c) {
 						continue
 					}
@@ -263,6 +267,7 @@ func repair(ctx context.Context, b *bfs.BfsTree, root uint32) error {
 						*b = *try
 						return nil
 					}
+					try = nil
 				}
 			}
 		}

@@ -11,30 +11,29 @@ import (
 // root is an end
 // Function created by claude
 func lineEnds(b *bfs.BfsTree, root uint32) (uint32, uint32, uint32, bool) {
-	ends := []uint32{}
+	sons := b.Sons[root]
+	if len(sons) == 0 || len(sons) > 2 {
+		return 0, 0, 0, false
+	}
+
+	var ends [2]uint32
+	ends[0] = root
 	count := uint32(1)
 
-	for _, son := range b.Sons[root] {
-		cur := son
-		br, _ := b.ChainFrom(&cur)
-		for range br {
+	for i, cur := range sons {
+		count++
+		for len(b.Sons[cur]) == 1 {
+			cur = b.Sons[cur][0]
 			count++
 		}
 
 		if len(b.Sons[cur]) != 0 {
 			return 0, 0, 0, false
 		}
-		ends = append(ends, cur)
+		ends[i+2-len(sons)] = cur
 	}
 
-	switch len(ends) {
-	case 1:
-		return root, ends[0], count, true
-	case 2:
-		return ends[0], ends[1], count, true
-	}
-
-	return 0, 0, 0, false
+	return ends[0], ends[1], count, true
 }
 
 // The root has one son and is adjacent to `x` further down: x hangs from the root as its second son. A Pósa rotation
@@ -64,9 +63,15 @@ func hangUnderRoot(b *bfs.BfsTree, root, x uint32) {
 // Function created by claude
 func nextLines(b *bfs.BfsTree, root uint32) []*bfs.BfsTree {
 	out := []*bfs.BfsTree{}
+	// A move that fails leaves its copy as it was, so the next one reuses it
+	var spare *bfs.BfsTree
 	try := func(move func(c *bfs.BfsTree) bool) {
-		if c := b.Copy(); move(c) {
-			out = append(out, c)
+		if spare == nil {
+			spare = b.Copy()
+		}
+		if move(spare) {
+			out = append(out, spare)
+			spare = nil
 		}
 	}
 
@@ -92,10 +97,9 @@ func nextLines(b *bfs.BfsTree, root uint32) []*bfs.BfsTree {
 	return out
 }
 
-// The tree's shape as a map key: the parent of every vertex, which fixes the line and the pieces
+// Appends to `key` the tree's shape as a map key: the parent of every vertex, which fixes the line and the pieces
 // Function created by claude
-func shapeKey(b *bfs.BfsTree) []byte {
-	key := make([]byte, 0, 4*len(b.Parent))
+func shapeKey(key []byte, b *bfs.BfsTree) []byte {
 	for _, p := range b.Parent {
 		key = binary.LittleEndian.AppendUint32(key, p)
 	}
@@ -126,6 +130,7 @@ func searchLine(ctx context.Context, b *bfs.BfsTree, root uint32, goal func(c *b
 	pair := func(x, y uint32) [2]uint32 { return [2]uint32{min(x, y), max(x, y)} }
 	seenEnds := map[[2]uint32]bool{pair(e1, e2): true}
 	queue := []*bfs.BfsTree{b}
+	var key []byte
 
 	for len(queue) > 0 {
 		if err := ctx.Err(); err != nil {
@@ -142,7 +147,7 @@ func searchLine(ctx context.Context, b *bfs.BfsTree, root uint32, goal func(c *b
 			}
 			if seen != nil {
 				// seen[string(key)] looks up without copying the key; only the insert copies it
-				key := shapeKey(next)
+				key = shapeKey(key[:0], next)
 				if seen[string(key)] {
 					continue
 				}
