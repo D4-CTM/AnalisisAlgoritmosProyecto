@@ -64,6 +64,37 @@ func splice(bt *bfs.BfsTree, target MoveRange, source MoveRange) ([]uint32, bool
 	return left, true
 }
 
+// A take inside one branch: a → b → … → c → d, with `a` adjacent to `c` and b adjacent to d, becomes
+// a → c → … → b → d. Nothing leaves the chain and its ends stay put. Reports whether it moved
+func flip(bt *bfs.BfsTree, a, c uint32) bool {
+	if len(bt.Sons[c]) != 1 {
+		return false
+	}
+	d := bt.Sons[c][0]
+
+	// b: the son of `a` on the way down to `c`
+	b := c
+	for bt.Parent[b] != a {
+		if bt.Parent[b] == b {
+			return false
+		}
+		b = bt.Parent[b]
+	}
+	if b == c || !slices.Contains(bt.Cross[b], d) {
+		return false
+	}
+
+	// With d cut off, c is an end: rotating it on `a` reverses b…c
+	bt.Cut(d)
+	if !bt.PosaRotation(c, a) {
+		bt.Link(c, d)
+		return false
+	}
+	bt.Link(b, d)
+
+	return true
+}
+
 // The first vertex of the chain from `top` that is adjacent to `f`
 // Function created by claude
 func firstNextTo(bt *bfs.BfsTree, top, f uint32) (uint32, bool) {

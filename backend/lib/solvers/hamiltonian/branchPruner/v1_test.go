@@ -5,6 +5,7 @@ import (
 	"backend/lib/structures/bfs"
 	"backend/lib/structures/graphs/creator"
 	"backend/lib/structures/graphs/graph"
+	"bytes"
 	"context"
 	"math/rand/v2"
 	"slices"
@@ -90,5 +91,40 @@ func TestV1Cancelled(t *testing.T) {
 
 	if _, err := V1(ctx, g, 0, true); err != context.Canceled {
 		t.Errorf("got %v, want context.Canceled", err)
+	}
+}
+
+// On the line 0 → 1 → 2 → 3 → 4 with chords 0-3 and 1-4, flipping on 0 and 3 reverses 1…3.
+func TestFlip(t *testing.T) {
+	g, err := graph.ParseFromJson(bytes.NewReader([]byte(`[2,5,10,20,8]`)), graph.BIT_MAP)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		a, c  uint32
+		moved bool
+		want  []uint32
+	}{
+		{0, 3, true, []uint32{4, 1, 2, 3, 0}},
+		{0, 2, false, []uint32{4, 3, 2, 1, 0}}, // 0 isn't adjacent to 2
+		{0, 4, false, []uint32{4, 3, 2, 1, 0}}, // 4 is the tail: there is no d
+		{1, 3, false, []uint32{4, 3, 2, 1, 0}}, // 1 isn't adjacent to 3
+	}
+
+	for _, tt := range tests {
+		b, err := bfs.CreateBfsTree(g, 0, -1, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b.AddCross(0, 3)
+		b.AddCross(1, 4)
+
+		if moved := flip(b, tt.a, tt.c); moved != tt.moved {
+			t.Errorf("flip(%d, %d) = %v, want %v", tt.a, tt.c, moved, tt.moved)
+		}
+		if got := line(b, 0); !slices.Equal(got, tt.want) {
+			t.Errorf("flip(%d, %d): line %v, want %v", tt.a, tt.c, got, tt.want)
+		}
 	}
 }
