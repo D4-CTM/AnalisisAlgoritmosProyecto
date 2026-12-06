@@ -270,7 +270,7 @@ The first design walked branch A level by level and, at each vertex `cur`, looke
 
 Seen in v1:
 
-1. **It can only sometimes say "no".** `false` means "not found". The forced edges of degree-2 vertices prove most "no"s on sparse graphs (95% of the small random graphs with no cycle, `twoTriangles`), but not on graphs with no degree-2 vertex (`petersen`). Those run the whole repair before answering, which is the slowest case: up to about 1 s at 30–40 vertices.
+1. **It can only sometimes say "no".** `false` means "not found". The forced edges of degree-2 vertices prove most "no"s on sparse graphs (95% of the small random graphs with no cycle, `twoTriangles`), but not on graphs with no degree-2 vertex (`petersen`). Those run the whole repair before answering, which is the slowest case: up to about 1.5 s at 30–40 vertices.
 2. **Greedy, with no memory.** Every step takes the first move that fits and never comes back to the others. Branches can pass a stretch back and forth (the [tug of war](#tug-of-war)), and the pass cap is the only thing that stops them. This is the design's open question "give or take: which branch keeps the line" showing up in practice.
 3. **The line can lock in the wrong edges.** A rotation swaps one edge. When the line uses two or more edges the cycle doesn't (as in `tugOfWar`), no chain of single rotations closes it. The repair's two-edge moves fixed every case found so far, but it tries one move per line: a line that needs two moves in a row away from the rotations would still be missed.
 4. **It depended on the root.** Take, give and rotate alone miss the cycle from some root on about 1% of small Hamiltonian graphs (17–29 of about 2550 per seed), low-degree roots most. With the repair, v1 found the cycle from **every** root of 25,480 Hamiltonian graphs (n = 5–20, 10 seeds). The goal is still that the root doesn't matter, so this is what to recheck after every change (`TestV1EveryRoot`).
@@ -289,7 +289,7 @@ Bench runs with the repair (root 0, analyzed with duckdb; regenerate with the sa
 | `v1Sparse` (`-seed 2 -graphs 2000 -vert-range 15-26 -density 0.05-0.2`) | `hamiltonian` | 1027 | 1027 (100%) | 0 | 17.9 µs | 1.1 µs | — |
 | | `random` | 691 | 691 (100%) | 0 | 43.9 µs | 1.8 µs | — |
 
-`devScaling` (`-seed 42 -graphs 150 -vert-range 20-40 -density 0.05-0.15`): 109 of 109 cycles, no false claims. One 40-vertex graph with no cycle takes v1 1.8 s (brute force: 167 s).
+`devScaling` (`-seed 42 -graphs 150 -vert-range 20-40 -density 0.05-0.15`): 109 of 109 cycles, no false claims. One 40-vertex graph with no cycle takes v1 1.4 s (brute force: 167 s).
 
 Before the repair (`-vert-range 8-24 -density 0.1-0.35 -graphs 3000`, unseeded): 1501 of 1502 and 1209 of 1211.
 

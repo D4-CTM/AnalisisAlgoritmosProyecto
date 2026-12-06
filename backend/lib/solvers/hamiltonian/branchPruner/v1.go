@@ -93,16 +93,30 @@ func flip(bt *bfs.BfsTree, a, c uint32) bool {
 // The first vertex of the chain from `top` that is adjacent to `f`
 // Function created by claude
 func firstNextTo(bt *bfs.BfsTree, top, f uint32) (uint32, bool) {
-	cur := top
-	br, _ := bt.ChainFrom(&cur)
-
-	for v := range br {
+	for v := top; ; v = bt.Sons[v][0] {
 		if slices.Contains(bt.Cross[v], f) {
 			return v, true
 		}
+		if len(bt.Sons[v]) != 1 {
+			return 0, false
+		}
+	}
+}
+
+// Puts into `target` the stretch of the piece at `top` down to its first vertex adjacent to `y`, an end of target:
+// that vertex goes next to `y`, and `top` next to the other end
+func giveInto(bt *bfs.BfsTree, target MoveRange, top, y uint32) ([]uint32, bool) {
+	e, ok := firstNextTo(bt, top, y)
+	if !ok {
+		return nil, false
 	}
 
-	return 0, false
+	source := MoveRange{Branch: bt.VertBranch[top], Start: top, End: e}
+	if y == target.Start {
+		source.Start, source.End = e, top
+	}
+
+	return splice(bt, target, source)
 }
 
 // Enters the piece at `top`: for each tree vertex x it touches, looks for a piece vertex adjacent to x's father or
@@ -117,19 +131,13 @@ func giveBetween(bt *bfs.BfsTree, top uint32) ([]uint32, bool) {
 		fam, _ := bt.FamilyOf(x)
 
 		if p, ok := fam.Parent.Get(); ok {
-			if e, ok := firstNextTo(bt, top, p); ok {
-				left, ok := splice(bt, MoveRange{branch, p, x}, MoveRange{bt.VertBranch[top], e, top})
-				if ok {
-					return left, true
-				}
+			if left, ok := giveInto(bt, MoveRange{branch, p, x}, top, p); ok {
+				return left, true
 			}
 		}
 		if s, ok := fam.Son.Get(); ok {
-			if e, ok := firstNextTo(bt, top, s); ok {
-				left, ok := splice(bt, MoveRange{branch, x, s}, MoveRange{bt.VertBranch[top], top, e})
-				if ok {
-					return left, true
-				}
+			if left, ok := giveInto(bt, MoveRange{branch, x, s}, top, s); ok {
+				return left, true
 			}
 		}
 	}
@@ -171,21 +179,25 @@ func give(bt *bfs.BfsTree, pieces []uint32) bool {
 	return moved
 }
 
-// av: Adjacent Vertices from the source vertex, one per branch
+// av: Adjacent Vertices from the source vertex in other branches. The last one in a branch is the one used
 //
 // mr: Target move range. The tree edge (Start and its son End) a stretch from another branch is moved into
 //
 // famVert: either the son or the parent of the source vertex
-func takeBetween(b *bfs.BfsTree, av map[uint32]uint32, mr MoveRange, famVert uint32) bool {
+func takeBetween(b *bfs.BfsTree, av []uint32, mr MoveRange, famVert uint32) bool {
 	famVertSons, _ := b.OtherBranchNeighbours(famVert)
 
 	for famVertSon := range famVertSons {
 		famVertSonBranch := b.VertBranch[famVertSon]
 
-		avSon, ok := av[famVertSonBranch]
-		if !ok {
+		i := len(av) - 1
+		for i >= 0 && b.VertBranch[av[i]] != famVertSonBranch {
+			i--
+		}
+		if i < 0 {
 			continue
 		}
+		avSon := av[i]
 
 		// The stretch starts next to mr.Start and ends next to mr.End
 		source := MoveRange{Branch: famVertSonBranch, Start: avSon, End: famVertSon}
@@ -255,12 +267,8 @@ func rotateUnder(b *bfs.BfsTree, v uint32) bool {
 
 // Tries to take a stretch from another branch around `v`. Reports whether anything moved
 func takeAt(b *bfs.BfsTree, v uint32, cur *uint32) bool {
-	av := map[uint32]uint32{}
-
 	adj, _ := b.OtherBranchNeighbours(v)
-	for a := range adj {
-		av[b.VertBranch[a]] = a
-	}
+	av := slices.Collect(adj)
 
 	if len(av) == 0 {
 		return len(b.Sons[v]) == 0 && rotateUnder(b, v)
@@ -349,7 +357,7 @@ func prune(ctx context.Context, b *bfs.BfsTree, root uint32) error {
 // Function created by claude
 func isCycle(b *bfs.BfsTree, root uint32) bool {
 	e1, e2, count, ok := lineEnds(b, root)
-	return ok && count == b.VertCount && count >= 3 && slices.Contains(b.Cross[e1], e2)
+	return ok && count == b.VertCount && count >= 3 && closes(b, e1, e2)
 }
 
 // Reports whether the branch & prune finds a Hamiltonian cycle in `g`, starting the BFS tree at `root`: `prune`, then

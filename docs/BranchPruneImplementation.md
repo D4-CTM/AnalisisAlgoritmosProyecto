@@ -34,7 +34,7 @@ V1
 │  │  │                 ├─ takeBetween ─ splice, give
 │  │  │                 ├─ takeUnder ─ hangUnder ─ splice, give
 │  │  │                 └─ rotateUnder ─ PosaRotation, takeUnder     ROTATE (a stuck leaf)
-│  │  ├─ give(Detached) ─ giveBetween (firstNextTo, splice)          GIVE
+│  │  ├─ give(Detached) ─ giveBetween ─ giveInto (firstNextTo, splice)   GIVE
 │  │  │                   └─ giveUnder
 │  │  └─ stop when nothing moved or isCycle
 │  └─ extendLine
@@ -76,15 +76,16 @@ Cost: one read of each vertex's neighbours. O(n + m) on a list, O(n²/64) on a b
 | --- | --- | --- | --- |
 | `prune(ctx, b, root)` | claude | Repeats `walkBranches` + `give(Detached())` until nothing moves or the tree is a cycle, at most `n` passes, then calls `extendLine`. Checks `ctx` on every pass. | The main loop. The cap is needed: branches take from each other, and two of them can pass the same stretch back and forth forever (see [the tug of war](BranchPruneIdea.md#tug-of-war)). |
 | `walkBranches(b, root)` | user | For each son of `root` that still hangs there, walks its chain and calls `takeAt` on every vertex; at a fork it recurses into the fork's sons. | Visits every branch once per pass. It walks over a copy of `Sons`, because takes change them. |
-| `takeAt(b, v, &cur)` | user | Collects `v`'s neighbours in other branches (one per branch). Tries, in order: insert above `v` (between its parent and `v`), insert below `v` (between `v` and its son), and, for a leaf, take under it or rotate. | Puts the three take moves at one vertex. After inserting above `v` it sets `cur` to the parent, so the walk passes over the inserted stretch too (the design's *rescan*). |
+| `takeAt(b, v, &cur)` | user | Collects `v`'s neighbours in other branches. Tries, in order: insert above `v` (between its parent and `v`), insert below `v` (between `v` and its son), and, for a leaf, take under it or rotate. | Puts the three take moves at one vertex. After inserting above `v` it sets `cur` to the parent, so the walk passes over the inserted stretch too (the design's *rescan*). |
 | `takeBetween(b, av, mr, famVert)` | user | `famVert` is `v`'s parent or son. It looks for a branch B where `famVert` has a neighbour `f` and `v` has a neighbour `a`; the stretch of B between them goes between `famVert` and `v`, oriented so each end sits next to its neighbour. Gives back what was left. | Cases 2 and 3 of the design: insert a stretch of another branch into an edge of this one. |
 | `takeUnder(b, v)` | user | `v` is a leaf: for each neighbour `a` in another branch, hangs a stretch from `a` under `v` (`hangUnder`). Gives back what was left. | Case 1: extend the end of a branch. |
 | `hangUnder(b, v, a)` | user | Moves under leaf `v` the stretch from `a` down to its tail when `a` has sons, or from `a` up to its branch's head when `a` is a leaf. | One helper for "hang what `a` drags along under `v`". The take, the extension and the rotation search all use it. |
 | `rotateUnder(b, v)` | claude | `v` is a stuck leaf: tries a Pósa rotation on each vertex above it that it is adjacent to, then `takeUnder` at the new end. Rotates back if that doesn't help. Does nothing once the tree is a cycle. | The "rotate when there is no other option" step, done locally during the walk. Without it the hit rate is the same, but runs are 10–40% slower, because more work falls on the rotation search. |
 | `splice(bt, target, source)` | user | The single primitive every move is built from. It cuts out the stretch `source.Start … source.End` (in either direction), turns what hung below it into detached pieces, and links the stretch between `target.Start` and its son `target.End`, or under `target.Start` when both are the same leaf. The old tree edge becomes a cross edge. | Every take and give is "move a stretch next to two vertices it is adjacent to". It refuses when the stretch contains an ancestor of `target.Start` (`IsAncestorBranch`), which would create a loop. |
 | `give(bt, pieces)` | user | A stack of piece tops. For each top it tries `giveBetween`, then `giveUnder`, and pushes whatever that move left behind. A piece that fits nowhere stays detached. | The second step of the idea: vertices a take left behind go to some other branch. |
-| `giveBetween(bt, top)` | user | For each attached vertex `x` the top touches, finds the first piece vertex `e` adjacent to `x`'s parent (or son) and splices the stretch `e … top` between them. | Same as the take between, seen from the piece. |
-| `firstNextTo(bt, top, f)` | claude | The first vertex in the chain from `top` that is adjacent to `f`. | The other end of the stretch for `giveBetween`. |
+| `giveBetween(bt, top)` | user | For each attached vertex `x` the top touches, tries `giveInto` on the edge to `x`'s parent, then to its son. | Same as the take between, seen from the piece. |
+| `giveInto(bt, target, top, y)` | user | Splices the piece's stretch from `top` down to its first vertex adjacent to `y` (`firstNextTo`) into `target`, that vertex next to `y`. | One body for both sides of `giveBetween`. |
+| `firstNextTo(bt, top, f)` | claude | The first vertex in the chain from `top` adjacent to `f`. | The far end of the stretch. |
 | `giveUnder(bt, top)` | user | Hangs the piece under an attached leaf that its top touches. | The fallback when no edge of the tree fits the piece. |
 | `isCycle(b, root)` | claude | `lineEnds` + every vertex covered + adjacent ends. | The stopping test for every loop. |
 
@@ -97,9 +98,9 @@ When take and give stop, the tree may still have forks, pieces, or a full line w
 | `extendLine(ctx, b, root, seen)` | user | `cutForks`, `give`, then repeats: if every vertex is on the line, search for closing ends and stop; otherwise search for an end that touches a piece, hang the piece there (`hangUnderRoot` if that end is the root, `hangUnder` otherwise) and `give` the rest. | Each round adds at least one vertex, so at most `n` rounds. |
 | `cutForks(b, root)` | user | The root keeps its first two sons; every other vertex with more than one son loses all of them. Pieces get the same treatment. | Rotations only work on a line. After this the tree is a line through the root and every piece is a plain chain. Raised the hit rate from 96% to 99.7% (n = 5–20). |
 | `lineEnds(b, root)` | claude | The two ends of the line and its vertex count, or `ok = false` if the tree is not a line. With one son, the root is an end. | Used by `isCycle` and by every search step. |
-| `searchLine(ctx, b, root, goal, seen)` | claude | A breadth-first search over the lines one move apart (`nextLines`), on copies of the tree, until `goal(ends)` holds. Keeps that line. Each pair of ends is visited once, so it tries at most n² lines. Before searching, each half of the line gets its own branch label so rotations can run along a whole half. Checks `ctx` on every line. With a `seen` set it also skips every shape an earlier search already went through, and adds its own. `prune` passes `nil`. | One rotation is rarely enough. The search tries every pair of ends reachable by rotations. `seen` is what keeps `repair` affordable: its searches overlap about 99%. |
+| `searchLine(ctx, b, root, goal, seen)` | claude | Breadth-first search over the lines one move apart (`nextLines`) until `goal(ends)` holds, and keeps that line. Each pair of ends is visited once (at most n² lines). Each half of the line gets its own branch label first, so rotations run along a whole half. With a `seen` set it also skips shapes earlier searches visited; `prune` passes `nil`. Checks `ctx` on every line. | One rotation is rarely enough. `seen` keeps `repair` affordable: its searches overlap about 99%. |
 | `shapeKey(b)` | claude | The tree's `Parent` array as bytes. | The `seen` key: the parents fix the line and every piece. |
-| `nextLines(b, root)` | claude | From each end `e` and each neighbour `a` of `e`: `splitAt` if `e` is the root, otherwise `PosaRotation(e, a)` and `hangUnder(e, a)`, each on a copy. | The moves of the search: a rotation inside one half, a rotation across the root (`hangUnder` takes the other half's stretch from `a` on), and a split at the root. |
+| `nextLines(b, root)` | claude | From each end `e` and each neighbour `a` of `e`: `splitAt` if `e` is the root, otherwise `PosaRotation(e, a)` and `hangUnder(e, a)`, each on a copy. A move that fails leaves its copy untouched, so the next move reuses it. | The moves of the search: a rotation inside one half, a rotation across the root (`hangUnder` takes the other half's stretch from `a` on), and a split at the root. |
 | `splitAt(b, root, x)` | user | The root has one son and is adjacent to `x` further down the line: `x` and what hangs below it become the root's second son. | A Pósa rotation at the root end. Without it the root can never stop being an end. |
 | `hangUnderRoot(b, root, x)` | claude | Makes `x` the root's second son (`Hang`) and gives each son a fresh branch label. If `x` was inside a piece, the part above it stays a piece. | Used by `splitAt`, and by the extension when the root end touches a piece. A root with two edges stays an end forever without it; adding it removed about a third of the failures with a random root. |
 | `closes(b, e1, e2)` | claude | The ends are adjacent. | The `goal` of the closing search. |
@@ -111,14 +112,14 @@ When take and give stop, the tree may still have forks, pieces, or a full line w
 
 | Function | Credit | What it does | Why it's there |
 | --- | --- | --- | --- |
-| `repair(ctx, b, root)` | claude | If pieces touch, joins them and extends again. If that doesn't close the line and `noCycleForced` doesn't rule a cycle out, collects every line the rotations reach (a `searchLine` whose goal never holds) and tries `flip` and `swapTails` on every cross edge of each one, on a copy; each copy joins its pieces and runs `extendMerged` with one `seen` set shared by every try. Keeps the first copy that closes. Checks `ctx` before every try. | A rotation swaps one edge and always moves an end. These moves swap two edges anywhere on the line, so they undo what the greedy walk locked in. Every V1 miss found while testing every root was one move away from a line the rotations reach. |
-| `flip(bt, a, c)` (`v1.go`) | user | The take inside one branch: `a → b → … → c → d` with `a ┄ c` becomes `a → c → … → b`. If `b ┄ d`, `d` and what's below it hang from `b` and nothing leaves the chain; otherwise they become a piece with its own branch label. Built from `Cut`, `PosaRotation(c, a)` and `Link`. | A 2-opt move that keeps both ends of the line, so rotations can't reach it. It fixed `tugOfWar` from roots 0 and 8. The loose case (no `b ┄ d`) fixed most of the remaining misses, where a piece had to fit between `b` and `d`. |
-| `swapTails(bt, u, q)` | claude | `u` (son of `p`) in one half of the line is adjacent to `q` (father of `w`) in the other: `u` and what's below it hang from `q`, and `w` and what's below it from `p`. If `p` isn't adjacent to `w`, `w`'s tail becomes a piece. | On the line it reverses the stretch from `p` to `q`, **root included**. `flip` needs `c` below `a`, so it can never reverse a stretch through the root; every miss left after `flip` needed exactly this. |
+| `repair(ctx, b, root)` | claude | Joins touching pieces and extends again. If the line still doesn't close and `noCycleForced` can't rule a cycle out, it collects every line the rotations reach and tries `flip` and `swapTails` on each cross edge of each line, on a copy that then runs `mergePieces` and `extendMerged`. One `seen` set is shared by every try. Keeps the first copy that closes. Checks `ctx` before every try. | A rotation swaps one edge and always moves an end. These moves swap two edges anywhere on the line, undoing what the greedy walk locked in. |
+| `flip(bt, a, c)` (`v1.go`) | user | The take inside one branch: `a → b → … → c → d` with `a ┄ c` becomes `a → c → … → b`. If `b ┄ d`, `d` and its tail hang from `b`; otherwise they become a piece with its own label. Built from `Cut`, `PosaRotation(c, a)` and `Link`. | A 2-opt move that keeps both ends, which rotations can't do. It fixed `tugOfWar` from roots 0 and 8. |
+| `swapTails(bt, u, q)` | claude | `u` (son of `p`) in one half of the line touches `q` (father of `w`) in the other: `u` and its tail hang from `q`, and `w` and its tail from `p`. If `p` isn't adjacent to `w`, `w`'s tail becomes a piece. | It reverses the stretch from `p` to `q` **through the root**, which `flip` can't. |
 | `halfOf(bt, v)` | claude | The root's son whose half holds `v`, if the way up is one chain. | `swapTails` only swaps between the two halves of a line. |
 | `mergePieces(bt)` / `joinPieces(bt, p, q)` | claude | Joins two pieces into one when an end of one touches an end of the other, turning either around; repeats until no two touch. | `give` only attaches a piece to the tree, never to another piece. A run of degree-2 vertices can end up as two pieces that only fit the line together. |
 | `pieceChain(bt, top)` | claude | The vertices of a piece, top to tail, or `nil` if it forks. | `joinPieces` |
 | `extendMerged(ctx, b, root, seen)` | claude | `extendLine`, then `mergePieces`, again while that joins something (at most `n` rounds). | Extending can leave pieces that only then touch each other. |
-| `noCycleForced(b)` | claude | Degree-2 propagation on the graph's edges (read from the tree): a vertex with 2 edges left uses both, one with 2 forced edges drops the rest. Reports "no cycle" when a vertex is left with fewer than 2 edges, gets more than 2 forced, or the forced edges close a cycle shorter than `n` (a union-find over forced paths). | The only part that **proves** a "no": it only removes edges no cycle can use, so it never rejects a Hamiltonian graph. Without it, every graph with no cycle runs the whole repair. It proves 95% of the small random graphs with no cycle, and 30 of 32 in `devScaling`. |
+| `noCycleForced(b)` | claude | A vertex with 2 edges left uses both; one with 2 forced edges drops the rest. Reports "no cycle" when a vertex is left with fewer than 2 edges, gets more than 2 forced, or the forced edges close a cycle shorter than `n` (union-find over forced paths). | The only part that **proves** a "no", and it never rejects a Hamiltonian graph. It proves 95% of the small random graphs with no cycle, so most of them skip the repair moves. |
 
 ## 6. Tree helpers (`lib/structures/bfs`)
 
@@ -126,12 +127,12 @@ Read helpers, in `tree.go`:
 
 | Function | Credit | What it does | Used by |
 | --- | --- | --- | --- |
-| `ChainFrom(&v)` | user | Iterator over `v` and its only sons. It leaves `v` at the last vertex, and if the caller moves `v`, the walk continues from there. | `walkBranches` (the rescan relies on it), `lineEnds`, `SetBranch`, `TailOf`, `firstNextTo` |
+| `ChainFrom(&v)` | user | Iterator over `v` and its only sons. It leaves `v` at the last vertex, and if the caller moves `v`, the walk continues from there. | `walkBranches` (the rescan relies on it) |
 | `OtherBranchNeighbours(v)` | user | `v`'s neighbours in other branches, through tree and cross edges. | `takeAt`, `takeBetween`, `takeUnder` |
 | `FamilyOf(v)` | user | `v`'s parent and son inside its own branch. | `takeAt`, `giveBetween` |
 | `SonsOf`, `Branches` | user | Checked access. | `walkBranches` |
 | `NewBranch(head)` | claude | A fresh branch label. | Pieces, rotations, `hangUnderRoot`, `searchLine` |
-| `Copy()` / `cloneAll` | claude | A deep copy. | `nextLines`: each candidate move runs on a copy |
+| `Copy()` / `cloneAll` | claude | A deep copy. Each list field goes into one backing array. | `nextLines` and `repair`: each candidate move runs on a copy |
 
 Edit helpers, in `edit.go` (all claude except `IsAncestorBranch`):
 
@@ -171,7 +172,7 @@ Rotations, in `posaRotations.go` (user):
 | `noCycleForced` | O(n²) per pass, at most one pass per forced or dropped edge |
 | `repair` | (lines the rotations reach) × (cross edges) × 2 moves, each a copy plus `extendMerged`; the shared `seen` set expands every shape once in total |
 
-The copies in `searchLine` dominate the time on large graphs. Undoing moves instead of copying would remove them. Graphs with a cycle rarely reach `repair`; graphs with no cycle that `noCycleForced` can't prove pay for all of it (up to about 1 s at 30–40 vertices).
+Tree copies dominate the time on large graphs; undoing moves instead of copying would remove them. Graphs with a cycle rarely reach `repair`. Graphs with no cycle that `noCycleForced` can't prove pay for all of it: up to about 1.5 s at 30–40 vertices.
 
 ## Tests and data
 
@@ -201,7 +202,7 @@ The copies in `searchLine` dominate the time on large graphs. Undoing moves inst
 Found while tracing the examples:
 
 - **The walk can tug a stretch back and forth.** In `tugOfWar`, leaf 5 takes the stretch `1 … 11` from the branch of leaf 10, and then 10 takes it back, in every pass. `prune` reports a move each time and uses all `n` passes for nothing. The cap ends the loop, but which branch ends up with the stretch decides what the line looks like, and here `prune`'s line never closes. The walk has no memory of what it already moved. `repair` fixes the outcome (one `flip`), but the wasted passes remain.
-- **`takeAt` keeps one neighbour per branch.** `av` maps each branch to the last neighbour seen in it, so `takeBetween` tries one candidate stretch per branch and skips the others.
+- **`takeBetween` tries one stretch per branch.** It uses `v`'s last neighbour in each branch and skips the others.
 - **First move wins.** Every move takes the first option that fits; nothing records alternatives to come back to.
 - **Neighbour order matters.** On list graphs, neighbours come out of Go maps, so the same graph and root can fail or succeed between runs.
 
@@ -239,7 +240,7 @@ Each idea was built as a separate copy and run on the same 3000–6000 random gr
 | `noCycleForced` before the moves | proves 1716 of 1799 small graphs with no cycle; median time with no cycle 16 ms → 0.8 ms (n = 20–40) | Yes |
 | Only try moves near the ends or a piece | slowest 10% 2.0 s → 1.1 s, and loses 2 graphs | No |
 | One `seen` set shared by every try | about 99% of the searched shapes were repeats; slowest graph with no cycle: timeout (3 s) → 1 s | Yes |
-| Fewer allocations: one backing array per copied adjacency list, a failed move's copy reused for the next move, no slices in `lineEnds` or `shapeKey` | same answers on every graph; total time on `devScaling` 4.5 s → 2.6 s, `v1Sparse` 2.0 s → 1.2 s; slowest graph 3.4 s → 1.8 s | Yes |
+| Fewer allocations (copies, failed moves, chain walks, `takeAt`'s map) | same answers; `devScaling` total 4.5 s → 2.0 s, slowest graph 3.4 s → 1.4 s | Yes |
 
 Bugs found along the way:
 

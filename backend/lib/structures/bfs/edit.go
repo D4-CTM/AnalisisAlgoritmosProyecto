@@ -50,35 +50,32 @@ func (bt *BfsTree) Cut(v uint32) {
 // Gives the chain from `v` down to its tail the branch `id`
 // Function created by claude
 func (bt *BfsTree) SetBranch(v, id uint32) {
-	cur := v
-	br, _ := bt.ChainFrom(&cur)
-	for u := range br {
-		bt.VertBranch[u] = id
+	bt.VertBranch[v] = id
+	for len(bt.Sons[v]) == 1 {
+		v = bt.Sons[v][0]
+		bt.VertBranch[v] = id
 	}
 }
 
 // The vertices from `from` down to `to` through only sons, or nil if `to` isn't below `from`
 // Function created by claude
 func (bt *BfsTree) ChainBetween(from, to uint32) []uint32 {
-	cur := from
-	br, _ := bt.ChainFrom(&cur)
-
-	path := []uint32{}
-	for v := range br {
-		path = append(path, v)
-		if v == to {
-			return path
+	path := []uint32{from}
+	for from != to {
+		if len(bt.Sons[from]) != 1 {
+			return nil
 		}
+		from = bt.Sons[from][0]
+		path = append(path, from)
 	}
-
-	return nil
+	return path
 }
 
 // The last vertex of the chain from `v`: a leaf or a fork
 // Function created by claude
 func (bt *BfsTree) TailOf(v uint32) uint32 {
-	br, _ := bt.ChainFrom(&v)
-	for range br {
+	for len(bt.Sons[v]) == 1 {
+		v = bt.Sons[v][0]
 	}
 	return v
 }

@@ -270,7 +270,7 @@ El primer diseño recorría la rama A por niveles y, en cada vértice `cur`, bus
 
 Observados en la v1:
 
-1. **Solo a veces puede decir "no".** `false` significa "no se encontró". Las aristas forzadas por los vértices de grado 2 prueban la mayoría de los "no" en grafos dispersos (el 95 % de los grafos aleatorios chicos sin ciclo, `twoTriangles`), pero no en grafos sin vértices de grado 2 (`petersen`). Esos corren la reparación completa antes de responder, que es el caso más lento: hasta cerca de 1 s con 30 a 40 vértices.
+1. **Solo a veces puede decir "no".** `false` significa "no se encontró". Las aristas forzadas por los vértices de grado 2 prueban la mayoría de los "no" en grafos dispersos (el 95 % de los grafos aleatorios chicos sin ciclo, `twoTriangles`), pero no en grafos sin vértices de grado 2 (`petersen`). Esos corren la reparación completa antes de responder, que es el caso más lento: hasta cerca de 1.5 s con 30 a 40 vértices.
 2. **Voraz y sin memoria.** Cada paso aplica el primer movimiento que cabe y nunca vuelve a los demás. Las ramas pueden pasarse un tramo de un lado a otro (el [tira y afloja](#tira-y-afloja)), y lo único que las detiene es el tope de pasadas. Es la pregunta abierta del diseño, "dar o tomar: qué rama se queda con la línea", apareciendo en la práctica.
 3. **La línea puede fijar las aristas equivocadas.** Una rotación cambia una arista. Cuando la línea usa dos o más aristas que el ciclo no usa (como en `tugOfWar`), ninguna cadena de rotaciones simples la cierra. Los movimientos de dos aristas de la reparación arreglaron todos los casos vistos hasta ahora, pero prueban un movimiento por línea: una línea que necesite dos movimientos seguidos lejos de las rotaciones seguiría fallando.
 4. **Dependía de la raíz.** Solo tomar, dar y rotar no encuentran el ciclo desde alguna raíz en cerca del 1 % de los grafos hamiltonianos chicos (17 a 29 de unos 2550 por semilla), sobre todo con raíces de grado bajo. Con la reparación, la v1 encontró el ciclo desde **todas** las raíces de 25 480 grafos hamiltonianos (n = 5–20, 10 semillas). La meta sigue siendo que la raíz no importe, así que esto es lo que hay que volver a revisar después de cada cambio (`TestV1EveryRoot`).
@@ -289,7 +289,7 @@ Corridas del benchmark con la reparación (raíz 0, analizadas con duckdb; se re
 | `v1Sparse` (`-seed 2 -graphs 2000 -vert-range 15-26 -density 0.05-0.2`) | `hamiltonian` | 1027 | 1027 (100 %) | 0 | 17.9 µs | 1.1 µs | — |
 | | `random` | 691 | 691 (100 %) | 0 | 43.9 µs | 1.8 µs | — |
 
-`devScaling` (`-seed 42 -graphs 150 -vert-range 20-40 -density 0.05-0.15`): 109 de 109 ciclos, sin afirmaciones falsas. Un grafo de 40 vértices sin ciclo le toma 1.8 s a la v1 (fuerza bruta: 167 s).
+`devScaling` (`-seed 42 -graphs 150 -vert-range 20-40 -density 0.05-0.15`): 109 de 109 ciclos, sin afirmaciones falsas. Un grafo de 40 vértices sin ciclo le toma 1.4 s a la v1 (fuerza bruta: 167 s).
 
 Antes de la reparación (`-vert-range 8-24 -density 0.1-0.35 -graphs 3000`, sin semilla): 1501 de 1502 y 1209 de 1211.
 
