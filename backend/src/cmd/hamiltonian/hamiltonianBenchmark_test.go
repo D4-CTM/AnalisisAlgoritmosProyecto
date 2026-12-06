@@ -1,6 +1,7 @@
 package hamiltonian
 
 import (
+	"bytes"
 	"encoding/csv"
 	"os"
 	"path/filepath"
@@ -53,5 +54,29 @@ func TestDatasetRoundTrip(t *testing.T) {
 		if a["brute"] != a["heldKarp"] {
 			t.Errorf("graph %s: brute=%s heldKarp=%s", id, a["brute"], a["heldKarp"])
 		}
+	}
+}
+
+// The same seed writes the same dataset; another seed writes another one.
+func TestSeededDataset(t *testing.T) {
+	dir := t.TempDir()
+	generate := func(seed uint64, name string) []byte {
+		b := &Benchmark{VertMin: 8, VertMax: 14, DensMin: 0.1, DensMax: 0.5, Seed: seed}
+		path := filepath.Join(dir, name)
+		if err := b.GenerateDataset(path, 30); err != nil {
+			t.Fatal(err)
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return data
+	}
+
+	if !bytes.Equal(generate(7, "a.jsonl"), generate(7, "b.jsonl")) {
+		t.Error("seed 7 wrote two different datasets")
+	}
+	if bytes.Equal(generate(7, "a.jsonl"), generate(8, "c.jsonl")) {
+		t.Error("seeds 7 and 8 wrote the same dataset")
 	}
 }

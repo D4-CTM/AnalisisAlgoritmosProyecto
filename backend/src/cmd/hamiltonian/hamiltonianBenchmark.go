@@ -45,6 +45,7 @@ type Benchmark struct {
 	DensMin, DensMax float64
 	Solvers          []string      // keys of solverTable
 	Timeout          time.Duration // per solver run. 0 means no limit
+	Seed             uint64        // seeds the dataset's generator. 0 means unseeded
 }
 
 // One line of the dataset. `data` is the graph's BitMap, as returned by `/api/graph/...?type=bitmap`.
@@ -68,7 +69,13 @@ func create(path string) (*os.File, error) {
 // Writes `samplesAmount` bitmap graphs to `output`, one JSON record per line.
 // Each graph draws its vertices from [VertMin, VertMax], its density from [DensMin, DensMax] and its strategy
 // (random or hamiltonian) with a coin flip. The edges are clamped to [vertices, max]: no strategy goes below a cycle.
+// With a Seed, every choice comes from it, so the same seed and flags give the same dataset.
 func (b *Benchmark) GenerateDataset(output string, samplesAmount uint32) error {
+	r := rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64()))
+	if b.Seed != 0 {
+		r = rand.New(rand.NewPCG(b.Seed, 0))
+	}
+
 	f, err := create(output)
 	if err != nil {
 		return err
@@ -79,22 +86,22 @@ func (b *Benchmark) GenerateDataset(output string, samplesAmount uint32) error {
 	enc := json.NewEncoder(w) // Encode ends each record with a newline
 
 	for id := range samplesAmount {
-		n := b.VertMin + rand.Uint32N(b.VertMax-b.VertMin+1)
+		n := b.VertMin + r.Uint32N(b.VertMax-b.VertMin+1)
 		maxEdges := uint64(n) * uint64(n-1) / 2
-		density := b.DensMin + rand.Float64()*(b.DensMax-b.DensMin)
+		density := b.DensMin + r.Float64()*(b.DensMax-b.DensMin)
 		edges := uint32(min(max(uint64(math.Round(density*float64(maxEdges))), uint64(n)), maxEdges))
 
 		strategy := "random"
-		if rand.IntN(2) == 0 {
+		if r.IntN(2) == 0 {
 			strategy = "hamiltonian"
 		}
 
-		build, err := creator.GetCreator(strategy)
+		build, err := creator.GetSeededCreator(strategy)
 		if err != nil {
 			return err
 		}
 
-		g, err := build(n, edges, graph.BIT_MAP)
+		g, err := build(r, n, edges, graph.BIT_MAP)
 		if err != nil {
 			return fmt.Errorf("graph %d (%d vertices, %d edges): %w", id, n, edges, err)
 		}

@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log"
 	"maps"
+	"math/rand/v2"
 	"slices"
 	"strings"
 )
@@ -16,13 +17,16 @@ import (
 // Builds a graph of `kind` with exactly `vertices` vertices and `edges` edges.
 type CreatorFunc func(vertices, edges uint32, kind graph.GraphType) (graph.Graph, error)
 
-var creators = map[string]CreatorFunc{
-	"hamiltonian": Hamiltonian,
-	"random":      Random,
+// A CreatorFunc that draws every random choice from `r`: the same seed builds the same graph.
+type SeededCreatorFunc func(r *rand.Rand, vertices, edges uint32, kind graph.GraphType) (graph.Graph, error)
+
+var creators = map[string]SeededCreatorFunc{
+	"hamiltonian": HamiltonianWith,
+	"random":      RandomWith,
 }
 
-// Returns the creator registered as `strategy` ("hamiltonian" or "random").
-func GetCreator(strategy string) (CreatorFunc, error) {
+// Returns the seeded creator registered as `strategy` ("hamiltonian" or "random").
+func GetSeededCreator(strategy string) (SeededCreatorFunc, error) {
 	create, ok := creators[strategy]
 	if !ok {
 		names := slices.Sorted(maps.Keys(creators))
@@ -30,6 +34,18 @@ func GetCreator(strategy string) (CreatorFunc, error) {
 	}
 
 	return create, nil
+}
+
+// Returns the creator registered as `strategy` ("hamiltonian" or "random"), unseeded.
+func GetCreator(strategy string) (CreatorFunc, error) {
+	create, err := GetSeededCreator(strategy)
+	if err != nil {
+		return nil, err
+	}
+
+	return func(vertices, edges uint32, kind graph.GraphType) (graph.Graph, error) {
+		return create(global, vertices, edges, kind)
+	}, nil
 }
 
 // Picks the kind for a graph with `vertices` and `edges`: an AdjacencyMatrix when its density is greater

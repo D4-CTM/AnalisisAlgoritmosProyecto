@@ -28,6 +28,8 @@ func validateParams(vertices, edges, minVertices, minEdges uint32) error {
 // Draws from math/rand/v2's top-level functions: unseeded and safe for concurrent use.
 type globalSource struct{}
 
+// A random number from math/rand/v2's top-level generator.
+// Function created by claude
 func (globalSource) Uint64() uint64 {
 	return rand.Uint64()
 }

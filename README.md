@@ -223,6 +223,7 @@ Shared by every problem:
 | `-density` | `0.1-0.5` | Edge density range within `(0, 1]`. A graph never gets fewer edges than vertices, so very low densities are raised to that. |
 | `-solvers` | `held,brute,branch` | Comma separated: `held` (Held–Karp), `brute` (brute force v2), `branch` (branch & prune v1, rooted at vertex 0). |
 | `-timeout-on` | `1m` | Limit per solver run, e.g. `30s` or `2m`. `0` disables it. |
+| `-seed` | `0` | Seeds the generated dataset: the same seed and flags give the same graphs. `0` is unseeded. |
 
 Paths are relative to `backend/`. `backend/benchmark/` is ignored by git.
 

@@ -173,7 +173,7 @@ func TestCreateValidation(t *testing.T) {
 
 	for strategy, create := range creators {
 		for _, tc := range cases {
-			if _, err := create(tc.verts, tc.edges, tc.kind); err == nil {
+			if _, err := create(global, tc.verts, tc.edges, tc.kind); err == nil {
 				t.Errorf("%s %s: expected error, got nil", strategy, tc.name)
 			}
 		}

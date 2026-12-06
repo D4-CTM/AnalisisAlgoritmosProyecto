@@ -60,6 +60,7 @@ func New(fs *flag.FlagSet) *Benchmark {
 	})
 
 	fs.DurationVar(&b.Timeout, "timeout-on", b.Timeout, "per solver run limit, e.g. 30s or 2m. 0 disables it")
+	fs.Uint64Var(&b.Seed, "seed", 0, "seeds the generated dataset, so the same seed and flags give the same graphs. 0 is unseeded")
 
 	return b
 }
