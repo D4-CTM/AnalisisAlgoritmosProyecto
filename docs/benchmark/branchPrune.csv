@@ -1,4 +1,4 @@
-graph_id,graph_type,solver_type,solver_time,is_hamiltonian
+graph_id,graph_type,solver_type,solver_time_ns,is_hamiltonian
 0,seven,heldKarp,6654,true
 0,seven,brute,664,true
 0,seven,branch,13920,true

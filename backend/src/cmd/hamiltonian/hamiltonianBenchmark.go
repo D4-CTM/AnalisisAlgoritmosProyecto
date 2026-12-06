@@ -26,7 +26,7 @@ import (
 	"time"
 )
 
-var CSV_HEADER = []string{"graph_id", "graph_type", "solver_type", "solver_time", "is_hamiltonian"}
+var CSV_HEADER = []string{"graph_id", "graph_type", "solver_type", "solver_time_ns", "is_hamiltonian"}
 
 // Each `-solvers` name: its name in the CSV, its dispatcher and the args it takes after the graph.
 // Every solver runs its dispatcher's DEFAULT_VERSION.
@@ -129,7 +129,7 @@ func (b *Benchmark) run(solve solvers.SolverFunc, args []any) (bool, time.Durati
 }
 
 // Runs every selected solver on each graph of `samplePath` and writes one CSV row per run to `output`.
-// `solver_time` is in nanoseconds. Runs that fail (a timeout, a graph the solver doesn't accept) are logged and get
+// `solver_time_ns` is in nanoseconds. Runs that fail (a timeout, a graph the solver doesn't accept) are logged and get
 // no row.
 func (b *Benchmark) Benchmark(output, samplePath string) error {
 	in, err := os.Open(samplePath)

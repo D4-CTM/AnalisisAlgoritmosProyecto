@@ -234,20 +234,20 @@ One JSON object per line. Each graph draws its vertex count and density from the
 
 ### Report
 ```csv
-graph_id,graph_type,solver_type,solver_time,is_hamiltonian
+graph_id,graph_type,solver_type,solver_time_ns,is_hamiltonian
 0,hamiltonian,heldKarp,6839,true
 0,hamiltonian,brute,990,true
 0,hamiltonian,branch,24468,true
 ```
 - `solver_type`: `heldKarp`, `brute` or `branch`.
-- `solver_time`: nanoseconds, for the whole solver call.
+- `solver_time_ns`: nanoseconds, for the whole solver call.
 - `is_hamiltonian`: for `branch`, `false` means no cycle was found, not that none exists.
 
 Runs that fail get no row and are logged instead: a timeout, or Held–Karp on a graph with more than 28 vertices.
 
 The CSV can be queried directly with [duckdb](https://duckdb.org/):
 ```bash
-duckdb -c "select solver_type, graph_type, count(*), avg(solver_time)/1e6 as avg_ms from 'benchmark/hamiltonian-*.csv' group by all"
+duckdb -c "select solver_type, graph_type, count(*), avg(solver_time_ns)/1e6 as avg_ms from 'benchmark/hamiltonian-*.csv' group by all"
 ```
 
 ## Scripts

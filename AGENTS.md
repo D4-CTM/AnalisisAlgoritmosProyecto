@@ -163,7 +163,7 @@ To add a problem:
 3. Follow the Hamiltonian benchmark's conventions:
    - The dataset is JSONL with one `record` per line, written through `bufio` and read back with `json.Decoder`.
    - Each run goes through `ExecuteSolver` under a `context.WithTimeout`.
-   - `solver_time` is written in **nanoseconds**.
+   - `solver_time_ns` is written in **nanoseconds**.
    - A failed run (timeout, rejected instance) is logged to stderr and gets **no row**.
    - Flush the CSV after each instance, so an interrupted run keeps its rows.
    - Parent directories are created with `os.MkdirAll`.
