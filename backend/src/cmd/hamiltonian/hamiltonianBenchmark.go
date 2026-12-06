@@ -8,6 +8,7 @@ import (
 	bf "backend/lib/solvers/hamiltonian/bruteForce"
 	hk "backend/lib/solvers/hamiltonian/heldKarp"
 	"backend/lib/structures/graphs/creator"
+	"backend/lib/structures/graphs/decoders"
 	"backend/lib/structures/graphs/graph"
 	"bufio"
 	"bytes"
@@ -17,12 +18,14 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"log"
 	"math"
 	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -70,7 +73,13 @@ func create(path string) (*os.File, error) {
 // Each graph draws its vertices from [VertMin, VertMax], its density from [DensMin, DensMax] and its strategy
 // (random or hamiltonian) with a coin flip. The edges are clamped to [vertices, max]: no strategy goes below a cycle.
 // With a Seed, every choice comes from it, so the same seed and flags give the same dataset.
+// Fails on a .hcp or .g6 `output` and on a directory, which hold downloaded graphs only Benchmark reads.
 func (b *Benchmark) GenerateDataset(output string, samplesAmount uint32) error {
+	info, err := os.Stat(output)
+	if ext := filepath.Ext(output); ext == ".hcp" || ext == ".g6" || (err == nil && info.IsDir()) {
+		return fmt.Errorf("Generating would overwrite %s. Use -graphs 0 to benchmark it", output)
+	}
+
 	r := rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64()))
 	if b.Seed != 0 {
 		r = rand.New(rand.NewPCG(b.Seed, 0))
@@ -135,15 +144,120 @@ func (b *Benchmark) run(solve solvers.SolverFunc, args []any) (bool, time.Durati
 	return solvers.ExecuteSolver(ctx, solve, args...)
 }
 
-// Runs every selected solver on each graph of `samplePath` and writes one CSV row per run to `output`.
-// `solver_time_ns` is in nanoseconds. Runs that fail (a timeout, a graph the solver doesn't accept) are logged and get
-// no row.
-func (b *Benchmark) Benchmark(output, samplePath string) error {
-	in, err := os.Open(samplePath)
+// Reads every graph of one dataset file from `r` and calls `visit` with its id within the file, its type and the graph.
+type graphReader func(r io.Reader, visit func(id, kind string, g graph.Graph) error) error
+
+// The dataset files Benchmark reads, by extension. Other files in a dataset directory are skipped.
+var graphReaders = map[string]graphReader{
+	".jsonl": readJsonl,
+	".hcp":   readHcp,
+	".g6":    readGraph6,
+}
+
+// Reads the records written by GenerateDataset. The id and type are the record's.
+func readJsonl(r io.Reader, visit func(id, kind string, g graph.Graph) error) error {
+	dec := json.NewDecoder(bufio.NewReader(r))
+	for {
+		var rec record
+		if err := dec.Decode(&rec); err == io.EOF {
+			return nil
+		} else if err != nil {
+			return err
+		}
+
+		g, err := graph.ParseFromJson(bytes.NewReader(rec.Data), graph.BIT_MAP)
+		if err != nil {
+			return fmt.Errorf("graph %d: %w", rec.Id, err)
+		}
+
+		if err := visit(strconv.FormatUint(uint64(rec.Id), 10), rec.Type, g); err != nil {
+			return err
+		}
+	}
+}
+
+// Reads a TSPLIB HCP file: a single graph with id 0 and type "hcp".
+// Function created by claude
+func readHcp(r io.Reader, visit func(id, kind string, g graph.Graph) error) error {
+	g, err := decoders.Hcp(r, graph.BIT_MAP)
 	if err != nil {
 		return err
 	}
-	defer in.Close()
+
+	return visit("0", "hcp", g)
+}
+
+// Reads a graph6 file: one graph per non-blank line, numbered from 0, with type "graph6".
+// Function created by claude
+func readGraph6(r io.Reader, visit func(id, kind string, g graph.Graph) error) error {
+	sc := bufio.NewScanner(r)
+	sc.Buffer(nil, math.MaxInt32) // a line holds a whole graph: ~n²/12 bytes
+	id := 0
+	for sc.Scan() {
+		line := strings.TrimSpace(sc.Text())
+		if line == "" {
+			continue
+		}
+
+		g, err := decoders.Graph6(strings.NewReader(line), graph.BIT_MAP)
+		if err != nil {
+			return fmt.Errorf("graph %d: %w", id, err)
+		}
+
+		if err := visit(strconv.Itoa(id), "graph6", g); err != nil {
+			return err
+		}
+		id++
+	}
+
+	return sc.Err()
+}
+
+// Returns the dataset files of `samplePath` with the prefix of their graph ids.
+// A file is returned as is, with no prefix. A directory is walked recursively for the extensions in graphReaders,
+// and every id gets its file's path relative to the directory, e.g. `fhcp/graph1.hcp:0`, so ids stay unique.
+// Function created by claude
+func datasetFiles(samplePath string) (files, prefixes []string, err error) {
+	info, err := os.Stat(samplePath)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	if !info.IsDir() {
+		if _, ok := graphReaders[filepath.Ext(samplePath)]; !ok {
+			return nil, nil, fmt.Errorf("Invalid dataset %q. Expected: a .jsonl, .hcp or .g6 file, or a directory", samplePath)
+		}
+		return []string{samplePath}, []string{""}, nil
+	}
+
+	err = filepath.WalkDir(samplePath, func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		if _, ok := graphReaders[filepath.Ext(path)]; !ok {
+			return nil
+		}
+
+		rel, err := filepath.Rel(samplePath, path)
+		if err != nil {
+			return err
+		}
+		files, prefixes = append(files, path), append(prefixes, filepath.ToSlash(rel)+":")
+		return nil
+	})
+
+	return files, prefixes, err
+}
+
+// Runs every selected solver on each graph of `samplePath` and writes one CSV row per run to `output`.
+// `samplePath` is a .jsonl dataset, a .hcp or .g6 file, or a directory holding any of them (see datasetFiles).
+// `solver_time_ns` is in nanoseconds. Runs that fail (a timeout, a graph the solver doesn't accept) are logged and get
+// no row. A file that can't be read or decoded stops the run.
+func (b *Benchmark) Benchmark(output, samplePath string) error {
+	files, prefixes, err := datasetFiles(samplePath)
+	if err != nil {
+		return err
+	}
 
 	solveFuncs := make([]solvers.SolverFunc, len(b.Solvers))
 	for i, name := range b.Solvers {
@@ -163,22 +277,8 @@ func (b *Benchmark) Benchmark(output, samplePath string) error {
 		return err
 	}
 
-	dec := json.NewDecoder(bufio.NewReader(in))
 	graphs, failed := 0, 0
-	for {
-		var rec record
-		if err := dec.Decode(&rec); err == io.EOF {
-			break
-		} else if err != nil {
-			return fmt.Errorf("%s: %w", samplePath, err)
-		}
-
-		g, err := graph.ParseFromJson(bytes.NewReader(rec.Data), graph.BIT_MAP)
-		if err != nil {
-			return fmt.Errorf("%s graph %d: %w", samplePath, rec.Id, err)
-		}
-
-		id := strconv.FormatUint(uint64(rec.Id), 10)
+	visit := func(id, kind string, g graph.Graph) error {
 		for i, name := range b.Solvers {
 			s := solverTable[name]
 			ok, dur, err := b.run(solveFuncs[i], append([]any{g}, s.extra...))
@@ -186,12 +286,12 @@ func (b *Benchmark) Benchmark(output, samplePath string) error {
 				err = fmt.Errorf("timed out after %v", b.Timeout)
 			}
 			if err != nil {
-				log.Printf("graph %d (%d vertices) %s: %v", rec.Id, g.Vertices(), s.csv, err)
+				log.Printf("graph %s (%d vertices) %s: %v", id, g.Vertices(), s.csv, err)
 				failed++
 				continue
 			}
 
-			row := []string{id, rec.Type, s.csv, strconv.FormatInt(dur.Nanoseconds(), 10), strconv.FormatBool(ok)}
+			row := []string{id, kind, s.csv, strconv.FormatInt(dur.Nanoseconds(), 10), strconv.FormatBool(ok)}
 			if err := w.Write(row); err != nil {
 				return err
 			}
@@ -206,6 +306,22 @@ func (b *Benchmark) Benchmark(output, samplePath string) error {
 		graphs++
 		if graphs%1000 == 0 {
 			log.Printf("%d graphs benchmarked", graphs)
+		}
+		return nil
+	}
+
+	for i, path := range files {
+		in, err := os.Open(path)
+		if err != nil {
+			return err
+		}
+
+		err = graphReaders[filepath.Ext(path)](in, func(id, kind string, g graph.Graph) error {
+			return visit(prefixes[i]+id, kind, g)
+		})
+		in.Close()
+		if err != nil {
+			return fmt.Errorf("%s: %w", path, err)
 		}
 	}
 

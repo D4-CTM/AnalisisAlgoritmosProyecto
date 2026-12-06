@@ -16,7 +16,7 @@ const DEFAULT_PROBLEM = "hamiltonian"
 type baseFlags struct {
 	problem string
 	samples uint   // graphs to generate. 0 skips generation and benchmarks the existing dataset
-	dataset string // JSONL file the samples are written to and read from
+	dataset string // JSONL file the samples are written to and read from. The problem may also read other files or a directory
 	csv     string // CSV report
 }
 
@@ -47,7 +47,7 @@ func registerBase(fs *flag.FlagSet, problem string) *baseFlags {
 	b := &baseFlags{}
 	fs.StringVar(&b.problem, "problem", problem, "NP problem to benchmark: "+names)
 	fs.UintVar(&b.samples, "graphs", 100, "graphs to generate. 0 skips generation and benchmarks the existing -graph-output")
-	fs.StringVar(&b.dataset, "graph-output", "benchmark/data/graphs.jsonl", "JSONL dataset the graphs are written to and read from")
+	fs.StringVar(&b.dataset, "graph-output", "benchmark/data/graphs.jsonl", "JSONL dataset the graphs are written to and read from. With -graphs 0 it may also be a .hcp or .g6 file, or a directory of .jsonl, .hcp and .g6 files")
 	fs.StringVar(&b.csv, "csv-output", csvDefault, "CSV report")
 
 	return b

@@ -212,7 +212,7 @@ Shared by every problem:
 | --- | --- | --- |
 | `-problem` | `hamiltonian` | NP problem to benchmark. Only `hamiltonian` exists for now. |
 | `-graphs` | `100` | Graphs to generate. `0` skips generation and benchmarks the existing `-graph-output`. |
-| `-graph-output` | `benchmark/data/graphs.jsonl` | Dataset the graphs are written to and read from. |
+| `-graph-output` | `benchmark/data/graphs.jsonl` | Dataset the graphs are written to and read from. With `-graphs 0` it can also be a downloaded `.hcp` or `.g6` file, or a directory: see [Downloaded graphs](#downloaded-graphs). |
 | `-csv-output` | `benchmark/<problem>-<YYYYMMDD-HHMMSS>.csv` | CSV report. The timestamp keeps runs from overwriting each other. |
 
 `hamiltonian`:
@@ -232,6 +232,22 @@ One JSON object per line. Each graph draws its vertex count and density from the
 ```json
 {"id":0,"type":"hamiltonian","vertices":9,"edges":13,"data":[258,21,106,20,42,84,420,320,193]}
 ```
+
+### Downloaded graphs
+With `-graphs 0`, `-graph-output` can also point to graphs from community datasets, which are decoded as bitmaps:
+
+| Extension | Format | Graphs per file | `graph_type` |
+| --- | --- | --- | --- |
+| `.hcp` | TSPLIB HCP with an `EDGE_LIST` section (TSPLIB `alb*.hcp`, the FHCP Challenge Set) | 1, id `0` | `hcp` |
+| `.g6` | graph6, one graph per line (House of Graphs, nauty) | one per non-blank line, ids from `0` | `graph6` |
+
+A directory is walked recursively, and only its `.jsonl`, `.hcp` and `.g6` files are benchmarked. Each `graph_id` is then prefixed with the file's path relative to the directory, e.g. `fhcp/graph1.hcp:0` or `gen.jsonl:3`, so ids stay unique. A file that fails to decode stops the run.
+
+```bash
+make run cmd ARGS="-graphs 0 -graph-output benchmark/data/fhcp -solvers branch -timeout-on 30s"
+```
+
+Held–Karp rejects graphs over 28 vertices and brute force won't finish on large ones, so pick `-solvers` to match the graph sizes. Generating (`-graphs` above 0) into a `.hcp` or `.g6` file or a directory is refused, so downloads are never overwritten.
 
 ### Report
 ```csv
