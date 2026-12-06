@@ -2,6 +2,7 @@ package creator
 
 import (
 	"backend/lib/structures/graphs/graph"
+	"math/rand/v2"
 )
 
 // Creates a graph that is guaranteed to be Hamiltonian: every vertex is first placed on the cycle
@@ -9,6 +10,11 @@ import (
 //
 // vertices: at least 3. edges: `>= vertices`.
 func Hamiltonian(vertices, edges uint32, kind graph.GraphType) (graph.Graph, error) {
+	return HamiltonianWith(global, vertices, edges, kind)
+}
+
+// Hamiltonian, drawing every choice from `r`: the same seed gives the same graph.
+func HamiltonianWith(r *rand.Rand, vertices, edges uint32, kind graph.GraphType) (graph.Graph, error) {
 	if err := validateParams(vertices, edges, 3, vertices); err != nil {
 		return nil, err
 	}
@@ -19,9 +25,9 @@ func Hamiltonian(vertices, edges uint32, kind graph.GraphType) (graph.Graph, err
 	}
 
 	for i := range vertices {
-		mustAddEdge(g, i, (i+1)%vertices)
+		mustAddEdge(r, g, i, (i+1)%vertices)
 	}
 
-	fillRandomEdges(g, edges-vertices)
+	fillRandomEdges(r, g, edges-vertices)
 	return g, nil
 }

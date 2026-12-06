@@ -21,6 +21,11 @@ import (
 //
 // vertices: at least 3. edges: `>= vertices` (the fewest edges with every degree >= 2 is a single cycle).
 func Random(vertices, edges uint32, kind graph.GraphType) (graph.Graph, error) {
+	return RandomWith(global, vertices, edges, kind)
+}
+
+// Random, drawing every choice from `r`: the same seed gives the same graph.
+func RandomWith(r *rand.Rand, vertices, edges uint32, kind graph.GraphType) (graph.Graph, error) {
 	if err := validateParams(vertices, edges, 3, vertices); err != nil {
 		return nil, err
 	}
@@ -31,7 +36,7 @@ func Random(vertices, edges uint32, kind graph.GraphType) (graph.Graph, error) {
 	}
 
 	// Each ear needs at least 1 new vertex and the cycle at least 3.
-	ears := rand.Uint32N(min(edges-vertices, vertices-3) + 1)
+	ears := r.Uint32N(min(edges-vertices, vertices-3) + 1)
 
 	// sizes[0] is the cycle, the rest are ears. Start at their minimums and hand out the remaining vertices at random.
 	sizes := make([]uint32, ears+1)
@@ -40,36 +45,36 @@ func Random(vertices, edges uint32, kind graph.GraphType) (graph.Graph, error) {
 		sizes[i] = 1
 	}
 	for range vertices - 3 - ears {
-		sizes[rand.IntN(len(sizes))]++
+		sizes[r.IntN(len(sizes))]++
 	}
 
 	// Random labels, so the structure isn't tied to the vertex order (e.g. the cycle isn't always 0 -> 1 -> 2).
-	perm := shuffledVertices(vertices)
+	perm := shuffledVertices(r, vertices)
 
 	cycle := perm[:sizes[0]]
 	for i := range cycle {
-		mustAddEdge(g, cycle[i], cycle[(i+1)%len(cycle)])
+		mustAddEdge(r, g, cycle[i], cycle[(i+1)%len(cycle)])
 	}
 	placed := sizes[0]
 
 	for _, size := range sizes[1:] {
 		// Two distinct, already placed endpoints. Distinct so a 1-vertex ear doesn't need a duplicate edge.
-		a := rand.Uint32N(placed)
-		b := rand.Uint32N(placed - 1)
+		a := r.Uint32N(placed)
+		b := r.Uint32N(placed - 1)
 		if b >= a {
 			b++
 		}
 
 		prev := perm[a]
 		for _, v := range perm[placed : placed+size] {
-			mustAddEdge(g, prev, v)
+			mustAddEdge(r, g, prev, v)
 			prev = v
 		}
-		mustAddEdge(g, prev, perm[b])
+		mustAddEdge(r, g, prev, perm[b])
 
 		placed += size
 	}
 
-	fillRandomEdges(g, edges-vertices-ears)
+	fillRandomEdges(r, g, edges-vertices-ears)
 	return g, nil
 }

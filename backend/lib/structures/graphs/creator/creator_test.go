@@ -2,6 +2,8 @@ package creator
 
 import (
 	"backend/lib/structures/graphs/graph"
+	"math/rand/v2"
+	"reflect"
 	"slices"
 	"testing"
 )
@@ -215,5 +217,32 @@ func TestKindByDensity(t *testing.T) {
 	}
 	if _, err := KindByDensity(1, 0, 0); err == nil {
 		t.Error("one vertex: expected an error")
+	}
+}
+
+// The same seed gives the same graph, edge weights included; another seed gives another one.
+func TestSeededCreators(t *testing.T) {
+	seeded := map[string]func(r *rand.Rand, vertices, edges uint32, kind graph.GraphType) (graph.Graph, error){
+		"random":      RandomWith,
+		"hamiltonian": HamiltonianWith,
+	}
+
+	for name, create := range seeded {
+		for _, kind := range kinds {
+			build := func(seed uint64) any {
+				g, err := create(rand.New(rand.NewPCG(seed, 0)), 20, 35, kind)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return g.Data()
+			}
+
+			if !reflect.DeepEqual(build(1), build(1)) {
+				t.Errorf("%s (kind %d): seed 1 built two different graphs", name, kind)
+			}
+			if reflect.DeepEqual(build(1), build(2)) {
+				t.Errorf("%s (kind %d): seeds 1 and 2 built the same graph", name, kind)
+			}
+		}
 	}
 }
