@@ -33,6 +33,7 @@ By default the API runs on `http://localhost:5461`.
 | Method | Path | Description |
 | --- | --- | --- |
 | `POST` | `/api/graph/:creationStrategy` | Generate a graph: `random` or `hamiltonian`. |
+| `PUT` | `/api/graph/decode/:format` | Decode a downloaded graph: `hcp` or `graph6`. |
 | `PUT` | `/api/graph/:graphType/hamiltonian[/:version]` | Check whether a graph has a Hamiltonian cycle and how long it took. |
 | `PUT` | `/api/graph/:graphType/drawer/:format` | Draw a graph: `mermaid` or `dot`. |
 | `PUT` | `/api/graph/:graphType/bfs/drawer/:format` | Draw the graph's BFS tree: `mermaid` or `dot`. |
@@ -117,8 +118,31 @@ curl -X POST http://localhost:5461/api/graph/hamiltonian \
   -d '{"verts": 5, "edges": 7, "dfm": 0.5}'
 ```
 
+### `PUT /api/graph/decode/:format`
+Decodes a graph written in a community format and returns it like the generators do, so it can be sent to every endpoint that takes a graph. An unknown `:format` returns `400`.
+
+| `:format` | Body | Sources |
+| --- | --- | --- |
+| `hcp` | A TSPLIB HCP file with an `EDGE_LIST` section. Vertices are 1-based in the file and 0-based in the result. | TSPLIB `alb*.hcp`, the FHCP Challenge Set |
+| `graph6` | One graph6 line, optionally prefixed by `>>graph6<<`. Files with several graphs must be sent one line at a time. | House of Graphs, nauty |
+
+The body is the raw file (max 32 MiB). Every edge gets weight `1`.
+
+Query parameters:
+- `output` (optional): `matrix`, `list` or `bitmap` (default).
+
+Response: the same `kind` and `data` as [`POST /api/graph/:creationStrategy`](#post-apigraphcreationstrategy).
+
+Example:
+```bash
+curl -X PUT "http://localhost:5461/api/graph/decode/graph6?output=list" --data-binary 'C~'
+# {"data":[{"1":1,"2":1,"3":1},{"0":1,"2":1,"3":1},{"0":1,"1":1,"3":1},{"0":1,"1":1,"2":1}],"kind":1}
+
+curl -X PUT http://localhost:5461/api/graph/decode/hcp --data-binary @alb1000.hcp
+```
+
 ### Endpoints that take a graph
-The following endpoints all receive a graph produced by one of the generators above:
+The following endpoints all receive a graph produced by one of the generators or the decoder above:
 
 - `:graphType`: `0` (matrix), `1` (list) or `2` (bitmap), i.e. the `kind` returned by the generator.
 - Body: the `data` field returned by the generator (max 32 MiB). The graph must be undirected (symmetric), with weights `> 0` and no self loops; a matrix must be square, and a bitmap's length must match `verts * ceil(verts / 64)`.

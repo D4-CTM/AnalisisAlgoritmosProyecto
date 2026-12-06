@@ -24,6 +24,9 @@ func main() {
 	// Graph creators
 	r.POST("/api/graph/:creationStrategy", routes.CreateGraph)
 
+	// Graph decoders
+	r.PUT("/api/graph/decode/:format", routes.DecodeGraph)
+
 	// Hamiltonian Solvers
 	r.PUT("/api/graph/:graphType/hamiltonian", routes.BruteForceSolver)
 	r.PUT("/api/graph/:graphType/hamiltonian/:version", routes.BruteForceSolver)
