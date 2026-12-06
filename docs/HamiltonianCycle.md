@@ -104,7 +104,7 @@ Lo que sí se puede mejorar es el caso práctico: cuántos grafos se resuelven s
 | Fuerza bruta v1 | `bruteForce` | *Backtracking* sobre la interfaz `Graph`, creciendo el camino por ambos extremos de forma alternada. | O(n!) |
 | Fuerza bruta v2 (por defecto) | `bruteForce` | El mismo *backtracking*, convirtiendo el grafo a bitmap: busca vecinos no visitados de 64 en 64 con operaciones de bits. | O(n!) |
 | Held–Karp v1 | `heldKarp` | Programación dinámica sobre subconjuntos de vértices, desde el vértice 0. Acepta hasta 28 vértices. | O(2ⁿ · n) |
-| Branch & prune v1 | `branchPruner` | Árbol BFS cuyas ramas se toman tramos entre sí, devuelven los vértices sueltos y rotan cuando no queda otra opción. Responde "no se encontró", no "no existe". | Polinomial, pero puede no encontrar el ciclo |
+| Branch & prune v1 | `branchPruner` | Árbol BFS cuyas ramas se toman tramos entre sí, devuelven los vértices sueltos y rotan cuando no queda otra opción; si la línea no cierra, la repara cambiando dos aristas a la vez. Responde "no se encontró", no "no existe", salvo cuando los vértices de grado 2 prueban que no hay ciclo. | Polinomial, pero puede no encontrar el ciclo |
 
 - Fuerza bruta se usa por HTTP en `PUT /api/graph/:graphType/hamiltonian[/:version]`. Los tres se comparan con la herramienta de benchmarks (`-solvers held,brute,branch`).
 - Fuerza bruta y branch & prune se detienen con un error si algún vértice tiene 1 arista o menos.

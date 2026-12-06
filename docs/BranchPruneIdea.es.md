@@ -10,7 +10,7 @@ Se arma un árbol BFS desde una raíz. Un ciclo hamiltoniano cortado en la raíz
 2. **Dar** a otras ramas los vértices que una toma dejó sueltos.
 3. **Rotar** (Pósa) cuando no queda otra opción.
 
-Termina cuando el árbol es una sola línea que pasa por todos los vértices y cuyos extremos son vecinos: ese es el ciclo.
+Termina cuando el árbol es una sola línea que pasa por todos los vértices y cuyos extremos son vecinos: ese es el ciclo. Cuando los tres pasos se atascan en una línea que no cierra, una **reparación** cambia dos aristas de la línea a la vez, y los vértices de grado 2 pueden probar que no hay ciclo.
 
 ## El ciclo como una línea
 
@@ -85,6 +85,25 @@ La v1 rota en dos lugares:
 - **Durante el recorrido:** una hoja atascada prueba una rotación y solo la conserva si después se puede tomar algo.
 - **Al final:** una búsqueda sobre todos los pares de extremos alcanzables con rotaciones. Cuelga una pieza en cualquier extremo que toque una, y cuando todos los vértices están en la línea, rota hasta que los extremos sean vecinos.
 
+### 4. Reparar: cuando la línea no cierra
+
+Los pasos anteriores son voraces, así que la línea puede fijar aristas que el ciclo no usa. Una rotación cambia una arista y siempre mueve un extremo, así que no puede deshacerlo. La reparación primero revisa si se puede probar un "no", y luego prueba movimientos que cambian **dos** aristas en cualquier parte de la línea, desde cada línea que alcanzan las rotaciones:
+
+- **Probar el "no".** Un vértice con 2 aristas debe usar ambas. Cuando un vértice tiene 2 aristas forzadas, las demás no se pueden usar, lo que puede dejar a un vecino con 2 aristas, y así sucesivamente. Si un vértice queda con menos de 2 aristas, con más de 2 forzadas, o las forzadas cierran un ciclo que deja vértices fuera, no hay ciclo hamiltoniano.
+- **Tomar dentro de una rama (`flip`).** En `a → b → … → c → d` con `a ┄ c`, se invierte `b … c`. Si `b ┄ d`, la cadena queda entera; si no, `d` y lo que sigue quedan como pieza, para darla después.
+
+  ```
+  a → b → x → c → d      (a ┄ c, b ┄ d)     →     a → c → x → b → d      los dos extremos no cambian
+  ```
+
+- **Intercambiar las colas de las mitades (`swapTails`).** El mismo movimiento a través de la raíz: `u` (hijo de `p`) en una mitad toca a `q` (padre de `w`) en la otra. `u` y su cola pasan debajo de `q`, y `w` y su cola debajo de `p`.
+
+  ```
+  … u ─ p ─ … ─ raíz ─ … ─ q ─ w …      (u ┄ q, p ┄ w)     →     … u ─ q ─ … ─ raíz ─ … ─ p ─ w …
+  ```
+
+- **Unir piezas.** Dos piezas cuyos extremos se tocan pasan a ser una antes de darlas. Una cadena de vértices de grado 2 puede quedar partida en dos piezas que solo caben juntas en la línea.
+
 ## La corrida completa
 
 ```
@@ -98,7 +117,9 @@ cortar las bifurcaciones   el árbol queda como una línea por la raíz, más pi
    ├─► rotar hasta que un extremo toque una pieza, colgarla ahí, dar ─┐   a lo más n vueltas
    │◄─────────────────────────────────────────────────────────────────┘
    │
-rotar hasta que los extremos sean vecinos ─► ciclo, o "no se encontró"
+rotar hasta que los extremos sean vecinos ─► ciclo
+   │
+reparar: unir piezas ─► probar el "no" ─► tomar dentro de una rama / intercambiar colas, en cada línea que alcanzan las rotaciones ─► ciclo, o "no se encontró"
 ```
 
 ## Ejemplos
@@ -193,7 +214,7 @@ la raíz                     0 ─ 4 ─ 5                     ciclo 0-4-5-1-2-3
 
 ### Tira y afloja
 
-`tugOfWar` (12 vértices, todos con 2 o 3 aristas) es hamiltoniano, y la v1 no lo encuentra desde la raíz 0.
+`tugOfWar` (12 vértices, todos con 2 o 3 aristas) es hamiltoniano, y solo tomar, dar y rotar no lo encuentran desde la raíz 0.
 
 ```
 BFS desde 0
@@ -213,11 +234,13 @@ Después de la primera pasada, el recorrido armó una sola rama larga:
 └─ 4 ─ 2 ─ 10 ─ 1 ─ 9 ─ 6 ─ 8 ─ 7 ─ 11
 ```
 
-Desde ahí, cada pasada hace los mismos dos movimientos: la hoja 5 toma el tramo `1 … 11`, y luego la hoja 10 lo recupera. Cada pasada informa un movimiento, así que el ciclo corre las 12 pasadas y termina donde empezó. La línea final es `5-3-0-4-2-10-1-9-6-8-7-11`; sus extremos 5 y 11 no son vecinos, y ninguna cadena de rotaciones los vuelve vecinos. Un ciclo real es `0-3-5-1-10-2-4-7-11-9-6-8-0`: la línea usa las aristas `1-9` y `8-7`, donde el ciclo necesita `5-1`, `4-7`, `11-9` y `8-0`. Desde cualquier raíz que no sea 0 u 8, la v1 lo encuentra.
+Desde ahí, cada pasada hace los mismos dos movimientos: la hoja 5 toma el tramo `1 … 11`, y luego la hoja 10 lo recupera. Cada pasada informa un movimiento, así que el ciclo corre las 12 pasadas y termina donde empezó. La línea final es `5-3-0-4-2-10-1-9-6-8-7-11`; sus extremos 5 y 11 no son vecinos, y ninguna cadena de rotaciones los vuelve vecinos. Un ciclo real es `0-3-5-1-10-2-4-7-11-9-6-8-0`: la línea usa las aristas `1-9` y `8-7`, donde el ciclo necesita `5-1`, `4-7`, `11-9` y `8-0`. Desde cualquier raíz que no sea 0 u 8, tomar, dar y rotar lo encuentran.
+
+La reparación lo encuentra desde 0 con una toma dentro de una rama. En la cadena `0 → 4 → … → 8 → 7`, 0 toca a 8 y 4 toca a 7, así que invertir `4 … 8` da `5-3-0-8-6-9-1-10-2-4-7-11` sin cambiar los extremos. Después una rotación (5 sobre 1, a través de la raíz) da `9-6-8-0-3-5-1-10-2-4-7-11`, cuyos extremos 9 y 11 son vecinos. Desde la raíz 8 la línea atascada está a una rotación de esta, así que la misma toma funciona ahí.
 
 ### Sin ciclo: `twoTriangles`, `petersen`, `k4`
 
-- `twoTriangles` (dos triángulos unidos por una arista) y `petersen` no tienen ciclo hamiltoniano. La v1 responde `false`, pero solo porque se quedó sin movimientos; no tiene forma de probarlo.
+- `twoTriangles` (dos triángulos unidos por una arista) y `petersen` no tienen ciclo hamiltoniano. En `twoTriangles` la v1 lo prueba: los vértices de grado 2 fuerzan cada triángulo a ser un ciclo de 3. En `petersen` todos los vértices tienen grado 3, así que nada queda forzado: la v1 responde `false` solo después de que la reparación completa se queda sin movimientos.
 - `k4` se encuentra de inmediato.
 
 ## El diseño original y qué conservó la v1
@@ -237,34 +260,40 @@ El primer diseño recorría la rama A por niveles y, en cada vértice `cur`, bus
 | Vértices huérfanos: el extremo de la línea baja por una arista del árbol | Los huérfanos quedan como piezas sueltas y se **dan** (`give`) |
 | Mirar un nivel abajo / revisar en ambas direcciones | No hace falta: las tomas usan cualquier arista cruzada, sin importar el nivel |
 | Se guardan todos los padres de cada vértice | Un padre por vértice; los demás son aristas cruzadas |
-| Reemplazos internos (rotaciones de Pósa) | `rotateUnder` durante el recorrido, y la búsqueda de rotaciones al final |
+| Reemplazos internos (rotaciones de Pósa) | `rotateUnder` durante el recorrido, la búsqueda de rotaciones al final, y los movimientos de dos aristas de la reparación (`flip`, `swapTails`) |
 | Varias ramas caben en el mismo hueco: puntos de elección con retroceso | No implementado: la v1 es voraz y aplica el primer movimiento que cabe |
 | Terminación: las piezas solo entran a la línea; una rotación por extremo nuevo | Tope de `n` pasadas, `n` vueltas de extensión, y cada par de extremos se prueba una vez |
-| Poda: subárbol con menos de 2 aristas hacia el resto, nivel con un solo vértice | No implementada |
+| Poda: subárbol con menos de 2 aristas hacia el resto, nivel con un solo vértice | No como en el diseño. La reparación prueba el "no" con las aristas que fuerzan los vértices de grado 2 |
 | Raíz = vértice de menor grado | La raíz la elige quien llama; el benchmark usa 0. Medido: la raíz de **mayor** grado funciona mejor |
 
 ## Limitaciones y problemas
 
 Observados en la v1:
 
-1. **No puede decir "no".** `false` significa "no se encontró". Sin la poda y el retroceso del diseño, no hay prueba de que un grafo no tenga ciclo (`petersen`, `twoTriangles`).
+1. **Solo a veces puede decir "no".** `false` significa "no se encontró". Las aristas forzadas por los vértices de grado 2 prueban la mayoría de los "no" en grafos dispersos (el 95 % de los grafos aleatorios chicos sin ciclo, `twoTriangles`), pero no en grafos sin vértices de grado 2 (`petersen`). Esos corren la reparación completa antes de responder, que es el caso más lento: hasta cerca de 1 s con 30 a 40 vértices.
 2. **Voraz y sin memoria.** Cada paso aplica el primer movimiento que cabe y nunca vuelve a los demás. Las ramas pueden pasarse un tramo de un lado a otro (el [tira y afloja](#tira-y-afloja)), y lo único que las detiene es el tope de pasadas. Es la pregunta abierta del diseño, "dar o tomar: qué rama se queda con la línea", apareciendo en la práctica.
-3. **La línea puede fijar las aristas equivocadas.** Una rotación cambia una arista. Cuando la línea usa dos o más aristas que el ciclo no usa (como en `tugOfWar`), ninguna cadena de rotaciones simples la cierra.
-4. **Depende de la raíz.** Toda falla vista hasta ahora se resolvió desde otras raíces. Las raíces de grado bajo fallan más: según el grado de la raíz, fallaron el 16 % de las corridas con grado 2, el 8 % con 3, el 6 % con 4, el 3 % con 5 y ninguna con 6 o más (n = 5–84, raíz aleatoria). Reintentar desde las raíces de mayor grado encontró todos los ciclos de 3600 grafos de prueba con a lo más 7 raíces, pero la v1 prueba una sola raíz.
+3. **La línea puede fijar las aristas equivocadas.** Una rotación cambia una arista. Cuando la línea usa dos o más aristas que el ciclo no usa (como en `tugOfWar`), ninguna cadena de rotaciones simples la cierra. Los movimientos de dos aristas de la reparación arreglaron todos los casos vistos hasta ahora, pero prueban un movimiento por línea: una línea que necesite dos movimientos seguidos lejos de las rotaciones seguiría fallando.
+4. **Dependía de la raíz.** Solo tomar, dar y rotar no encuentran el ciclo desde alguna raíz en cerca del 1 % de los grafos hamiltonianos chicos (17 a 29 de unos 2550 por semilla), sobre todo con raíces de grado bajo. Con la reparación, la v1 encontró el ciclo desde **todas** las raíces de 25 480 grafos hamiltonianos (n = 5–20, 10 semillas). La meta sigue siendo que la raíz no importe, así que esto es lo que hay que volver a revisar después de cada cambio (`TestV1EveryRoot`).
 5. **Depende del primer padre y del orden de los vecinos.** El árbol guarda un padre por vértice, y en grafos de lista el orden de los mapas de Go cambia cuál es. El mismo grafo con la misma raíz puede fallar o funcionar entre corridas.
 6. **Punto difícil: grafos dispersos.** Los grafos con 1.2 a 1.4 aristas por vértice son los que más fallan, y los vértices que faltan suelen ser cadenas de vértices de grado 2 que tocan la línea solo en sus dos extremos.
-7. **Costo fijo.** En grafos chicos gana fuerza bruta: el BFS, el recorrido y las copias que hace la búsqueda de rotaciones cuestan decenas de microsegundos, mientras que el primer camino de fuerza bruta suele funcionar en cerca de un microsegundo.
+7. **Costo fijo.** En grafos chicos gana fuerza bruta: el BFS, el recorrido y las copias que hace la búsqueda de rotaciones cuestan decenas de microsegundos, mientras que el primer camino de fuerza bruta suele funcionar en cerca de un microsegundo. En grafos sin ciclo que no se pueden probar, dominan las copias de la reparación.
 
 ## Resultados
 
-Corrida del benchmark (`-vert-range 8-24 -density 0.1-0.35 -graphs 3000`, raíz 0, analizada con duckdb):
+Corridas del benchmark con la reparación (raíz 0, analizadas con duckdb; se regeneran con la misma `-seed`):
 
-| Generador | Grafos hamiltonianos | La v1 encontró | Ciclos afirmados que no existen | Mediana v1 | Mediana fuerza bruta | Mediana Held–Karp |
-| --- | --- | --- | --- | --- | --- | --- |
-| `hamiltonian` | 1502 | 1501 (99.93 %) | 0 | 27 µs | 1.3 µs | 950 µs |
-| `random` | 1211 | 1209 (99.83 %) | 0 | 37 µs | 2.2 µs | 1.2 ms |
+| Conjunto | Generador | Grafos hamiltonianos | La v1 encontró | Ciclos afirmados que no existen | Mediana v1 | Mediana fuerza bruta | Mediana Held–Karp |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `v1Default` (`-seed 1 -graphs 3000`, n = 8–14) | `hamiltonian` | 1521 | 1521 (100 %) | 0 | 11.5 µs | 0.4 µs | 25.6 µs |
+| | `random` | 1295 | 1295 (100 %) | 0 | 14.4 µs | 0.5 µs | 19.9 µs |
+| `v1Sparse` (`-seed 2 -graphs 2000 -vert-range 15-26 -density 0.05-0.2`) | `hamiltonian` | 1027 | 1027 (100 %) | 0 | 17.9 µs | 1.1 µs | — |
+| | `random` | 691 | 691 (100 %) | 0 | 43.9 µs | 1.8 µs | — |
 
-Qué paso terminó el trabajo (medición instrumentada de una sola vez, grafos hamiltonianos con n = 5–30, raíz aleatoria):
+`devScaling` (`-seed 42 -graphs 150 -vert-range 20-40 -density 0.05-0.15`): 109 de 109 ciclos, sin afirmaciones falsas. Un grafo de 40 vértices sin ciclo le toma 3.7 s a la v1 (fuerza bruta: 167 s).
+
+Antes de la reparación (`-vert-range 8-24 -density 0.1-0.35 -graphs 3000`, sin semilla): 1501 de 1502 y 1209 de 1211.
+
+Qué paso terminó el trabajo antes de la reparación (medición instrumentada de una sola vez, grafos hamiltonianos con n = 5–30, raíz aleatoria):
 
 | Lo terminó | Porcentaje |
 | --- | --- |
@@ -277,6 +306,6 @@ Qué paso terminó el trabajo (medición instrumentada de una sola vez, grafos h
 
 - Recordar los movimientos dentro de una pasada para que un tramo no vuelva de donde vino, o decidir qué rama se lo queda.
 - Puntos de elección y retroceso sobre las tomas, como en el diseño, para que "no se encontró" pase a ser una respuesta real.
-- Las reglas de poda del diseño, para probar el "no" de forma barata.
-- Un movimiento más fuerte que una rotación (cambiar dos aristas a la vez, o deshacer una colocación anterior).
-- Elección de raíz: primero la de mayor grado, luego reintentos.
+- Más reglas de poda del diseño, para probar el "no" en grafos sin vértices de grado 2 (`petersen`).
+- Una reparación más barata: deshacer movimientos en vez de copiar el árbol, para que los grafos sin ciclo que no se pueden probar no paguen cada copia.
+- Usar las aristas forzadas también durante el recorrido, no solo como prueba: las fallas vistas empezaron con el recorrido tomando una arista que un vértice de grado 2 descartaba.
