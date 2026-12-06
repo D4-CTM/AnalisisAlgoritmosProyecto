@@ -3,23 +3,19 @@ package branchpruner
 import (
 	bruteforce "backend/lib/solvers/hamiltonian/bruteForce"
 	"backend/lib/structures/bfs"
-	"backend/lib/structures/graphs/creator"
 	"backend/lib/structures/graphs/graph"
-	"bytes"
 	"context"
 	"math/rand/v2"
+	"slices"
 	"testing"
 )
 
-// tugOfWar has one Hamiltonian cycle. From roots 0 and 8, V1 ends on a line rotations can't close.
-func TestDevV1TugOfWar(t *testing.T) {
-	g, err := graph.ParseFromJson(bytes.NewReader([]byte(`[280,1568,1040,33,133,10,768,2320,193,2114,6,640]`)), graph.BIT_MAP)
-	if err != nil {
-		t.Fatal(err)
-	}
+// V1 finds tugOfWar's cycle from every root, 0 and 8 included.
+func TestV1TugOfWar(t *testing.T) {
+	g := parse(t, TUG_OF_WAR)
 
 	for root := range g.Vertices() {
-		ok, err := DevV1(context.Background(), g, root, true)
+		ok, err := V1(context.Background(), g, root, true)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -29,121 +25,147 @@ func TestDevV1TugOfWar(t *testing.T) {
 	}
 }
 
-// Every cycle devPrune reports is a real one, and it finds every cycle prune finds.
-func TestDevV1CyclesAreValid(t *testing.T) {
-	found, foundV1, hamiltonian := 0, 0, 0
-
-	for i := range 3000 {
-		n := uint32(5 + i%16)
-		kind := []graph.GraphType{graph.MATRIX, graph.LIST, graph.BIT_MAP}[i%3]
-		edges := n + uint32(rand.IntN(int(n)))
-
-		g, err := creator.Hamiltonian(n, min(edges, n*(n-1)/2), kind)
-		if i%2 == 1 {
-			g, err = creator.Random(n, min(edges, n*(n-1)/2), kind)
-		}
-		if err != nil {
-			t.Fatal(err)
-		}
-
-		// A random root: the generated cycle is always 0→1→…→n-1.
-		root := uint32(rand.IntN(int(n)))
-		b, err := bfs.CreateBfsTree(g, root, 1, true)
-		if err != nil {
-			continue // a vertex with ≤ 1 edge, or disconnected
-		}
-		v1 := b.Copy()
-
-		if err := devPrune(context.Background(), b, root); err != nil {
-			t.Fatal(err)
-		}
-		if err := prune(context.Background(), v1, root); err != nil {
-			t.Fatal(err)
-		}
-
-		if ham, _ := bruteforce.SolverV2(context.Background(), g); ham {
-			hamiltonian++
-		}
-		if isCycle(v1, root) {
-			foundV1++
-			if !isCycle(b, root) {
-				t.Fatalf("graph %d: V1 found a cycle and DevV1 didn't", i)
-			}
-		}
-		if !isCycle(b, root) {
-			continue
-		}
-		found++
-
-		l := line(b, root)
-		if len(l) != int(n) {
-			t.Fatalf("graph %d: line %v doesn't cover %d vertices", i, l, n)
-		}
-		for j := range l {
-			if !g.HasNeighboor(l[j], l[(j+1)%len(l)]) {
-				t.Fatalf("graph %d: line %v uses the missing edge %d-%d", i, l, l[j], l[(j+1)%len(l)])
-			}
-		}
-	}
-
-	t.Logf("cycles found on %d (V1: %d) of %d Hamiltonian graphs", found, foundV1, hamiltonian)
-}
-
-// A cancelled context stops the pruning before its first pass.
-func TestDevV1Cancelled(t *testing.T) {
-	g, err := creator.Random(30, 45, graph.BIT_MAP)
+// A cancelled context stops `repair` before its first try.
+func TestRepairCancelled(t *testing.T) {
+	b, err := bfs.CreateBfsTree(parse(t, TUG_OF_WAR), 0, 1, true)
 	if err != nil {
+		t.Fatal(err)
+	}
+	if err := prune(context.Background(), b, 0); err != nil {
 		t.Fatal(err)
 	}
 
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	if _, err := DevV1(ctx, g, 0, true); err != context.Canceled {
+	if err := repair(ctx, b, 0); err != context.Canceled {
 		t.Errorf("got %v, want context.Canceled", err)
 	}
 }
 
-// The answer shouldn't depend on the root: on every Hamiltonian graph, every root is tried, and DevV1 must find the
-// cycle from all of them. V1's misses are only counted. The seed is fixed, so the graphs repeat.
-func TestDevV1EveryRoot(t *testing.T) {
+// The answer shouldn't depend on the root: on every Hamiltonian graph, every root is tried, and V1 must find the
+// cycle from all of them. `prune`'s misses alone are only counted. The seed is fixed, so the graphs repeat.
+func TestV1EveryRoot(t *testing.T) {
 	r := rand.New(rand.NewPCG(1, 2))
-	graphs, missV1, missDev := 0, 0, 0
+	graphs, missPrune, missV1 := 0, 0, 0
 
 	for i := range 3000 {
-		n := uint32(5 + i%16)
-		edges := n + uint32(r.IntN(int(n)))
-
-		g, err := creator.HamiltonianWith(r, n, min(edges, n*(n-1)/2), graph.BIT_MAP)
-		if i%2 == 1 {
-			g, err = creator.RandomWith(r, n, min(edges, n*(n-1)/2), graph.BIT_MAP)
-		}
-		if err != nil {
-			t.Fatal(err)
-		}
+		g := testGraph(t, r, i, graph.BIT_MAP)
 		if ham, err := bruteforce.SolverV2(context.Background(), g); err != nil || !ham {
 			continue
 		}
 		graphs++
 
-		var rootsV1, rootsDev []uint32
-		for root := range n {
-			if ok, _ := V1(context.Background(), g, root, true); !ok {
-				rootsV1 = append(rootsV1, root)
+		// V1 is prune then repair: one tree gives both answers
+		var rootsPrune, rootsV1 []uint32
+		for root := range g.Vertices() {
+			b, err := bfs.CreateBfsTree(g, root, 1, true)
+			if err != nil {
+				t.Fatal(err)
 			}
-			if ok, _ := DevV1(context.Background(), g, root, true); !ok {
-				rootsDev = append(rootsDev, root)
+			if err := prune(context.Background(), b, root); err != nil {
+				t.Fatal(err)
+			}
+			if !isCycle(b, root) {
+				rootsPrune = append(rootsPrune, root)
+			}
+			if err := repair(context.Background(), b, root); err != nil {
+				t.Fatal(err)
+			}
+			if !isCycle(b, root) {
+				rootsV1 = append(rootsV1, root)
 			}
 		}
 
+		if len(rootsPrune) > 0 {
+			missPrune++
+		}
 		if len(rootsV1) > 0 {
 			missV1++
-		}
-		if len(rootsDev) > 0 {
-			missDev++
-			t.Errorf("graph %d: %v misses from roots %v (V1: %v)", i, g.Data(), rootsDev, rootsV1)
+			t.Errorf("graph %d: %v misses from roots %v (prune alone: %v)", i, g.Data(), rootsV1, rootsPrune)
 		}
 	}
 
-	t.Logf("graphs missed from some root: V1 %d, DevV1 %d, of %d Hamiltonian graphs", missV1, missDev, graphs)
+	t.Logf("graphs missed from some root: prune alone %d, V1 %d, of %d Hamiltonian graphs", missPrune, missV1, graphs)
+}
+
+// On the line 0 - 1 - 2 - 3 - 4 rooted at 2, the halves 2 → 1 → 0 and 2 → 3 → 4 swap tails.
+func TestSwapTails(t *testing.T) {
+	g := parse(t, PATH_5)
+
+	tests := []struct {
+		cross    [][2]uint32
+		u, q     uint32
+		moved    bool
+		want     []uint32
+		detached []uint32
+	}{
+		{[][2]uint32{{0, 3}, {1, 4}}, 0, 3, true, []uint32{4, 1, 2, 3, 0}, []uint32{}},
+		{[][2]uint32{{0, 3}}, 0, 3, true, []uint32{1, 2, 3, 0}, []uint32{4}},           // 1 isn't adjacent to 4: 4 is left as a piece
+		{nil, 0, 4, false, []uint32{0, 1, 2, 3, 4}, []uint32{}},                        // 0 isn't adjacent to 4
+		{[][2]uint32{{0, 2}}, 0, 2, false, []uint32{0, 1, 2, 3, 4}, []uint32{}},        // 2 is the root
+		{[][2]uint32{{1, 3}, {2, 4}}, 1, 3, true, []uint32{0, 1, 3, 2, 4}, []uint32{}}, // 1's father is the root
+	}
+
+	for _, tt := range tests {
+		b, err := bfs.CreateBfsTree(g, 2, -1, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, e := range tt.cross {
+			b.AddCross(e[0], e[1])
+		}
+
+		if moved := swapTails(b, tt.u, tt.q); moved != tt.moved {
+			t.Errorf("swapTails(%d, %d) = %v, want %v", tt.u, tt.q, moved, tt.moved)
+		}
+		if got := line(b, 2); !slices.Equal(got, tt.want) {
+			t.Errorf("swapTails(%d, %d): line %v, want %v", tt.u, tt.q, got, tt.want)
+		}
+		if got := b.Detached(); !slices.Equal(got, tt.detached) {
+			t.Errorf("swapTails(%d, %d): pieces %v, want %v", tt.u, tt.q, got, tt.detached)
+		}
+	}
+}
+
+func TestNoCycleForced(t *testing.T) {
+	tests := []struct {
+		name, data string
+		want       bool
+	}{
+		{"cycle", "[18,5,10,20,9]", false},
+		{"k4", "[14,13,11,7]", false},
+		{"k2,3", "[28,28,3,3,3]", true},             // 0 gets 3 forced edges
+		{"bowtie", "[30,5,3,17,9]", true},           // 0 gets 4 forced edges
+		{"twoTriangles", "[6,5,11,52,40,24]", true}, // 0 - 1 - 2 is forced into a cycle of 3
+	}
+
+	for _, tt := range tests {
+		b, err := bfs.CreateBfsTree(parse(t, tt.data), 0, 1, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if got := noCycleForced(b); got != tt.want {
+			t.Errorf("%s: noCycleForced = %v, want %v", tt.name, got, tt.want)
+		}
+	}
+}
+
+// The forced edges only rule out graphs without a cycle: brute force agrees on every one they rule out.
+func TestNoCycleForcedIsSound(t *testing.T) {
+	r := unseeded()
+	for i := range 3000 {
+		g := testGraph(t, r, 2*i+1, graph.BIT_MAP) // odd: random graphs
+		b, err := bfs.CreateBfsTree(g, 0, 1, true)
+		if err != nil {
+			continue
+		}
+
+		if noCycleForced(b) {
+			if ham, _ := bruteforce.SolverV2(context.Background(), g); ham {
+				t.Fatalf("graph %d: %v has a cycle, but the forced edges ruled it out", i, g.Data())
+			}
+		}
+	}
 }

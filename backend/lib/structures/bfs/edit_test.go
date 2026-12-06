@@ -33,6 +33,12 @@ func TestEdit(t *testing.T) {
 	if !bt.IsAncestorBranch(bt.VertBranch[0], 3) {
 		t.Fatalf("the root's branch should be above 3")
 	}
+	// Hang keeps 1's son 2: cut 3 off 2 and hang it back under 1, next to 2
+	bt.Cut(3)
+	bt.Hang(1, 3)
+	if bt.Parent[3] != 1 || !slices.Equal(bt.Sons[1], []uint32{2, 3}) || slices.Contains(bt.Cross[1], 3) {
+		t.Fatalf("after Hang: parent %d, sons %v, cross %v", bt.Parent[3], bt.Sons[1], bt.Cross)
+	}
 }
 
 // A BFS tree of the line 0 - 1 - … - n-1, plus the cross edges `extra`: a BFS never leaves a cross edge that far up

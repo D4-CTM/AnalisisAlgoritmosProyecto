@@ -22,8 +22,15 @@ func (bt *BfsTree) DelCross(a, b uint32) {
 // Makes `son` the only son of `parent`. Their cross edge becomes a tree edge
 // Function created by claude
 func (bt *BfsTree) Link(parent, son uint32) {
+	bt.Sons[parent] = bt.Sons[parent][:0]
+	bt.Hang(parent, son)
+}
+
+// Adds `son` to the sons of `parent`, keeping the others. Their cross edge becomes a tree edge
+// Function created by claude
+func (bt *BfsTree) Hang(parent, son uint32) {
 	bt.DelCross(parent, son)
-	bt.Sons[parent] = append(bt.Sons[parent][:0], son)
+	bt.Sons[parent] = append(bt.Sons[parent], son)
 	bt.Parent[son] = parent
 }
 

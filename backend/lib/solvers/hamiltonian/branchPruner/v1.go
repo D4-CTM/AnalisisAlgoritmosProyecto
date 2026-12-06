@@ -64,33 +64,28 @@ func splice(bt *bfs.BfsTree, target MoveRange, source MoveRange) ([]uint32, bool
 	return left, true
 }
 
-// A take inside one branch: a → b → … → c → d, with `a` adjacent to `c` and b adjacent to d, becomes
-// a → c → … → b → d. Nothing leaves the chain and its ends stay put. Reports whether it moved
+// A take inside one branch: a → b → … → c → d, with `a` adjacent to `c`, becomes a → c → … → b. When b is adjacent
+// to d, d and what's below it hang from b, so nothing leaves the chain; otherwise they are left as a piece, with a
+// branch of its own, to be given back. Reports whether it moved
 func flip(bt *bfs.BfsTree, a, c uint32) bool {
 	if len(bt.Sons[c]) != 1 {
 		return false
 	}
 	d := bt.Sons[c][0]
 
-	// b: the son of `a` on the way down to `c`
-	b := c
-	for bt.Parent[b] != a {
-		if bt.Parent[b] == b {
-			return false
-		}
-		b = bt.Parent[b]
-	}
-	if b == c || !slices.Contains(bt.Cross[b], d) {
-		return false
-	}
-
-	// With d cut off, c is an end: rotating it on `a` reverses b…c
+	// With d cut off, c is an end: rotating it on `a` reverses b…c, and b ends as the tail
 	bt.Cut(d)
 	if !bt.PosaRotation(c, a) {
 		bt.Link(c, d)
 		return false
 	}
-	bt.Link(b, d)
+
+	if b := bt.TailOf(c); slices.Contains(bt.Cross[b], d) {
+		bt.Link(b, d)
+	} else {
+		// Otherwise it looks like an ancestor of the line it left, and splice refuses to move it
+		bt.SetBranch(d, bt.NewBranch(d))
+	}
 
 	return true
 }
@@ -347,7 +342,7 @@ func prune(ctx context.Context, b *bfs.BfsTree, root uint32) error {
 		}
 	}
 
-	return extendLine(ctx, b, root)
+	return extendLine(ctx, b, root, nil)
 }
 
 // The tree is a Hamiltonian cycle when it's one line through the root covering every vertex, with adjacent ends
@@ -357,7 +352,8 @@ func isCycle(b *bfs.BfsTree, root uint32) bool {
 	return ok && count == b.VertCount && count >= 3 && slices.Contains(b.Cross[e1], e2)
 }
 
-// Reports whether the branch & prune finds a Hamiltonian cycle in `g`, starting the BFS tree at `root`.
+// Reports whether the branch & prune finds a Hamiltonian cycle in `g`, starting the BFS tree at `root`: `prune`, then
+// `repair` when that leaves no cycle.
 // `false` means no cycle was found, not that none exists. Fails with ctx.Err() once `ctx` is done.
 func V1(ctx context.Context, g graph.Graph, root uint32, errorOnDisjointed bool) (bool, error) {
 	b, err := bfs.CreateBfsTree(g, root, 1, errorOnDisjointed)
@@ -366,6 +362,9 @@ func V1(ctx context.Context, g graph.Graph, root uint32, errorOnDisjointed bool)
 	}
 
 	if err := prune(ctx, b, root); err != nil {
+		return false, err
+	}
+	if err := repair(ctx, b, root); err != nil {
 		return false, err
 	}
 

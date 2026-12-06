@@ -3,6 +3,7 @@ package branchpruner
 import (
 	"backend/lib/structures/bfs"
 	"context"
+	"encoding/binary"
 	"slices"
 )
 
@@ -52,9 +53,7 @@ func splitAt(b *bfs.BfsTree, root, x uint32) bool {
 // Function created by claude
 func hangUnderRoot(b *bfs.BfsTree, root, x uint32) {
 	b.Cut(x)
-	b.DelCross(root, x)
-	b.Sons[root] = append(b.Sons[root], x)
-	b.Parent[x] = root
+	b.Hang(root, x)
 
 	for _, s := range b.Sons[root] {
 		b.SetBranch(s, b.NewBranch(s))
@@ -93,10 +92,21 @@ func nextLines(b *bfs.BfsTree, root uint32) []*bfs.BfsTree {
 	return out
 }
 
-// Searches the rotations of the line's ends, breadth first, for one where `goal` holds and keeps it. Each pair of ends
-// is tried once, so it's at most n² lines
+// The tree's shape as a map key: the parent of every vertex, which fixes the line and the pieces
 // Function created by claude
-func searchLine(ctx context.Context, b *bfs.BfsTree, root uint32, goal func(c *bfs.BfsTree, e1, e2 uint32) bool) (bool, error) {
+func shapeKey(b *bfs.BfsTree) []byte {
+	key := make([]byte, 0, 4*len(b.Parent))
+	for _, p := range b.Parent {
+		key = binary.LittleEndian.AppendUint32(key, p)
+	}
+	return key
+}
+
+// Searches the rotations of the line's ends, breadth first, for one where `goal` holds and keeps it. Each pair of ends
+// is tried once, so it's at most n² lines. `seen`, when not nil, holds the shapes earlier searches already went
+// through: they are skipped, and this search's shapes are added to it
+// Function created by claude
+func searchLine(ctx context.Context, b *bfs.BfsTree, root uint32, goal func(c *bfs.BfsTree, e1, e2 uint32) bool, seen map[string]bool) (bool, error) {
 	e1, e2, _, ok := lineEnds(b, root)
 	if !ok {
 		return false, nil
@@ -114,7 +124,7 @@ func searchLine(ctx context.Context, b *bfs.BfsTree, root uint32, goal func(c *b
 	}
 
 	pair := func(x, y uint32) [2]uint32 { return [2]uint32{min(x, y), max(x, y)} }
-	seen := map[[2]uint32]bool{pair(e1, e2): true}
+	seenEnds := map[[2]uint32]bool{pair(e1, e2): true}
 	queue := []*bfs.BfsTree{b}
 
 	for len(queue) > 0 {
@@ -127,15 +137,23 @@ func searchLine(ctx context.Context, b *bfs.BfsTree, root uint32, goal func(c *b
 
 		for _, next := range nextLines(cur, root) {
 			x, y, _, ok := lineEnds(next, root)
-			if !ok || seen[pair(x, y)] {
+			if !ok || seenEnds[pair(x, y)] {
 				continue
+			}
+			if seen != nil {
+				// seen[string(key)] looks up without copying the key; only the insert copies it
+				key := shapeKey(next)
+				if seen[string(key)] {
+					continue
+				}
+				seen[string(key)] = true
 			}
 			if goal(next, x, y) {
 				*b = *next
 				return true, nil
 			}
 
-			seen[pair(x, y)] = true
+			seenEnds[pair(x, y)] = true
 			queue = append(queue, next)
 		}
 	}
@@ -182,8 +200,8 @@ func cutForks(b *bfs.BfsTree, root uint32) {
 
 // Pósa's rotation–extension: cuts the forks into pieces, then rotates the line's ends until one touches a piece, hangs
 // the piece there (under the root too, when it's an end), and gives the rest. Once every vertex is on the line, rotates until its ends close. Every extension
-// adds a vertex, so it's at most n searches
-func extendLine(ctx context.Context, b *bfs.BfsTree, root uint32) error {
+// adds a vertex, so it's at most n searches. `seen` is passed to every searchLine
+func extendLine(ctx context.Context, b *bfs.BfsTree, root uint32, seen map[string]bool) error {
 	touches := func(c *bfs.BfsTree, e1, e2 uint32) bool {
 		_, _, ok := pieceNextTo(c, e1, e2)
 		return ok
@@ -198,10 +216,10 @@ func extendLine(ctx context.Context, b *bfs.BfsTree, root uint32) error {
 			return nil
 		}
 		if count == b.VertCount {
-			_, err := searchLine(ctx, b, root, closes)
+			_, err := searchLine(ctx, b, root, closes, seen)
 			return err
 		}
-		if found, err := searchLine(ctx, b, root, touches); err != nil || !found {
+		if found, err := searchLine(ctx, b, root, touches, seen); err != nil || !found {
 			return err
 		}
 
