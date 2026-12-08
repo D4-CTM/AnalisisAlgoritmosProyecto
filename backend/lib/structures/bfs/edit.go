@@ -5,18 +5,35 @@ import "slices"
 // Methods that change the tree after it's built. A vertex that is its own parent (other than the root) heads a
 // detached piece: a part cut off the tree that isn't hung anywhere yet.
 
-// Adds the cross edge a-b on both ends
+// Adds the cross edge a-b on both ends. Copies share the cross lists (see Copy), so the lists are replaced, never
+// written in place
 // Function created by claude
 func (bt *BfsTree) AddCross(a, b uint32) {
-	bt.Cross[a] = append(bt.Cross[a], b)
-	bt.Cross[b] = append(bt.Cross[b], a)
+	bt.Cross[a] = append(slices.Clip(bt.Cross[a]), b)
+	bt.Cross[b] = append(slices.Clip(bt.Cross[b]), a)
 }
 
-// Removes the cross edge a-b from both ends
+// Removes the cross edge a-b from both ends. Like AddCross, it replaces the lists instead of writing in them
 // Function created by claude
 func (bt *BfsTree) DelCross(a, b uint32) {
-	bt.Cross[a] = slices.DeleteFunc(bt.Cross[a], func(x uint32) bool { return x == b })
-	bt.Cross[b] = slices.DeleteFunc(bt.Cross[b], func(x uint32) bool { return x == a })
+	bt.Cross[a] = without(bt.Cross[a], b)
+	bt.Cross[b] = without(bt.Cross[b], a)
+}
+
+// A new list holding `s` without `x`, in the same order. `s` itself when it doesn't hold `x`
+// Function created by claude
+func without(s []uint32, x uint32) []uint32 {
+	if !slices.Contains(s, x) {
+		return s
+	}
+
+	out := make([]uint32, 0, len(s)-1)
+	for _, y := range s {
+		if y != x {
+			out = append(out, y)
+		}
+	}
+	return out
 }
 
 // Makes `son` the only son of `parent`. Their cross edge becomes a tree edge

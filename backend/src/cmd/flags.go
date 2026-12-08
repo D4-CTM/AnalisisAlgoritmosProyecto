@@ -18,6 +18,7 @@ type baseFlags struct {
 	samples uint   // graphs to generate. 0 skips generation and benchmarks the existing dataset
 	dataset string // JSONL file the samples are written to and read from. The problem may also read other files or a directory
 	csv     string // CSV report
+	profile string // CPU profile of the whole run. Empty: none
 }
 
 // Finds `-problem`'s value before the full parse, so only that problem's flags are registered.
@@ -49,6 +50,7 @@ func registerBase(fs *flag.FlagSet, problem string) *baseFlags {
 	fs.UintVar(&b.samples, "graphs", 100, "graphs to generate. 0 skips generation and benchmarks the existing -graph-output")
 	fs.StringVar(&b.dataset, "graph-output", "benchmark/data/graphs.jsonl", "JSONL dataset the graphs are written to and read from. With -graphs 0 it may also be a .hcp or .g6 file, or a directory of .jsonl, .hcp and .g6 files")
 	fs.StringVar(&b.csv, "csv-output", csvDefault, "CSV report")
+	fs.StringVar(&b.profile, "cpu-profile", "", "write a CPU profile of the run to this file (read it with go tool pprof)")
 
 	return b
 }

@@ -238,6 +238,7 @@ Shared by every problem:
 | `-graphs` | `100` | Graphs to generate. `0` skips generation and benchmarks the existing `-graph-output`. |
 | `-graph-output` | `benchmark/data/graphs.jsonl` | Dataset the graphs are written to and read from. With `-graphs 0` it can also be a downloaded `.hcp` or `.g6` file, or a directory: see [Downloaded graphs](#downloaded-graphs). |
 | `-csv-output` | `benchmark/<problem>-<YYYYMMDD-HHMMSS>.csv` | CSV report. The timestamp keeps runs from overwriting each other. |
+| `-cpu-profile` | none | Writes a CPU profile of the run to this file. Read it with `go tool pprof -top bin/cmd <file>`. |
 
 `hamiltonian`:
 
@@ -245,7 +246,7 @@ Shared by every problem:
 | --- | --- | --- |
 | `-vert-range` | `8-14` | Vertices per graph, as `min-max` or `[min-max]`. At least 3. |
 | `-density` | `0.1-0.5` | Edge density range within `(0, 1]`. A graph never gets fewer edges than vertices, so very low densities are raised to that. |
-| `-solvers` | `held,brute,branch` | Comma separated: `held` (Held–Karp), `brute` (brute force v2), `branch` (branch & prune v1, rooted at vertex 0). |
+| `-solvers` | `held,brute,branch` | Comma separated: `held` (Held–Karp), `brute` (brute force v2), `branch` (branch & prune v1, rooted at vertex 0), `branchDebug` (the same solver with its statistics and trace, see below). |
 | `-timeout-on` | `1m` | Limit per solver run, e.g. `30s` or `2m`. `0` disables it. |
 | `-seed` | `0` | Seeds the generated dataset: the same seed and flags give the same graphs. `0` is unseeded. |
 
@@ -280,9 +281,9 @@ graph_id,graph_type,solver_type,solver_time_ns,is_hamiltonian
 0,hamiltonian,brute,990,true
 0,hamiltonian,branch,24468,true
 ```
-- `solver_type`: `heldKarp`, `brute` or `branch`.
+- `solver_type`: `heldKarp`, `brute`, `branch` or `branchDebug`.
 - `solver_time_ns`: nanoseconds, for the whole solver call.
-- `is_hamiltonian`: for `branch`, `false` means no cycle was found, not that none exists.
+- `is_hamiltonian`: for `branch` and `branchDebug`, `false` means no cycle was found, not that none exists.
 
 Runs that fail get no row and are logged instead: a timeout, or Held–Karp on a graph with more than 28 vertices.
 
@@ -290,6 +291,17 @@ The CSV can be queried directly with [duckdb](https://duckdb.org/):
 ```bash
 duckdb -c "select solver_type, graph_type, count(*), avg(solver_time_ns)/1e6 as avg_ms from 'benchmark/hamiltonian-*.csv' group by all"
 ```
+
+### `branchDebug` statistics
+`branch` runs the dispatcher's default version, `v1` (`FinalV1`), which never counts nor traces. `branchDebug` runs `debug_v1` (`DebugV1`): the same search, with the same answers, plus the statistics and trace below. `tools/scripts/branchStats.sh` uses it.
+
+With the `BRANCH_PRUNE_STATS` environment variable set, every `branchDebug` run also prints one JSON line to stderr: where it stopped (`prune`, `repair` or `done`), the line and the pieces `prune` left, and how much `repair` did (lines reached, tries planned and started, shapes seen, and `seen_resets`: how often its set of shapes filled up and was emptied). It also holds totals of what repeats (copies, rotations tried, lines dropped for their pair of ends or their shape), how much the forced edges fixed (`forced`, `dropped`), and three logs: `pass_log` (each pass of the walk), `search_log` (each line search outside `repair`'s moves, with its depth) and `move_log` (each move `repair` applied, with the searches it led to and the depth they closed at). The fields are documented in `backend/lib/solvers/hamiltonian/branchPruner/stats.go`. It's for the CLI only: the counters are shared, so concurrent runs (the web server) would mix them.
+
+```bash
+BRANCH_PRUNE_STATS=1 ./bin/cmd -graphs 0 -graph-output benchmark/data/fhcp/graph19.hcp -solvers branchDebug -timeout-on 5s 2>&1 | grep '^{' | jq
+```
+
+With `BRANCH_PRUNE_TRACE` set, it also logs to stderr each step as it reaches it (the passes of `prune`, the end of `prune`, each line `repair` tries moves on, the progress of long line searches), together with the heap in use. Unlike the JSON line, the trace is there even when the run is killed mid-way.
 
 ## Scripts
 Run them from the project root with the server running. They need [hurl](https://hurl.dev/), `jq >= 1.7` and Graphviz (`dot`).

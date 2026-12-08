@@ -41,6 +41,28 @@ func TestEdit(t *testing.T) {
 	}
 }
 
+// Copies share the cross lists: an edit on one must never show on the other, even on a list with spare capacity
+func TestCopyCross(t *testing.T) {
+	// 0 → {1, 2, 3, 4} with 1-2, 1-3 and 1-4 as cross edges
+	edges := [][2]uint32{{0, 1}, {0, 2}, {0, 3}, {0, 4}, {1, 2}, {1, 3}, {1, 4}}
+	bt, err := CreateBfsTree(build(t, graph.MATRIX, 5, edges), 0, -1, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := slices.Clone(bt.Cross[1])
+
+	c := bt.Copy()
+	c.DelCross(1, 3)
+	c.AddCross(1, 0)
+	bt.AddCross(1, 4)
+	if !slices.Equal(c.Cross[1], []uint32{2, 4, 0}) {
+		t.Fatalf("copy's cross[1] = %v, want [2 4 0]", c.Cross[1])
+	}
+	if !slices.Equal(bt.Cross[1], append(before, 4)) || !slices.Contains(bt.Cross[3], 1) {
+		t.Fatalf("original's cross[1] = %v, cross[3] = %v: the copy's edits leaked", bt.Cross[1], bt.Cross[3])
+	}
+}
+
 // A BFS tree of the line 0 - 1 - … - n-1, plus the cross edges `extra`: a BFS never leaves a cross edge that far up
 func lineTree(t *testing.T, n uint32, extra ...[2]uint32) *BfsTree {
 	t.Helper()

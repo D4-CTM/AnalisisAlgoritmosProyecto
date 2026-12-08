@@ -7,6 +7,10 @@ import (
 	"slices"
 )
 
+// Times a pass may take a vertex: every take counts one more for a vertex below it, so a pass makes at most
+// MAX_TAKES * n takes. 1 and 2 lose cycles `repair` then can't recover (TestV1EveryRoot)
+const MAX_TAKES uint8 = 3
+
 type MoveRange struct {
 	Branch, Start, End uint32
 }
@@ -174,6 +178,9 @@ func give(bt *bfs.BfsTree, pieces []uint32) bool {
 
 		pieces = append(pieces, left...)
 		moved = moved || given
+		if statsOn && given {
+			stats.Gives++
+		}
 	}
 
 	return moved
@@ -184,7 +191,9 @@ func give(bt *bfs.BfsTree, pieces []uint32) bool {
 // mr: Target move range. The tree edge (Start and its son End) a stretch from another branch is moved into
 //
 // famVert: either the son or the parent of the source vertex
-func takeBetween(b *bfs.BfsTree, av []uint32, mr MoveRange, famVert uint32) bool {
+//
+// taken: how many times each vertex was taken this pass (see takeable)
+func takeBetween(b *bfs.BfsTree, av []uint32, mr MoveRange, famVert uint32, taken []uint8) bool {
 	famVertSons, _ := b.OtherBranchNeighbours(famVert)
 
 	for famVertSon := range famVertSons {
@@ -205,11 +214,17 @@ func takeBetween(b *bfs.BfsTree, av []uint32, mr MoveRange, famVert uint32) bool
 			source.Start, source.End = famVertSon, avSon
 		}
 
+		stretch := takeable(b, taken, source.Start, source.End)
+		if stretch == nil {
+			continue
+		}
+
 		left, ok := splice(b, mr, source)
 		if !ok {
 			continue
 		}
 
+		markTaken(taken, stretch)
 		give(b, left)
 		return true
 	}
@@ -217,23 +232,62 @@ func takeBetween(b *bfs.BfsTree, av []uint32, mr MoveRange, famVert uint32) bool
 	return false
 }
 
+// The vertices of the stretch between `a` and `c`, whichever is above, when one of them was taken fewer than MAX_TAKES
+// times this pass. Nil otherwise
+// Function created by claude
+func takeable(b *bfs.BfsTree, taken []uint8, a, c uint32) []uint32 {
+	stretch := b.ChainBetween(a, c)
+	if stretch == nil {
+		stretch = b.ChainBetween(c, a)
+	}
+
+	for _, v := range stretch {
+		if taken[v] < MAX_TAKES {
+			return stretch
+		}
+	}
+
+	return nil
+}
+
+// Counts one more take this pass for every vertex of `stretch`
+// Function created by claude
+func markTaken(taken []uint8, stretch []uint32) {
+	if statsOn {
+		stats.Takes++
+	}
+	for _, v := range stretch {
+		taken[v] = min(taken[v]+1, MAX_TAKES)
+	}
+}
+
+// The other end of the stretch hangUnder moves from `a`: a's tail when `a` has sons, its branch's head when it's a leaf
+// Function created by claude
+func hangEnd(b *bfs.BfsTree, a uint32) uint32 {
+	if len(b.Sons[a]) > 0 {
+		return b.TailOf(a)
+	}
+	return b.BranchHead[b.VertBranch[a]]
+}
+
 // Hangs under the leaf `v` the stretch from its neighbour `a`: down to a's tail when `a` has sons, up to its branch's
 // head when it's a leaf. Returns the pieces left detached
 func hangUnder(b *bfs.BfsTree, v, a uint32) ([]uint32, bool) {
-	end := b.BranchHead[b.VertBranch[a]]
-	if len(b.Sons[a]) > 0 {
-		end = b.TailOf(a)
-	}
-
-	return splice(b, MoveRange{b.VertBranch[v], v, v}, MoveRange{b.VertBranch[a], a, end})
+	return splice(b, MoveRange{b.VertBranch[v], v, v}, MoveRange{b.VertBranch[a], a, hangEnd(b, a)})
 }
 
-// v is a leaf: hangs under it a stretch from an adjacent vertex in another branch
-func takeUnder(b *bfs.BfsTree, v uint32) bool {
+// v is a leaf: hangs under it a stretch from an adjacent vertex in another branch, skipping stretches takeable refuses
+func takeUnder(b *bfs.BfsTree, v uint32, taken []uint8) bool {
 	adj, _ := b.OtherBranchNeighbours(v)
 
 	for a := range adj {
+		stretch := takeable(b, taken, a, hangEnd(b, a))
+		if stretch == nil {
+			continue
+		}
+
 		if left, ok := hangUnder(b, v, a); ok {
+			markTaken(taken, stretch)
 			give(b, left)
 			return true
 		}
@@ -245,7 +299,7 @@ func takeUnder(b *bfs.BfsTree, v uint32) bool {
 // v is a stuck leaf: rotates it on a vertex above it that it's adjacent to, and takes under the new end. Rotates back
 // when that doesn't help
 // Function created by claude
-func rotateUnder(b *bfs.BfsTree, v uint32) bool {
+func rotateUnder(b *bfs.BfsTree, v uint32, taken []uint8) bool {
 	if isCycle(b, b.Root) {
 		return false
 	}
@@ -256,7 +310,7 @@ func rotateUnder(b *bfs.BfsTree, v uint32) bool {
 		}
 
 		end := b.TailOf(v)
-		if takeUnder(b, end) || isCycle(b, b.Root) {
+		if takeUnder(b, end, taken) || isCycle(b, b.Root) {
 			return true
 		}
 		b.PosaRotation(end, a)
@@ -266,35 +320,36 @@ func rotateUnder(b *bfs.BfsTree, v uint32) bool {
 }
 
 // Tries to take a stretch from another branch around `v`. Reports whether anything moved
-func takeAt(b *bfs.BfsTree, v uint32, cur *uint32) bool {
+func takeAt(b *bfs.BfsTree, v uint32, cur *uint32, taken []uint8) bool {
 	adj, _ := b.OtherBranchNeighbours(v)
 	av := slices.Collect(adj)
 
 	if len(av) == 0 {
-		return len(b.Sons[v]) == 0 && rotateUnder(b, v)
+		return len(b.Sons[v]) == 0 && rotateUnder(b, v, taken)
 	}
 
 	branch := b.VertBranch[v]
 	fam, _ := b.FamilyOf(v)
 	if parent, ok := fam.Parent.Get(); ok {
-		if takeBetween(b, av, MoveRange{Branch: branch, Start: parent, End: v}, parent) {
+		if takeBetween(b, av, MoveRange{Branch: branch, Start: parent, End: v}, parent, taken) {
 			// Walk again through what was put above v
 			*cur = parent
 			return true
 		}
 	}
 	if son, ok := fam.Son.Get(); ok {
-		return takeBetween(b, av, MoveRange{Branch: branch, Start: v, End: son}, son)
+		return takeBetween(b, av, MoveRange{Branch: branch, Start: v, End: son}, son, taken)
 	}
 	if len(b.Sons[v]) == 0 {
-		return takeUnder(b, v) || rotateUnder(b, v)
+		return takeUnder(b, v, taken) || rotateUnder(b, v, taken)
 	}
 
 	return false
 }
 
-// Walks every branch under `root` once. Reports whether anything moved
-func walkBranches(b *bfs.BfsTree, root uint32) (bool, error) {
+// Walks every branch under `root` once. Reports whether anything moved. `taken` counts the takes of each vertex this
+// pass
+func walkBranches(b *bfs.BfsTree, root uint32, taken []uint8) (bool, error) {
 	sons, err := b.SonsOf(root)
 	if err != nil {
 		return false, err
@@ -315,11 +370,11 @@ func walkBranches(b *bfs.BfsTree, root uint32) (bool, error) {
 		}
 
 		for vert := range br {
-			moved = takeAt(b, vert, &cur) || moved
+			moved = takeAt(b, vert, &cur, taken) || moved
 		}
 
 		if len(b.Sons[cur]) > 1 {
-			sub, err := walkBranches(b, cur)
+			sub, err := walkBranches(b, cur, taken)
 			if err != nil {
 				return false, err
 			}
@@ -331,25 +386,40 @@ func walkBranches(b *bfs.BfsTree, root uint32) (bool, error) {
 }
 
 // Walks the branches and gives the detached pieces until the tree is a cycle or nothing moves, then extends and closes
-// the line with rotations. Branches take from each other, so the walk is capped at one pass per vertex
+// the line with rotations. Branches take from each other, so the walk is capped at one pass per vertex, and a pass takes
+// each vertex at most MAX_TAKES times
 // Function created by claude
 func prune(ctx context.Context, b *bfs.BfsTree, root uint32) error {
-	for range b.VertCount {
+	taken := make([]uint8, b.VertCount)
+	for pass := range b.VertCount {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
 
-		moved, err := walkBranches(b, root)
+		clear(taken)
+		var takes, gives int
+		if statsOn {
+			takes, gives = stats.Takes, stats.Gives
+			stats.Passes++
+		}
+		moved, err := walkBranches(b, root, taken)
 		if err != nil {
 			return err
 		}
 
 		moved = give(b, b.Detached()) || moved
+		if statsOn {
+			stats.PassLog = append(stats.PassLog, passRec{stats.Takes - takes, stats.Gives - gives, len(b.Detached()), moved})
+		}
+		if traceOn {
+			trace("prune: pass %d done, moved %v, %d detached", pass+1, moved, len(b.Detached()))
+		}
 		if !moved || isCycle(b, root) {
 			break
 		}
 	}
 
+	trace("prune: walk finished, extending the line")
 	return extendLine(ctx, b, root, nil)
 }
 
@@ -360,20 +430,68 @@ func isCycle(b *bfs.BfsTree, root uint32) bool {
 	return ok && count == b.VertCount && count >= 3 && closes(b, e1, e2)
 }
 
-// Reports whether the branch & prune finds a Hamiltonian cycle in `g`, starting the BFS tree at `root`: `prune`, then
-// `repair` when that leaves no cycle.
+// Reports whether the branch & prune finds a Hamiltonian cycle in `g`, starting the BFS tree at `root`: the forced
+// edges (see forcedEdges), `prune`, then `repair` when that leaves no cycle.
 // `false` means no cycle was found, not that none exists. Fails with ctx.Err() once `ctx` is done.
-func V1(ctx context.Context, g graph.Graph, root uint32, errorOnDisjointed bool) (bool, error) {
+//
+// The version the dispatcher runs by default: it never counts nor traces, whatever the environment says. DebugV1 is
+// the same search with both
+func FinalV1(ctx context.Context, g graph.Graph, root uint32, errorOnDisjointed bool) (found bool, err error) {
+	trace("start: %d vertices, %d edges, root %d", g.Vertices(), g.Edges(), root)
 	b, err := bfs.CreateBfsTree(g, root, 1, errorOnDisjointed)
 	if err != nil {
 		return false, err
 	}
 
-	if err := prune(ctx, b, root); err != nil {
+	// What the degree-2 vertices force holds for the whole run: the edges no cycle can use leave the tree, and when
+	// every edge is forced they are the cycle
+	if err := ctx.Err(); err != nil {
 		return false, err
 	}
-	if err := repair(ctx, b, root); err != nil {
-		return false, err
+	forced, unusable, ok := forcedEdges(b)
+	if statsOn {
+		stats.Dropped = len(unusable)
+		for _, f := range forced {
+			if len(f) == 2 {
+				stats.Forced++
+			}
+		}
+	}
+	if !ok {
+		trace("bfs: forced edges rule a cycle out")
+		if statsOn {
+			stats.Proved = true
+			stats.Phase = "done"
+		}
+		return false, nil
+	}
+	dropEdges(b, unusable)
+	if seq := forcedCycle(forced, root); seq != nil {
+		setLine(b, root, seq)
+	}
+	trace("bfs: tree built, %d edges unusable, pruning", len(unusable))
+
+	if !isCycle(b, root) {
+		if err := prune(ctx, b, root); err != nil {
+			trace("prune: stopped: %v", err)
+			return false, err
+		}
+		if traceOn {
+			_, _, count, ok := lineEnds(b, root)
+			trace("prune: finished, cycle %v, line %v with %d vertices, %d detached", isCycle(b, root), ok, count, len(b.Detached()))
+		}
+		if statsOn {
+			recordPrune(b, root)
+			stats.Phase = "repair"
+		}
+		if err := repair(ctx, b, root); err != nil {
+			trace("repair: stopped: %v", err)
+			return false, err
+		}
+	}
+	trace("done: cycle %v", isCycle(b, root))
+	if statsOn {
+		stats.Phase = "done"
 	}
 
 	return isCycle(b, root), nil

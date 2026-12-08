@@ -223,13 +223,14 @@ func (bt *BfsTree) FamilyOf(v uint32) (VertFamily, error) {
 	return vf, nil
 }
 
-// A deep copy of the tree
+// A copy of the tree. The cross lists are shared with `bt` until either changes one (AddCross and DelCross replace a
+// list instead of writing in it), so a copy costs O(n) instead of O(n + m). Level is only written while the tree is
+// built, so it's shared too
 // Function created by claude
 func (bt *BfsTree) Copy() *BfsTree {
 	c := *bt
 	c.Sons = cloneAll(bt.Sons)
-	c.Cross = cloneAll(bt.Cross)
-	c.Level = cloneAll(bt.Level)
+	c.Cross = slices.Clone(bt.Cross)
 	c.Parent = slices.Clone(bt.Parent)
 	c.VertDepth = slices.Clone(bt.VertDepth)
 	c.VertBranch = slices.Clone(bt.VertBranch)

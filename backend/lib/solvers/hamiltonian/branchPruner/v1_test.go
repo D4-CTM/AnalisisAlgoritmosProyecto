@@ -130,8 +130,44 @@ func TestV1Cancelled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	if _, err := V1(ctx, g, 0, true); err != context.Canceled {
-		t.Errorf("got %v, want context.Canceled", err)
+	for name, v1 := range map[string]func(context.Context, graph.Graph, uint32, bool) (bool, error){"final": FinalV1, "debug": DebugV1} {
+		if _, err := v1(ctx, g, 0, true); err != context.Canceled {
+			t.Errorf("%s: got %v, want context.Canceled", name, err)
+		}
+	}
+}
+
+// DebugV1 gives FinalV1's answers on the test graphs, from a random root. With BRANCH_PRUNE_STATS on, DebugV1 records
+// its run and FinalV1 still records nothing.
+func TestV1Versions(t *testing.T) {
+	r := unseeded()
+	for i := range 1000 {
+		g := testGraph(t, r, i, graph.BIT_MAP)
+		root := uint32(r.IntN(int(g.Vertices())))
+		final, errF := FinalV1(context.Background(), g, root, true)
+		debug, errD := DebugV1(context.Background(), g, root, true)
+		if final != debug || (errF == nil) != (errD == nil) {
+			t.Fatalf("graph %d, root %d: FinalV1 %v (%v), DebugV1 %v (%v)", i, root, final, errF, debug, errD)
+		}
+	}
+
+	defer func(on bool) { statsEnv = on }(statsEnv)
+	statsEnv = true
+	g := parse(t, TUG_OF_WAR)
+
+	stats = runStats{}
+	if _, err := FinalV1(context.Background(), g, 0, true); err != nil {
+		t.Fatal(err)
+	}
+	if stats.Vertices != 0 || statsOn {
+		t.Errorf("FinalV1 recorded stats: %+v", stats)
+	}
+
+	if _, err := DebugV1(context.Background(), g, 0, true); err != nil {
+		t.Fatal(err)
+	}
+	if stats.Vertices != g.Vertices() || stats.Phase != "done" || statsOn {
+		t.Errorf("DebugV1 recorded vertices %d, phase %q, statsOn %v after; want %d, done, false", stats.Vertices, stats.Phase, statsOn, g.Vertices())
 	}
 }
 

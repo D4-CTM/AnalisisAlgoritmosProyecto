@@ -31,16 +31,19 @@ import (
 
 var CSV_HEADER = []string{"graph_id", "graph_type", "solver_type", "solver_time_ns", "is_hamiltonian"}
 
-// Each `-solvers` name: its name in the CSV, its dispatcher and the args it takes after the graph.
-// Every solver runs its dispatcher's DEFAULT_VERSION.
+// Each `-solvers` name: its name in the CSV, its dispatcher, the args it takes after the graph and the version it runs
+// ("" for the dispatcher's DEFAULT_VERSION).
 var solverTable = map[string]struct {
-	csv   string
-	get   func(version string) (solvers.SolverFunc, error)
-	extra []any
+	csv     string
+	get     func(version string) (solvers.SolverFunc, error)
+	extra   []any
+	version string
 }{
-	"brute":  {"brute", bf.GetSolver, nil},
-	"held":   {"heldKarp", hk.GetSolver, nil},
-	"branch": {"branch", bp.GetSolver, []any{uint32(0), true}}, // root 0, error on disconnected graphs
+	"brute":  {"brute", bf.GetSolver, nil, ""},
+	"held":   {"heldKarp", hk.GetSolver, nil, ""},
+	"branch": {"branch", bp.GetSolver, []any{uint32(0), true}, ""}, // root 0, error on disconnected graphs
+	// branch with the stats and trace of BRANCH_PRUNE_STATS and BRANCH_PRUNE_TRACE, for tools/scripts/branchStats.sh
+	"branchDebug": {"branchDebug", bp.GetSolver, []any{uint32(0), true}, "debug_v1"},
 }
 
 type Benchmark struct {
@@ -261,7 +264,7 @@ func (b *Benchmark) Benchmark(output, samplePath string) error {
 
 	solveFuncs := make([]solvers.SolverFunc, len(b.Solvers))
 	for i, name := range b.Solvers {
-		if solveFuncs[i], err = solverTable[name].get(""); err != nil {
+		if solveFuncs[i], err = solverTable[name].get(solverTable[name].version); err != nil {
 			return err
 		}
 	}

@@ -16,11 +16,11 @@ func pieceChain(bt *bfs.BfsTree, top uint32) []uint32 {
 	return bt.ChainBetween(top, tail)
 }
 
-// Joins the pieces at `p` and `q` into one when an end of one touches an end of the other, turning either around if
-// needed. The joined piece gets a branch of its own. Reports whether they were joined
+// Joins the pieces whose chains (see pieceChain) are `cp` and `cq` into one when an end of one touches an end of the
+// other, turning either around if needed. The joined piece gets a branch of its own. Reports whether they were joined;
+// when they weren't, `cp` and `cq` are left as they were
 // Function created by claude
-func joinPieces(bt *bfs.BfsTree, p, q uint32) bool {
-	cp, cq := pieceChain(bt, p), pieceChain(bt, q)
+func joinPieces(bt *bfs.BfsTree, cp, cq []uint32) bool {
 	if cp == nil || cq == nil {
 		return false
 	}
@@ -36,6 +36,12 @@ func joinPieces(bt *bfs.BfsTree, p, q uint32) bool {
 					bt.Link(chain[i-1], chain[i])
 				}
 				bt.SetBranch(chain[0], bt.NewBranch(chain[0]))
+				if statsOn {
+					stats.Joins++
+					if curMove != nil {
+						curMove.Joins++
+					}
+				}
 				return true
 			}
 			slices.Reverse(cq)
@@ -46,7 +52,8 @@ func joinPieces(bt *bfs.BfsTree, p, q uint32) bool {
 	return false
 }
 
-// Joins the detached pieces whose ends touch, until no two do. Reports whether any were joined
+// Joins the detached pieces whose ends touch, until no two do. Reports whether any were joined. Each round reads every
+// piece's chain once, and a join ends the round
 // Function created by claude
 func mergePieces(bt *bfs.BfsTree) bool {
 	merged := false
@@ -54,11 +61,15 @@ func mergePieces(bt *bfs.BfsTree) bool {
 	for joined := true; joined; {
 		joined = false
 		tops := bt.Detached()
+		chains := make([][]uint32, len(tops))
+		for i, top := range tops {
+			chains[i] = pieceChain(bt, top)
+		}
 
 	pairs:
-		for i, p := range tops {
-			for _, q := range tops[i+1:] {
-				if joinPieces(bt, p, q) {
+		for i, cp := range chains {
+			for _, cq := range chains[i+1:] {
+				if joinPieces(bt, cp, cq) {
 					joined, merged = true, true
 					break pairs
 				}
@@ -72,7 +83,7 @@ func mergePieces(bt *bfs.BfsTree) bool {
 // Extends the line, then joins the pieces left that touch each other and extends again, while that joins something.
 // It's at most one round per vertex. `seen` is passed to extendLine
 // Function created by claude
-func extendMerged(ctx context.Context, b *bfs.BfsTree, root uint32, seen map[string]bool) error {
+func extendMerged(ctx context.Context, b *bfs.BfsTree, root uint32, seen map[uint64]struct{}) error {
 	for range b.VertCount {
 		if err := extendLine(ctx, b, root, seen); err != nil || isCycle(b, root) || !mergePieces(b) {
 			return err
@@ -132,86 +143,10 @@ func swapTails(bt *bfs.BfsTree, u, q uint32) bool {
 	return true
 }
 
-// Reports whether the edges that degree-2 vertices force prove there is no Hamiltonian cycle. A vertex with 2 edges
-// left uses both, and one with 2 forced edges can't use the rest; it fails when a vertex is left with fewer than 2
-// edges, gets more than 2 forced, or the forced edges close a cycle shorter than every vertex. The edges are read from
-// the tree, so it works at any point of the pruning
-// Function created by claude
-func noCycleForced(b *bfs.BfsTree) bool {
-	n := b.VertCount
-	avail, forced := make([][]bool, n), make([][]bool, n)
-	deg, fdeg := make([]uint32, n), make([]uint32, n)
-	for v := range n {
-		avail[v], forced[v] = make([]bool, n), make([]bool, n)
-	}
-	for v := range n {
-		for _, u := range slices.Concat(b.Sons[v], b.Cross[v]) {
-			if !avail[v][u] {
-				avail[v][u], avail[u][v] = true, true
-				deg[v]++
-				deg[u]++
-			}
-		}
-	}
-
-	// Forced paths as a union-find: forcing an edge inside one path closes a cycle over all of its vertices
-	comp, size := make([]uint32, n), make([]uint32, n)
-	for v := range n {
-		comp[v], size[v] = v, 1
-	}
-	find := func(v uint32) uint32 {
-		for comp[v] != v {
-			comp[v] = comp[comp[v]]
-			v = comp[v]
-		}
-		return v
-	}
-
-	for changed := true; changed; {
-		changed = false
-		for v := range n {
-			if deg[v] < 2 || fdeg[v] > 2 {
-				return true
-			}
-
-			for u := range n {
-				if !avail[v][u] || forced[v][u] {
-					continue
-				}
-
-				switch {
-				case deg[v] == 2:
-					forced[v][u], forced[u][v] = true, true
-					fdeg[v]++
-					fdeg[u]++
-					cv, cu := find(v), find(u)
-					if cv == cu {
-						if size[cv] < n {
-							return true
-						}
-					} else {
-						comp[cu] = cv
-						size[cv] += size[cu]
-					}
-				case fdeg[v] == 2:
-					avail[v][u], avail[u][v] = false, false
-					deg[v]--
-					deg[u]--
-				default:
-					continue
-				}
-				changed = true
-			}
-		}
-	}
-
-	return false
-}
-
 // Runs after `prune` when it leaves no cycle: joins the pieces that touch and extends again. If that doesn't close it
 // either and the forced edges don't rule a cycle out, tries every take inside one branch (`flip`) and every swap of
-// the halves' tails (`swapTails`) on every line the rotations reach, joining and extending each copy again. Keeps the
-// first copy that closes
+// the halves' tails (`swapTails`) on every line the rotations reach, as the search reaches it, joining and extending
+// each copy again. Keeps the first copy that closes
 // Function created by claude
 func repair(ctx context.Context, b *bfs.BfsTree, root uint32) error {
 	if isCycle(b, root) {
@@ -219,53 +154,97 @@ func repair(ctx context.Context, b *bfs.BfsTree, root uint32) error {
 	}
 	// prune ended with extendLine: only joined pieces give it something new to extend
 	if mergePieces(b) {
+		if statsOn {
+			stats.Merged = true
+		}
+		trace("repair: merged pieces, extending again")
 		if err := extendMerged(ctx, b, root, nil); err != nil || isCycle(b, root) {
 			return err
 		}
 	}
 	if noCycleForced(b) {
+		if statsOn {
+			stats.Proved = true
+		}
+		trace("repair: forced edges rule a cycle out")
 		return nil
 	}
 
-	// searchLine visits every line one rotation apart once: a goal that never holds collects them
-	lines := []*bfs.BfsTree{}
-	collect := func(c *bfs.BfsTree, _, _ uint32) bool {
-		lines = append(lines, c)
-		return false
-	}
-	if _, err := searchLine(ctx, b.Copy(), root, collect, nil); err != nil {
-		return err
-	}
-	if len(lines) == 0 {
-		lines = append(lines, b)
-	}
-
+	trace("repair: collecting the lines the rotations reach")
 	// Shared by every try: a shape one try already searched from isn't searched again
-	seen := map[string]bool{}
+	seen := map[uint64]struct{}{}
 	moves := []func(bt *bfs.BfsTree, a, c uint32) bool{flip, swapTails}
-	for _, l := range lines {
+	moveNames := []string{"flip", "swap"}
+	lines, tries, moved := 0, 0, 0
+	var closed *bfs.BfsTree
+	var tryErr error
+
+	// Tries every move on line `l`, on a copy. Keeps in `closed` the first copy that closes
+	tryLine := func(l *bfs.BfsTree) {
+		lineDepth := searchDepth
+		lines++
+		if statsOn {
+			stats.Lines++
+			for _, cross := range l.Cross {
+				stats.TriesPlanned += len(cross) * len(moves)
+			}
+		}
+		if lines%256 == 1 {
+			trace("repair: line %d, %d tries and %d moved so far, %d shapes seen", lines, tries, moved, len(seen))
+		}
+
 		// A move that fails leaves its copy as it was, so the next one reuses it
 		var try *bfs.BfsTree
 		for a := range l.VertCount {
 			for _, c := range l.Cross[a] {
-				for _, move := range moves {
-					if err := ctx.Err(); err != nil {
-						return err
+				for mi, move := range moves {
+					if tryErr = ctx.Err(); tryErr != nil {
+						return
 					}
 
 					if try == nil {
 						try = l.Copy()
+						if statsOn {
+							stats.Copies++
+						}
 					}
+					if statsOn {
+						stats.Tries++
+						stats.MoveTries[moveNames[mi]]++
+					}
+					tries++
 					if !move(try, a, c) {
 						continue
 					}
+					moved++
+					if moved%1024 == 0 {
+						trace("repair: line %d, %d tries and %d moved so far, %d shapes seen", lines, tries, moved, len(seen))
+					}
+
+					var rec moveRec
+					if statsOn {
+						stats.MoveDone[moveNames[mi]]++
+						rec = moveRec{Line: lines, LineDepth: lineDepth, Kind: moveNames[mi], A: a, C: c, CloseDepth: -1}
+						curMove = &rec
+					}
 					mergePieces(try)
-					if err := extendMerged(ctx, try, root, seen); err != nil {
-						return err
+					if statsOn {
+						rec.Detached = len(try.Detached())
+					}
+					tryErr = extendMerged(ctx, try, root, seen)
+					if statsOn {
+						stats.Moved++
+						stats.Seen = len(seen)
+						curMove = nil
+						rec.LineAfter, rec.DetachedEnd, rec.Closed = lineLen(try, root), len(try.Detached()), isCycle(try, root)
+						stats.MoveLog = append(stats.MoveLog, rec)
+					}
+					if tryErr != nil {
+						return
 					}
 					if isCycle(try, root) {
-						*b = *try
-						return nil
+						closed = try
+						return
 					}
 					try = nil
 				}
@@ -273,5 +252,34 @@ func repair(ctx context.Context, b *bfs.BfsTree, root uint32) error {
 		}
 	}
 
+	// searchLine visits every line one rotation apart once: a goal that tries the moves on each line it's handed, and
+	// holds only once one closes, goes through them without keeping them all
+	trace("repair: trying moves on every line the rotations reach")
+	setGoal("each")
+	tryEach := func(l *bfs.BfsTree, _, _ uint32) bool {
+		tryLine(l)
+		return closed != nil || tryErr != nil
+	}
+	if statsOn {
+		stats.Copies++
+	}
+	if _, err := searchLine(ctx, b.Copy(), root, tryEach, nil); err != nil {
+		return err
+	}
+	if lines == 0 {
+		if statsOn {
+			searchDepth = 0
+		}
+		tryLine(b)
+	}
+	if tryErr != nil {
+		return tryErr
+	}
+	if closed != nil {
+		*b = *closed
+		return nil
+	}
+
+	trace("repair: every move tried on %d lines, none closes", lines)
 	return nil
 }

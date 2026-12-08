@@ -10,6 +10,7 @@ import (
 	"log"
 	"math"
 	"os"
+	"runtime/pprof"
 )
 
 func main() {
@@ -37,8 +38,21 @@ func main() {
 		}
 	}
 
+	if base.profile != "" {
+		f, err := os.Create(base.profile)
+		if err != nil {
+			log.Fatal(err)
+		}
+		defer f.Close()
+		if err := pprof.StartCPUProfile(f); err != nil {
+			log.Fatal(err)
+		}
+		defer pprof.StopCPUProfile()
+	}
+
 	log.Printf("Benchmarking %s into %s", base.dataset, base.csv)
 	if err := bench.Benchmark(base.csv, base.dataset); err != nil {
+		pprof.StopCPUProfile()
 		log.Fatal(err)
 	}
 }
