@@ -82,10 +82,19 @@ $$T_{\text{BK-v1}}(n) = O\!\left(n \cdot \left\lceil\frac{n}{64}\right\rceil \cd
 
 Con memoria auxiliar $O(k \cdot \lceil n/64 \rceil)$ preasignada en `pPool`, `xPool` y `cPool` (cero asignaciones dinámicas durante la recursión).
 
+#### Optimización en Go (`bronKerbosch/v2.go`): $(k-1)$-core y ordenamiento por degeneración
+
+`SolverV2` aplica el refinamiento de **Eppstein, Löffler y Strash (2010)** en dos pasos antes de invocar `bkSolver.search`:
+
+1. **Poda en cascada por $(k-1)$-core (`kCoreDegeneracyOrder`):** elimina iterativamente todo vértice con grado $< k - 1$ y actualiza el grado de sus vecinos vivos. Si sobreviven menos de $k$ vértices, devuelve `false` en tiempo polinomial $O(n \cdot w + m)$.
+2. **Ordenamiento por degeneración (*d-ordering* de Matula–Beck):** ordena los vértices del núcleo por grado mínimo sucesivo. Cada vértice $v$ tiene a lo sumo $d$ vecinos posteriores en el orden ($d$ es la degeneración del núcleo), por lo que cada subproblema raíz sobre $P_1 = \text{after} \cap N(v)$ tiene tamaño $\le d$ en lugar de $n$.
+
+$$T_{\text{BK-v2}}(n) = O\!\left(n \cdot w + d \cdot n \cdot w \cdot 3^{d/3}\right), \quad w = \left\lceil\frac{n}{64}\right\rceil$$
+
 ## Solvers del proyecto
 
 | Solver | Paquete (`backend/lib/solvers/clique/`) | Tipo | Estado | Peor caso |
 | --- | --- | --- | --- | --- |
 | Bron–Kerbosch v1 (pivote Tomita) | `bronKerbosch` | Exacto (*community accepted*) | Implementado | $O(n \cdot \lceil n/64 \rceil \cdot 3^{n/3})$ |
-| Bron–Kerbosch v2 (degeneración + $k$-core) | `bronKerbosch` | Exacto optimizado | Planificado (Commit 2) | $O(d \cdot n \cdot \lceil n/64 \rceil \cdot 3^{d/3})$ |
+| Bron–Kerbosch v2 (degeneración + $k$-core) | `bronKerbosch` | Exacto optimizado | Implementado | $O(d \cdot n \cdot \lceil n/64 \rceil \cdot 3^{d/3})$ |
 | CoreSwap v1 ($(k-1)$-core + voraz + reparación `1-swap`) | `coreSwap` | Heurístico propio | Planificado (Commits 3–5) | Polinomial (puede devolver "no encontrado") |
