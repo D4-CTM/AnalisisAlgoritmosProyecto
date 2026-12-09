@@ -92,22 +92,36 @@ func naiveHasClique(g graph.Graph, k uint32) bool {
 	return rec(0)
 }
 
+type solverEntry struct {
+	name  string
+	solve func(context.Context, graph.Graph, uint32, *[]uint32) (bool, error)
+}
+
+var allSolvers = []solverEntry{
+	{"v1", SolverV1},
+	{"v2", SolverV2},
+}
+
 func TestSolverCompleteGraphsAllKinds(t *testing.T) {
-	for _, kind := range []graph.GraphType{graph.MATRIX, graph.LIST, graph.BIT_MAP} {
-		g := completeGraph(6, kind)
+	for _, sv := range allSolvers {
+		t.Run(sv.name, func(t *testing.T) {
+			for _, kind := range []graph.GraphType{graph.MATRIX, graph.LIST, graph.BIT_MAP} {
+				g := completeGraph(6, kind)
 
-		for k := uint32(1); k <= 6; k++ {
-			var found []uint32
-			ok, err := SolverV1(context.Background(), g, k, &found)
-			if err != nil || !ok {
-				t.Fatalf("kind=%d k=%d: got (%v, %v), want (true, nil)", kind, k, ok, err)
+				for k := uint32(1); k <= 6; k++ {
+					var found []uint32
+					ok, err := sv.solve(context.Background(), g, k, &found)
+					if err != nil || !ok {
+						t.Fatalf("kind=%d k=%d: got (%v, %v), want (true, nil)", kind, k, ok, err)
+					}
+					verifyClique(t, g, found, k)
+				}
+
+				if ok, err := sv.solve(context.Background(), g, 7, nil); err != nil || ok {
+					t.Fatalf("kind=%d k=7: got (%v, %v), want (false, nil)", kind, ok, err)
+				}
 			}
-			verifyClique(t, g, found, k)
-		}
-
-		if ok, err := SolverV1(context.Background(), g, 7, nil); err != nil || ok {
-			t.Fatalf("kind=%d k=7: got (%v, %v), want (false, nil)", kind, ok, err)
-		}
+		})
 	}
 }
 
@@ -158,20 +172,22 @@ func TestSolverKnownGraphs(t *testing.T) {
 		{"valorant k=6", valorantMini, 6, false},
 	}
 
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			var found []uint32
-			ok, err := SolverV1(context.Background(), tc.g, tc.k, &found)
-			if err != nil {
-				t.Fatalf("unexpected error: %v", err)
-			}
-			if ok != tc.want {
-				t.Fatalf("got %v, want %v", ok, tc.want)
-			}
-			if ok {
-				verifyClique(t, tc.g, found, tc.k)
-			}
-		})
+	for _, sv := range allSolvers {
+		for _, tc := range cases {
+			t.Run(sv.name+"/"+tc.name, func(t *testing.T) {
+				var found []uint32
+				ok, err := sv.solve(context.Background(), tc.g, tc.k, &found)
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+				if ok != tc.want {
+					t.Fatalf("got %v, want %v", ok, tc.want)
+				}
+				if ok {
+					verifyClique(t, tc.g, found, tc.k)
+				}
+			})
+		}
 	}
 }
 
@@ -191,15 +207,19 @@ func TestSolverMultiWordBitMap(t *testing.T) {
 
 	g := bitMapFromEdges(80, edges)
 
-	var found []uint32
-	ok, err := SolverV1(context.Background(), g, 5, &found)
-	if err != nil || !ok {
-		t.Fatalf("k=5 on 80-vertex graph: got (%v, %v), want (true, nil)", ok, err)
-	}
-	verifyClique(t, g, found, 5)
+	for _, sv := range allSolvers {
+		t.Run(sv.name, func(t *testing.T) {
+			var found []uint32
+			ok, err := sv.solve(context.Background(), g, 5, &found)
+			if err != nil || !ok {
+				t.Fatalf("k=5 on 80-vertex graph: got (%v, %v), want (true, nil)", ok, err)
+			}
+			verifyClique(t, g, found, 5)
 
-	if ok, err := SolverV1(context.Background(), g, 6, nil); err != nil || ok {
-		t.Fatalf("k=6 on 80-vertex graph: got (%v, %v), want (false, nil)", ok, err)
+			if ok, err := sv.solve(context.Background(), g, 6, nil); err != nil || ok {
+				t.Fatalf("k=6 on 80-vertex graph: got (%v, %v), want (false, nil)", ok, err)
+			}
+		})
 	}
 }
 
@@ -223,16 +243,18 @@ func TestSolverMatchesNaiveOnRandomGraphs(t *testing.T) {
 			}
 
 			want := naiveHasClique(g, k)
-			var found []uint32
-			ok, err := SolverV1(context.Background(), g, k, &found)
-			if err != nil {
-				t.Fatalf("seed=%d verts=%d edges=%d k=%d: unexpected err %v", seed, verts, edges, k, err)
-			}
-			if ok != want {
-				t.Fatalf("seed=%d verts=%d edges=%d k=%d: bk=%v naive=%v", seed, verts, edges, k, ok, want)
-			}
-			if ok {
-				verifyClique(t, g, found, k)
+			for _, sv := range allSolvers {
+				var found []uint32
+				ok, err := sv.solve(context.Background(), g, k, &found)
+				if err != nil {
+					t.Fatalf("%s seed=%d verts=%d edges=%d k=%d: unexpected err %v", sv.name, seed, verts, edges, k, err)
+				}
+				if ok != want {
+					t.Fatalf("%s seed=%d verts=%d edges=%d k=%d: got=%v naive=%v", sv.name, seed, verts, edges, k, ok, want)
+				}
+				if ok {
+					verifyClique(t, g, found, k)
+				}
 			}
 		}
 	}
@@ -240,21 +262,25 @@ func TestSolverMatchesNaiveOnRandomGraphs(t *testing.T) {
 
 func TestSolverErrors(t *testing.T) {
 	valid := bitMapFromEdges(3, [][2]uint32{{0, 1}, {1, 2}})
-
-	if _, err := SolverV1(context.Background(), nil, 2, nil); err == nil {
-		t.Errorf("nil graph: expected an error")
-	}
-	if _, err := SolverV1(context.Background(), valid, 0, nil); err == nil {
-		t.Errorf("k=0: expected an error")
-	}
 	empty := &graph.BitMapGraph{VertCount: 0}
-	if _, err := SolverV1(context.Background(), empty, 1, nil); err == nil {
-		t.Errorf("0 vertices: expected an error")
+
+	for _, sv := range allSolvers {
+		t.Run(sv.name, func(t *testing.T) {
+			if _, err := sv.solve(context.Background(), nil, 2, nil); err == nil {
+				t.Errorf("nil graph: expected an error")
+			}
+			if _, err := sv.solve(context.Background(), valid, 0, nil); err == nil {
+				t.Errorf("k=0: expected an error")
+			}
+			if _, err := sv.solve(context.Background(), empty, 1, nil); err == nil {
+				t.Errorf("0 vertices: expected an error")
+			}
+		})
 	}
 }
 
 func TestGetSolverAndDispatcher(t *testing.T) {
-	for _, version := range []string{"", "v1"} {
+	for _, version := range []string{"", "v1", "v2"} {
 		solve, err := GetSolver(version)
 		if err != nil {
 			t.Fatalf("%q: %v", version, err)
@@ -275,7 +301,7 @@ func TestGetSolverAndDispatcher(t *testing.T) {
 		}
 	}
 
-	for _, version := range []string{"v2", "V1", "1"} {
+	for _, version := range []string{"v3", "V1", "1"} {
 		if _, err := GetSolver(version); err == nil {
 			t.Errorf("%q: expected an error", version)
 		}
@@ -294,6 +320,35 @@ func TestGetSolverAndDispatcher(t *testing.T) {
 	}
 }
 
+func TestSolverV2MatchesV1OnMediumGraphs(t *testing.T) {
+	for seed := uint64(1); seed <= 40; seed++ {
+		rng := rand.New(rand.NewPCG(seed, seed+100))
+		g, err := creator.RandomWith(rng, 28, 120, graph.BIT_MAP)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		for _, k := range []uint32{4, 5, 6} {
+			want, err := SolverV1(context.Background(), g, k, nil)
+			if err != nil {
+				t.Fatalf("v1 seed=%d k=%d: %v", seed, k, err)
+			}
+
+			var found []uint32
+			got, err := SolverV2(context.Background(), g, k, &found)
+			if err != nil {
+				t.Fatalf("v2 seed=%d k=%d: %v", seed, k, err)
+			}
+			if got != want {
+				t.Fatalf("seed=%d k=%d: v2=%v v1=%v", seed, k, got, want)
+			}
+			if got {
+				verifyClique(t, g, found, k)
+			}
+		}
+	}
+}
+
 func TestSolverCancelled(t *testing.T) {
 	rng := rand.New(rand.NewPCG(42, 42))
 	g, err := creator.RandomWith(rng, 30, 200, graph.BIT_MAP)
@@ -301,10 +356,14 @@ func TestSolverCancelled(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
+	for _, sv := range allSolvers {
+		t.Run(sv.name, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+			cancel()
 
-	if _, err := SolverV1(ctx, g, 5, nil); err != context.Canceled {
-		t.Errorf("got %v, want context.Canceled", err)
+			if _, err := sv.solve(ctx, g, 5, nil); err != context.Canceled {
+				t.Errorf("got %v, want context.Canceled", err)
+			}
+		})
 	}
 }
