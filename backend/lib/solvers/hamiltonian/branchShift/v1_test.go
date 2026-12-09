@@ -47,6 +47,12 @@ func relabel(t *testing.T, g graph.Graph) graph.Graph {
 	return build(t, graph.BIT_MAP, n, edges)
 }
 
+// Every version, by name, for the tests that run on all of them
+var allVersions = []struct {
+	name  string
+	solve func(context.Context, graph.Graph) (bool, error)
+}{{"V1", V1}, {"V2", V2}, {"V3", V3}, {"V4", V4}, {"V5", V5}, {"V6", V6}, {"V8", V8}}
+
 func TestV1KnownGraphs(t *testing.T) {
 	petersen := [][2]uint32{
 		{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 0},
@@ -62,26 +68,30 @@ func TestV1KnownGraphs(t *testing.T) {
 		{"cycle", 6, [][2]uint32{{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 5}, {5, 0}}, true},
 		{"k4", 4, [][2]uint32{{0, 1}, {0, 2}, {0, 3}, {1, 2}, {1, 3}, {2, 3}}, true},
 		{"two triangles joined by an edge", 6, [][2]uint32{{0, 1}, {1, 2}, {2, 0}, {3, 4}, {4, 5}, {5, 3}, {2, 3}}, false},
+		{"bowtie", 5, [][2]uint32{{0, 1}, {1, 2}, {2, 0}, {2, 3}, {3, 4}, {4, 2}}, false},
 		{"two triangles apart", 6, [][2]uint32{{0, 1}, {1, 2}, {2, 0}, {3, 4}, {4, 5}, {5, 3}}, false},
 		{"petersen", 10, petersen, false},
 	}
 
-	for _, tc := range tests {
-		for _, kind := range []graph.GraphType{graph.MATRIX, graph.LIST, graph.BIT_MAP} {
-			got, err := V1(context.Background(), build(t, kind, tc.verts, tc.edges))
-			if err != nil {
-				t.Fatal(err)
-			}
-			if got != tc.want {
-				t.Errorf("%s kind %d: got %v, want %v", tc.name, kind, got, tc.want)
+	for _, v := range allVersions {
+		for _, tc := range tests {
+			for _, kind := range []graph.GraphType{graph.MATRIX, graph.LIST, graph.BIT_MAP} {
+				got, err := v.solve(context.Background(), build(t, kind, tc.verts, tc.edges))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got != tc.want {
+					t.Errorf("%s %s kind %d: got %v, want %v", v.name, tc.name, kind, got, tc.want)
+				}
 			}
 		}
 	}
 }
 
-// V1 is a heuristic: it may miss a cycle, but it must never report one brute force doesn't find.
+// V1 and V2 are heuristics: they may miss a cycle, but must never report one brute force doesn't find.
+// V2 only adds to V1's walk, so it finds every cycle V1 finds.
 func TestV1NeverClaimsAMissingCycle(t *testing.T) {
-	found, hamiltonian := 0, 0
+	found, foundV2, foundV3, foundV4, foundV5, foundV6, foundV8, hamiltonian := 0, 0, 0, 0, 0, 0, 0, 0
 
 	for i := range 3000 {
 		n := uint32(5 + i%16)
@@ -105,18 +115,83 @@ func TestV1NeverClaimsAMissingCycle(t *testing.T) {
 			t.Fatal(err)
 		}
 
+		gotV2, err := V2(context.Background(), g)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		gotV3, err := V3(context.Background(), g)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if gotV3 && !want {
+			t.Fatalf("graph %d (n = %d): V3 found a cycle brute force says doesn't exist", i, n)
+		}
+		gotV4, err := V4(context.Background(), g)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if gotV4 && !want {
+			t.Fatalf("graph %d (n = %d): V4 found a cycle brute force says doesn't exist", i, n)
+		}
+		gotV5, err := V5(context.Background(), g)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if gotV5 && !want {
+			t.Fatalf("graph %d (n = %d): V5 found a cycle brute force says doesn't exist", i, n)
+		}
+		gotV6, err := V6(context.Background(), g)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if gotV6 && !want {
+			t.Fatalf("graph %d (n = %d): V6 found a cycle brute force says doesn't exist", i, n)
+		}
+		gotV8, err := V8(context.Background(), g)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if gotV8 && !want {
+			t.Fatalf("graph %d (n = %d): V8 found a cycle brute force says doesn't exist", i, n)
+		}
+
 		if got && !want {
 			t.Fatalf("graph %d (n = %d): V1 found a cycle brute force says doesn't exist", i, n)
+		}
+		if gotV2 && !want {
+			t.Fatalf("graph %d (n = %d): V2 found a cycle brute force says doesn't exist", i, n)
+		}
+		if got && !gotV2 {
+			t.Fatalf("graph %d (n = %d): V1 found a cycle V2 missed", i, n)
 		}
 		if want {
 			hamiltonian++
 			if got {
 				found++
 			}
+			if gotV2 {
+				foundV2++
+			}
+			if gotV3 {
+				foundV3++
+			}
+			if gotV4 {
+				foundV4++
+			}
+			if gotV5 {
+				foundV5++
+			}
+			if gotV6 {
+				foundV6++
+			}
+			if gotV8 {
+				foundV8++
+			}
 		}
 	}
 
-	t.Logf("found %d of %d Hamiltonian graphs", found, hamiltonian)
+	t.Logf("of %d Hamiltonian graphs, V1 found %d, V2 %d, V3 %d, V4 %d, V5 %d, V6 %d and V8 %d", hamiltonian, found, foundV2, foundV3, foundV4, foundV5, foundV6, foundV8)
 }
 
 func TestV1Cancelled(t *testing.T) {
@@ -124,8 +199,10 @@ func TestV1Cancelled(t *testing.T) {
 	cancel()
 
 	g := build(t, graph.BIT_MAP, 4, [][2]uint32{{0, 1}, {1, 2}, {2, 3}, {3, 0}})
-	if _, err := V1(ctx, g); !errors.Is(err, context.Canceled) {
-		t.Errorf("got %v, want context.Canceled", err)
+	for _, v := range allVersions {
+		if _, err := v.solve(ctx, g); !errors.Is(err, context.Canceled) {
+			t.Errorf("%s: got %v, want context.Canceled", v.name, err)
+		}
 	}
 }
 
@@ -137,6 +214,12 @@ func TestGetSolver(t *testing.T) {
 	g := build(t, graph.BIT_MAP, 4, [][2]uint32{{0, 1}, {1, 2}, {2, 3}, {3, 0}})
 	if ok, err := solve(context.Background(), g); err != nil || !ok {
 		t.Errorf("default version on a 4-cycle: got %v, %v; want true, nil", ok, err)
+	}
+
+	for _, version := range []string{"v1", "v2", "v3", "v4", "v5", "v6", "v8", "debug_v1", "debug_v2", "debug_v3", "debug_v4", "debug_v5", "debug_v6", "debug_v8"} {
+		if _, err := GetSolver(version); err != nil {
+			t.Errorf("version %q: %v", version, err)
+		}
 	}
 
 	if _, err := GetSolver("v9"); err == nil {

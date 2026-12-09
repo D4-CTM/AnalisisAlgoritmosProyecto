@@ -46,8 +46,10 @@ type DfsTree struct {
 }
 
 // fillDfs visits `cur` and, recursively, every unvisited vertex reachable from it, filling every field of `dfs`.
+// With `free` nil, sons are taken in neighbour order. Otherwise free[v] counts v's unvisited neighbours, and the next son
+// is always the unvisited neighbour with the fewest (Warnsdorff's rule), so the first branch runs into dead ends last.
 // Fails if a reached vertex has `req` edges or fewer.
-func fillDfs(g graph.Graph, visited []bool, dfs *DfsTree, cur uint32, req int) error {
+func fillDfs(g graph.Graph, visited []bool, dfs *DfsTree, cur uint32, req int, free []uint32) error {
 	neighbors, _, err := g.UnweightedNeighboors(cur, req)
 	if err != nil {
 		return err
@@ -61,13 +63,27 @@ func fillDfs(g graph.Graph, visited []bool, dfs *DfsTree, cur uint32, req int) e
 
 	for x := range neighbors {
 		dfs.Adj[cur] = append(dfs.Adj[cur], x)
-		if visited[x] {
-			// A visited neighbour with a larger number is a descendant: its side already recorded the edge
-			if x != dfs.Parent[cur] && dfs.Num[x] < dfs.Num[cur] {
-				dfs.Back[cur] = append(dfs.Back[cur], x)
-				keepTwo(&dfs.Low1[cur], &dfs.Low2[cur], dfs.Num[x])
+		// Nothing below `cur` is visited yet, so a visited neighbour is an ancestor
+		if visited[x] && x != dfs.Parent[cur] {
+			dfs.Back[cur] = append(dfs.Back[cur], x)
+			keepTwo(&dfs.Low1[cur], &dfs.Low2[cur], dfs.Num[x])
+		}
+		if free != nil {
+			free[x]--
+		}
+	}
+
+	for next := 0; ; {
+		x, ok := uint32(0), false
+		if free == nil {
+			for ; next < len(dfs.Adj[cur]) && !ok; next++ {
+				x, ok = dfs.Adj[cur][next], !visited[dfs.Adj[cur][next]]
 			}
-			continue
+		} else {
+			x, ok = fewestFree(dfs.Adj[cur], visited, free)
+		}
+		if !ok {
+			break
 		}
 
 		dfs.Parent[x] = cur
@@ -78,7 +94,7 @@ func fillDfs(g graph.Graph, visited []bool, dfs *DfsTree, cur uint32, req int) e
 		}
 		dfs.Sons[cur] = append(dfs.Sons[cur], x)
 
-		if err := fillDfs(g, visited, dfs, x, req); err != nil {
+		if err := fillDfs(g, visited, dfs, x, req, free); err != nil {
 			return err
 		}
 
@@ -88,6 +104,20 @@ func fillDfs(g graph.Graph, visited []bool, dfs *DfsTree, cur uint32, req int) e
 	}
 
 	return nil
+}
+
+// fewestFree returns the unvisited vertex of `ns` with the fewest unvisited neighbours (free), the first one on a tie,
+// and whether there is one.
+// Function created by claude
+func fewestFree(ns []uint32, visited []bool, free []uint32) (uint32, bool) {
+	best, ok := uint32(0), false
+	for _, x := range ns {
+		if !visited[x] && (!ok || free[x] < free[best]) {
+			best, ok = x, true
+		}
+	}
+
+	return best, ok
 }
 
 // keepTwo adds `x` to the set summarized by `l1` and `l2` (its two smallest distinct values, or `l1` == `l2` while it holds one),
@@ -298,11 +328,148 @@ func (dfs *DfsTree) isAncestor(a, v uint32) bool {
 	return true
 }
 
+// The position Line gives a vertex that isn't on the line
+const OFF_LINE = ^uint32(0)
+
+// Line returns the line (the root's branch) from the root down, and each vertex's position on it: line[pos[v]] == v,
+// or pos[v] == OFF_LINE for a vertex off the line. Reads only what moves keep, so it holds after any move.
+// Function created by claude
+func (dfs *DfsTree) Line() (line []uint32, pos []uint32) {
+	pos = make([]uint32, len(dfs.Adj))
+	for i := range pos {
+		pos[i] = OFF_LINE
+	}
+
+	for v, ok := dfs.Root, true; ok; v, ok = dfs.VertexFamily(v).Child.Get() {
+		pos[v] = uint32(len(line))
+		line = append(line, v)
+	}
+
+	return line, pos
+}
+
+// Splice puts `path` on the line: path[0] is a line vertex, the path holds the whole line stretch from it to its last
+// line vertex, plus vertices off the line, and the line becomes line[… path[0]] + path + what followed that stretch.
+// The path must end on the stretch's last line vertex, unless the stretch reaches the line's tail: then it may end anywhere.
+// Only the parents of path vertices change, so what hangs from them moves with them. What continued a moved vertex's old
+// branch below it gets a new branch.
+//
+// Refuses (returns false), leaving the tree untouched, when the path breaks any of that, repeats a vertex, or steps
+// between two vertices that aren't neighbours.
+// Function created by claude
+func (dfs *DfsTree) Splice(path []uint32) bool {
+	line, pos := dfs.Line()
+	if len(path) < 2 || pos[path[0]] == OFF_LINE {
+		return false
+	}
+
+	inPath := make(map[uint32]bool, len(path))
+	first, last, onLine := pos[path[0]], pos[path[0]], uint32(0)
+	for k, v := range path {
+		if inPath[v] || (k > 0 && !slices.Contains(dfs.Adj[path[k-1]], v)) {
+			return false
+		}
+		inPath[v] = true
+
+		if pos[v] != OFF_LINE {
+			if pos[v] < first {
+				return false
+			}
+			last = max(last, pos[v])
+			onLine++
+		}
+	}
+	reachesTail := last == uint32(len(line))-1
+	if onLine != last-first+1 || (!reachesTail && path[len(path)-1] != line[last]) {
+		return false
+	}
+
+	oldBranch := make(map[uint32]uint32, len(path))
+	for _, v := range path[1:] {
+		oldBranch[v] = dfs.Branch[v]
+		p := dfs.Parent[v]
+		dfs.Sons[p] = slices.DeleteFunc(dfs.Sons[p], func(s uint32) bool { return s == v })
+	}
+	for k, v := range path[1:] {
+		dfs.Parent[v] = path[k]
+		dfs.Sons[path[k]] = slices.Insert(dfs.Sons[path[k]], 0, v)
+		dfs.Branch[v] = dfs.Branch[dfs.Root]
+	}
+
+	// A vertex taken from the middle of another branch leaves what continued that branch below it as a later son:
+	// that chain gets its own id, as in TryMove
+	for _, v := range path[1:] {
+		for _, s := range dfs.Sons[v] {
+			if inPath[s] || dfs.Branch[s] != oldBranch[v] || oldBranch[v] == dfs.Branch[dfs.Root] {
+				continue
+			}
+			id := dfs.BranchCount
+			dfs.BranchCount++
+			for c := s; ; {
+				next, ok := dfs.branchDown(c)
+				dfs.Branch[c] = id
+				if !ok {
+					break
+				}
+				c = next
+			}
+		}
+	}
+
+	return true
+}
+
+// CutVertex returns a vertex whose removal disconnects the graph, and whether there is one.
+// The root is one when it has two or more sons; any other vertex `b` is one when a son's subtree reaches nothing above it
+// (Low1[son] ≥ Num[b]). Reads the DFS snapshot, so it holds only before any move.
+// Function created by claude
+func (dfs *DfsTree) CutVertex() (uint32, bool) {
+	if len(dfs.Sons[dfs.Root]) > 1 {
+		return dfs.Root, true
+	}
+
+	for _, b := range dfs.Order {
+		if b == dfs.Root {
+			continue
+		}
+		for _, r := range dfs.Sons[b] {
+			if dfs.Low1[r] >= dfs.Num[b] {
+				return b, true
+			}
+		}
+	}
+
+	return 0, false
+}
+
+// CutPair returns two vertices whose removal cuts a son's subtree off the rest of the graph, and whether there are such.
+// For a son `r` of `b`, the subtree of `r` only reaches above `b` at one vertex `a` when Low1[r] < Num[b] ≤ Low2[r]:
+// then {a, b} cuts it off. Only pairs that leave at least 2 vertices on each side count, so a piece built from either
+// side is smaller than the graph. Reads the DFS snapshot, so it holds only before any move.
+// Function created by claude
+func (dfs *DfsTree) CutPair() (a, b uint32, ok bool) {
+	n := uint32(len(dfs.Order))
+
+	for _, b := range dfs.Order {
+		for _, r := range dfs.Sons[b] {
+			if b == dfs.Root || dfs.Low1[r] >= dfs.Num[b] || dfs.Low2[r] < dfs.Num[b] {
+				continue
+			}
+			if dfs.Size[r] >= 2 && n-dfs.Size[r]-2 >= 2 {
+				return dfs.Order[dfs.Low1[r]], b, true
+			}
+		}
+	}
+
+	return 0, 0, false
+}
+
 // IsForceEdge reports whether vertex `e` has degree 2, so a Hamiltonian cycle must use both of its edges.
 func (dfs *DfsTree) IsForceEdge(e uint32) bool {
 	return len(dfs.Adj[e]) == 2
 }
 
+// VertexFamily returns the parent of `v` (empty for the root) and the son that continues its branch (empty when `v` ends it).
 func (dfs *DfsTree) VertexFamily(v uint32) VertFamily {
 	fam := VertFamily{
 		Father: o.Empty[uint32](),
@@ -324,6 +491,20 @@ func (dfs *DfsTree) VertexFamily(v uint32) VertFamily {
 //
 // req: minimum required edges per vertex. Stops early with an error if a reached vertex has `req` edges or fewer (-1 disables it).
 func RunDfs(g graph.Graph, root uint32, req int) (*DfsTree, error) {
+	return runDfs(g, root, req, false)
+}
+
+// RunWarnsdorff runs a DFS over `g` from `root` like RunDfs, but always goes on to the unvisited neighbour with the
+// fewest unvisited neighbours (Warnsdorff's rule), so the root's branch, the line, comes out long.
+//
+// req: minimum required edges per vertex. Stops early with an error if a reached vertex has `req` edges or fewer (-1 disables it).
+// Function created by claude
+func RunWarnsdorff(g graph.Graph, root uint32, req int) (*DfsTree, error) {
+	return runDfs(g, root, req, true)
+}
+
+// runDfs builds the DFS tree of RunDfs, or of RunWarnsdorff when `warnsdorff` is set.
+func runDfs(g graph.Graph, root uint32, req int, warnsdorff bool) (*DfsTree, error) {
 	vertCount := g.Vertices()
 
 	if root >= vertCount {
@@ -346,7 +527,19 @@ func RunDfs(g graph.Graph, root uint32, req int) (*DfsTree, error) {
 	}
 	dfs.Parent[root] = root
 
-	if err := fillDfs(g, make([]bool, vertCount), dfs, root, req); err != nil {
+	var free []uint32
+	if warnsdorff {
+		free = make([]uint32, vertCount)
+		for v := range vertCount {
+			_, deg, err := g.UnweightedNeighboors(v, -1)
+			if err != nil {
+				return nil, err
+			}
+			free[v] = deg
+		}
+	}
+
+	if err := fillDfs(g, make([]bool, vertCount), dfs, root, req, free); err != nil {
 		return nil, err
 	}
 

@@ -1,7 +1,9 @@
 package dfs
 
 import (
+	"backend/lib/structures/graphs/creator"
 	"backend/lib/structures/graphs/graph"
+	"math/rand/v2"
 	"slices"
 	"testing"
 )
@@ -168,6 +170,70 @@ func TestHexagonCut(t *testing.T) {
 	}
 }
 
+func TestCutVertex(t *testing.T) {
+	tests := []struct {
+		name  string
+		verts uint32
+		edges [][2]uint32
+		cut   bool
+	}{
+		{"cycle", 5, [][2]uint32{{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 0}}, false},
+		{"hexagon with a chord", 6, [][2]uint32{{0, 1}, {1, 2}, {2, 3}, {1, 3}, {3, 4}, {4, 5}, {5, 0}}, false},
+		{"bowtie at the root", 5, [][2]uint32{{0, 1}, {1, 2}, {2, 0}, {0, 3}, {3, 4}, {4, 0}}, true},
+		{"bowtie below the root", 5, [][2]uint32{{0, 1}, {1, 2}, {2, 0}, {2, 3}, {3, 4}, {4, 2}}, true},
+		{"triangles joined by an edge", 6, [][2]uint32{{0, 1}, {1, 2}, {2, 0}, {3, 4}, {4, 5}, {5, 3}, {2, 3}}, true},
+	}
+
+	for _, tc := range tests {
+		for _, kind := range kinds {
+			g := build(t, kind, tc.verts, tc.edges)
+			d, err := RunDfs(g, 0, -1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			c, ok := d.CutVertex()
+			if ok != tc.cut {
+				t.Errorf("%s kind %d: CutVertex = %d, %v; want a cut %v", tc.name, kind, c, ok, tc.cut)
+			}
+			if ok && reachedWithout(t, g, (c+1)%tc.verts, c, c) == tc.verts-1 {
+				t.Errorf("%s kind %d: removing %d leaves the graph connected", tc.name, kind, c)
+			}
+		}
+	}
+}
+
+// On random connected graphs, CutVertex finds a cut exactly when removing some vertex disconnects the graph.
+func TestCutVertexRandom(t *testing.T) {
+	for i := range 500 {
+		n := uint32(3 + i%12)
+		g, err := creator.Random(n, min(n+uint32(rand.IntN(int(n))), n*(n-1)/2), graph.BIT_MAP)
+		if err != nil {
+			t.Fatal(err)
+		}
+		d, err := RunDfs(g, uint32(rand.IntN(int(n))), -1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if uint32(len(d.Order)) < n {
+			continue
+		}
+
+		want := false
+		for v := range n {
+			if reachedWithout(t, g, (v+1)%n, v, v) < n-1 {
+				want = true
+			}
+		}
+		c, ok := d.CutVertex()
+		if ok != want {
+			t.Fatalf("graph %d (n = %d): CutVertex = %d, %v; want a cut %v", i, n, c, ok, want)
+		}
+		if ok && reachedWithout(t, g, (c+1)%n, c, c) == n-1 {
+			t.Fatalf("graph %d (n = %d): removing %d leaves the graph connected", i, n, c)
+		}
+	}
+}
+
 func TestDisconnected(t *testing.T) {
 	edges := [][2]uint32{{0, 1}, {1, 2}, {2, 0}, {3, 4}, {4, 5}, {5, 3}}
 	for _, kind := range kinds {
@@ -320,6 +386,30 @@ func TestRotate(t *testing.T) {
 	}
 }
 
+// 0 → 1 → 2 → 3 with 3 ~ 1, and 2 → 4 → 5 as a side branch: the line is 0 1 2 3, then 0 1 3 2 after rotating on 1.
+func TestLine(t *testing.T) {
+	edges := [][2]uint32{{0, 1}, {1, 2}, {2, 3}, {3, 1}, {2, 4}, {4, 5}, {5, 2}}
+	off := OFF_LINE
+
+	for _, kind := range []graph.GraphType{graph.MATRIX, graph.BIT_MAP} {
+		d, err := RunDfs(build(t, kind, 6, edges), 0, -1)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		line, pos := d.Line()
+		if !slices.Equal(line, []uint32{0, 1, 2, 3}) || !slices.Equal(pos, []uint32{0, 1, 2, 3, off, off}) {
+			t.Errorf("kind %d: Line = %v, %v; want [0 1 2 3], [0 1 2 3 off off]", kind, line, pos)
+		}
+
+		d.RotateTail(1)
+		line, pos = d.Line()
+		if !slices.Equal(line, []uint32{0, 1, 3, 2}) || !slices.Equal(pos, []uint32{0, 1, 3, 2, off, off}) {
+			t.Errorf("kind %d: after rotating, Line = %v, %v; want [0 1 3 2], [0 1 3 2 off off]", kind, line, pos)
+		}
+	}
+}
+
 // 0 → 1 → 2 → 3 with 3 ~ 1, and 2 → 4 → 5 as a side branch with 5 ~ 2.
 // Rotating on 1 makes 2 the tail, and then the side branch can hang under it.
 func TestRotateTailThenHang(t *testing.T) {
@@ -364,4 +454,226 @@ func TestRotateTailThenHang(t *testing.T) {
 			}
 		}
 	}
+}
+
+// checkBranches fails unless every branch is one chain: no two chain heads share an id.
+func checkBranches(t *testing.T, d *DfsTree) {
+	t.Helper()
+	heads := map[uint32]uint32{}
+	for v := range uint32(len(d.Parent)) {
+		if _, up := d.branchUp(v); up {
+			continue
+		}
+		if h, ok := heads[d.Branch[v]]; ok {
+			t.Errorf("branch %d has two heads, %d and %d", d.Branch[v], h, v)
+		}
+		heads[d.Branch[v]] = v
+	}
+}
+
+// The DFS trees, on matrix and bitmap graphs:
+//
+//	hung:   0 → 1 → 2 → 3 → 4, and 2 → 6 → 5 with 5 ~ 1
+//	middle: 0 → 1 → 2 → 3, and 2 → 4 → 5 → 6 with 5 ~ 1 and 5 ~ 2: 5 sits in the middle of its branch
+//	tail:   0 → 1 → 2 → 3 with 3 ~ 1, and 2 → 4 with 4 ~ 1
+var (
+	hung   = [][2]uint32{{0, 1}, {1, 2}, {2, 3}, {3, 4}, {1, 5}, {5, 6}, {6, 2}}
+	middle = [][2]uint32{{0, 1}, {1, 2}, {2, 3}, {2, 4}, {4, 5}, {5, 6}, {1, 5}, {2, 5}}
+	tail   = [][2]uint32{{0, 1}, {1, 2}, {2, 3}, {3, 1}, {2, 4}, {1, 4}}
+)
+
+func TestSplice(t *testing.T) {
+	tests := []struct {
+		name  string
+		verts uint32
+		edges [][2]uint32
+		path  []uint32
+		line  []uint32
+	}{
+		{"piece hung off the line", 7, hung, []uint32{1, 5, 6, 2}, []uint32{0, 1, 5, 6, 2, 3, 4}},
+		{"piece from the middle of a branch", 7, middle, []uint32{1, 5, 2}, []uint32{0, 1, 5, 2, 3}},
+		{"reaches the tail, ends off it", 5, tail, []uint32{1, 3, 2, 4}, []uint32{0, 1, 3, 2, 4}},
+	}
+
+	for _, tc := range tests {
+		for _, kind := range []graph.GraphType{graph.MATRIX, graph.BIT_MAP} {
+			g := build(t, kind, tc.verts, tc.edges)
+			d, err := RunDfs(g, 0, -1)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if !d.Splice(tc.path) {
+				t.Fatalf("%s kind %d: Splice(%v) refused", tc.name, kind, tc.path)
+			}
+			if line, _ := d.Line(); !slices.Equal(line, tc.line) {
+				t.Errorf("%s kind %d: line %v, want %v", tc.name, kind, line, tc.line)
+			}
+			checkTree(t, g, d)
+			checkBranches(t, d)
+		}
+	}
+}
+
+func TestSpliceRefuses(t *testing.T) {
+	tests := []struct {
+		name  string
+		edges [][2]uint32
+		path  []uint32
+	}{
+		{"starts off the line", hung, []uint32{5, 6, 2}},
+		{"starts below a later line vertex", hung, []uint32{2, 6, 5, 1}},
+		{"skips a line vertex", tail, []uint32{1, 3}},
+		{"ends off the line before the tail", hung, []uint32{1, 5, 6}},
+		{"steps along a non-edge", hung, []uint32{1, 6, 5, 2}},
+		{"repeats a vertex", hung, []uint32{1, 5, 6, 5}},
+		{"single vertex", hung, []uint32{1}},
+	}
+
+	for _, tc := range tests {
+		for _, kind := range []graph.GraphType{graph.MATRIX, graph.BIT_MAP} {
+			d, err := RunDfs(build(t, kind, 7, tc.edges), 0, -1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			parent, branch := slices.Clone(d.Parent), slices.Clone(d.Branch)
+
+			if d.Splice(tc.path) {
+				t.Errorf("%s kind %d: Splice(%v) should refuse", tc.name, kind, tc.path)
+			}
+			if !slices.Equal(d.Parent, parent) || !slices.Equal(d.Branch, branch) {
+				t.Errorf("%s kind %d: the tree changed", tc.name, kind)
+			}
+		}
+	}
+}
+
+// On random connected graphs with no cut vertex, every pair CutPair returns disconnects the graph.
+// The hexagon with a chord always has one.
+func TestCutPair(t *testing.T) {
+	hexagon := build(t, graph.BIT_MAP, 6, [][2]uint32{{0, 1}, {1, 2}, {2, 3}, {1, 3}, {3, 4}, {4, 5}, {5, 0}})
+	d, err := RunDfs(hexagon, 0, -1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a, b, ok := d.CutPair(); !ok || min(a, b) != 0 || max(a, b) != 3 {
+		t.Errorf("hexagon: CutPair = %d, %d, %v; want {0, 3}", a, b, ok)
+	}
+
+	pairs := 0
+	for i := range 1000 {
+		n := uint32(5 + i%12)
+		g, err := creator.Random(n, min(n+uint32(rand.IntN(int(n))), n*(n-1)/2), graph.BIT_MAP)
+		if err != nil {
+			t.Fatal(err)
+		}
+		d, err := RunDfs(g, uint32(rand.IntN(int(n))), -1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, cut := d.CutVertex(); cut || uint32(len(d.Order)) < n {
+			continue
+		}
+
+		a, b, ok := d.CutPair()
+		if !ok {
+			continue
+		}
+		pairs++
+		if a == b {
+			t.Fatalf("graph %d: CutPair gave %d twice", i, a)
+		}
+		for v := range n {
+			if v == a || v == b {
+				continue
+			}
+			if reached := reachedWithout(t, g, v, a, b); reached == n-2 {
+				t.Fatalf("graph %d (n = %d): removing {%d, %d} leaves the graph connected", i, n, a, b)
+			}
+			break
+		}
+	}
+	t.Logf("%d graphs had a cut pair", pairs)
+}
+
+// 0 ~ 1, 0 ~ 2, 1 ~ 3, 1 ~ 4, 2 ~ 3, 3 ~ 4: once 0 is visited, 1 has 2 unvisited neighbours and 2 has 1, so Warnsdorff
+// goes to 2 first, where the default order goes to 1.
+func TestWarnsdorffOrder(t *testing.T) {
+	edges := [][2]uint32{{0, 1}, {0, 2}, {1, 3}, {1, 4}, {2, 3}, {3, 4}}
+	for _, kind := range []graph.GraphType{graph.MATRIX, graph.BIT_MAP} {
+		g := build(t, kind, 5, edges)
+		d, err := RunWarnsdorff(g, 0, -1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if d.Sons[0][0] != 2 {
+			t.Errorf("kind %d: Warnsdorff's first son of 0 is %d, want 2", kind, d.Sons[0][0])
+		}
+		checkTree(t, g, d)
+
+		d, err = RunDfs(g, 0, -1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if d.Sons[0][0] != 1 {
+			t.Errorf("kind %d: the default first son of 0 is %d, want 1", kind, d.Sons[0][0])
+		}
+	}
+}
+
+// On random graphs, the Warnsdorff tree is a spanning tree with consistent numbers, and the cuts its low values give
+// are real: CutVertex finds one exactly when some vertex disconnects the graph, and every CutPair disconnects it.
+func TestWarnsdorffRandom(t *testing.T) {
+	lineW, lineD := 0, 0
+	for i := range 1000 {
+		n := uint32(5 + i%14)
+		g, err := creator.Random(n, min(n+uint32(rand.IntN(int(n))), n*(n-1)/2), graph.BIT_MAP)
+		if err != nil {
+			t.Fatal(err)
+		}
+		root := uint32(rand.IntN(int(n)))
+		d, err := RunWarnsdorff(g, root, -1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if uint32(len(d.Order)) < n {
+			continue
+		}
+		checkTree(t, g, d)
+		for v := range n {
+			if d.Order[d.Num[v]] != v {
+				t.Fatalf("graph %d: Order[Num[%d]] = %d", i, v, d.Order[d.Num[v]])
+			}
+		}
+
+		want := false
+		for v := range n {
+			if reachedWithout(t, g, (v+1)%n, v, v) < n-1 {
+				want = true
+			}
+		}
+		if c, ok := d.CutVertex(); ok != want {
+			t.Fatalf("graph %d (n = %d): CutVertex = %d, %v; want a cut %v", i, n, c, ok, want)
+		}
+		if a, b, ok := d.CutPair(); ok && !want {
+			for v := range n {
+				if v != a && v != b {
+					if reachedWithout(t, g, v, a, b) == n-2 {
+						t.Fatalf("graph %d (n = %d): removing {%d, %d} leaves the graph connected", i, n, a, b)
+					}
+					break
+				}
+			}
+		}
+
+		line, _ := d.Line()
+		lineW += len(line)
+		dd, err := RunDfs(g, root, -1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		line, _ = dd.Line()
+		lineD += len(line)
+	}
+	t.Logf("line vertices over all graphs: Warnsdorff %d, default %d", lineW, lineD)
 }
