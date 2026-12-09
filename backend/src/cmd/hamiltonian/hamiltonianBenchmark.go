@@ -5,6 +5,7 @@ package hamiltonian
 import (
 	"backend/lib/solvers"
 	bp "backend/lib/solvers/hamiltonian/branchPruner"
+	bs "backend/lib/solvers/hamiltonian/branchShift"
 	bf "backend/lib/solvers/hamiltonian/bruteForce"
 	hk "backend/lib/solvers/hamiltonian/heldKarp"
 	"backend/lib/structures/graphs/creator"
@@ -44,6 +45,9 @@ var solverTable = map[string]struct {
 	"branch": {"branch", bp.GetSolver, []any{uint32(0), true}, ""}, // root 0, error on disconnected graphs
 	// branch with the stats and trace of BRANCH_PRUNE_STATS and BRANCH_PRUNE_TRACE, for tools/scripts/branchStats.sh
 	"branchDebug": {"branchDebug", bp.GetSolver, []any{uint32(0), true}, "debug_v1"},
+	"shift":       {"branchShift", bs.GetSolver, nil, ""},
+	// shift with the stats of BRANCH_SHIFT_STATS
+	"shiftDebug": {"branchShiftDebug", bs.GetSolver, nil, "debug_v1"},
 }
 
 type Benchmark struct {

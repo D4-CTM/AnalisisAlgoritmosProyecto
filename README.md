@@ -246,7 +246,7 @@ Shared by every problem:
 | --- | --- | --- |
 | `-vert-range` | `8-14` | Vertices per graph, as `min-max` or `[min-max]`. At least 3. |
 | `-density` | `0.1-0.5` | Edge density range within `(0, 1]`. A graph never gets fewer edges than vertices, so very low densities are raised to that. |
-| `-solvers` | `held,brute,branch` | Comma separated: `held` (Held–Karp), `brute` (brute force v2), `branch` (branch & prune v1, rooted at vertex 0), `branchDebug` (the same solver with its statistics and trace, see below). |
+| `-solvers` | `held,brute,branch` | Comma separated: `held` (Held–Karp), `brute` (brute force v2), `branch` (branch & prune v1, rooted at vertex 0), `branchDebug` (the same solver with its statistics and trace, see below), `shift` (branch shift v1, a DFS line from vertex 0), `shiftDebug` (the same solver with its statistics, see below). |
 | `-timeout-on` | `1m` | Limit per solver run, e.g. `30s` or `2m`. `0` disables it. |
 | `-seed` | `0` | Seeds the generated dataset: the same seed and flags give the same graphs. `0` is unseeded. |
 
@@ -281,9 +281,9 @@ graph_id,graph_type,solver_type,solver_time_ns,is_hamiltonian
 0,hamiltonian,brute,990,true
 0,hamiltonian,branch,24468,true
 ```
-- `solver_type`: `heldKarp`, `brute`, `branch` or `branchDebug`.
+- `solver_type`: `heldKarp`, `brute`, `branch`, `branchDebug`, `branchShift` or `branchShiftDebug`.
 - `solver_time_ns`: nanoseconds, for the whole solver call.
-- `is_hamiltonian`: for `branch` and `branchDebug`, `false` means no cycle was found, not that none exists.
+- `is_hamiltonian`: for `branch`, `branchDebug`, `branchShift` and `branchShiftDebug`, `false` means no cycle was found, not that none exists.
 
 Runs that fail get no row and are logged instead: a timeout, or Held–Karp on a graph with more than 28 vertices.
 
@@ -302,6 +302,14 @@ BRANCH_PRUNE_STATS=1 ./bin/cmd -graphs 0 -graph-output benchmark/data/fhcp/graph
 ```
 
 With `BRANCH_PRUNE_TRACE` set, it also logs to stderr each step as it reaches it (the passes of `prune`, the end of `prune`, each line `repair` tries moves on, the progress of long line searches), together with the heap in use. Unlike the JSON line, the trace is there even when the run is killed mid-way.
+
+### `shiftDebug` statistics
+`shift` runs `branchShift`'s `v1`; `shiftDebug` runs `debug_v1` (`DebugV1`): the same walk, with the same answers. With the `BRANCH_SHIFT_STATS` environment variable set, every `shiftDebug` run prints one JSON line to stderr: why it stopped (`closed`, `stuck`, `disconnected` or `error`), `line_len` (the vertices on the line when it stopped: equal to `vertices` means the line was complete and only the closing failed), and how many passes, takes, hangs and rotations it made. The fields are documented in `backend/lib/solvers/hamiltonian/branchShift/stats.go`. Like `branchDebug`, it's for the CLI only.
+
+```bash
+BRANCH_SHIFT_STATS=1 ./bin/cmd -graphs 0 -graph-output ../docs/benchmark/v1Sparse.jsonl -solvers shiftDebug 2>&1 >/dev/null | grep '^{' > shift-stats.jsonl
+duckdb -c "select stop, line_len = vertices as complete, count(*) from 'shift-stats.jsonl' group by all"
+```
 
 ## Scripts
 Run them from the project root with the server running. They need [hurl](https://hurl.dev/), `jq >= 1.7` and Graphviz (`dot`).

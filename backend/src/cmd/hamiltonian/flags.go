@@ -47,11 +47,11 @@ func New(fs *flag.FlagSet) *Benchmark {
 		return nil
 	})
 
-	fs.Func("solvers", "comma separated solvers: held, brute, branch, branchDebug (default held,brute,branch)", func(s string) error {
+	fs.Func("solvers", "comma separated solvers: held, brute, branch, branchDebug, shift, shiftDebug (default held,brute,branch)", func(s string) error {
 		names := strings.Split(s, ",")
 		for _, name := range names {
 			if _, ok := solverTable[name]; !ok {
-				return fmt.Errorf("unknown solver %q. Expected: held, brute, branch or branchDebug", name)
+				return fmt.Errorf("unknown solver %q. Expected: held, brute, branch, branchDebug, shift or shiftDebug", name)
 			}
 		}
 
