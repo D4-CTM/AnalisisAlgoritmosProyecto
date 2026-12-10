@@ -15,6 +15,7 @@ const MAX_STARTS uint32 = 32
 // Heuristic k-clique solver combining:
 //   - Phase 1: cascading (k-1)-core pruning (exact "no" proof when fewer than k vertices survive).
 //   - Phase 2: multi-start greedy construction guided by common-neighbor support over BitMapGraph.
+//   - Phase 3: bounded 1-swap local repair with tabu memory when Phase 2 stalls below k.
 //
 // Returns `true` only when a valid k-clique is constructed (zero false positives).
 // `false` means no k-clique was found (or proven impossible by Phase 1).
@@ -94,6 +95,7 @@ func SolverV1(ctx context.Context, g graph.Graph, k uint32, out *[]uint32) (bool
 	starts := min(uint32(len(seeds)), MAX_STARTS)
 	cands := make([]uint64, words)
 	picked := make([]uint32, 0, k)
+	bestClique := make([]uint32, 0, k)
 
 	// Phase 2: greedy construction by common-neighbor support.
 	for i := range starts {
@@ -111,6 +113,23 @@ func SolverV1(ctx context.Context, g graph.Graph, k uint32, out *[]uint32) (bool
 			}
 			return true, nil
 		}
+		if len(picked) > len(bestClique) {
+			bestClique = append(bestClique[:0], picked...)
+		}
+	}
+
+	// Phase 3: bounded 1-swap local repair starting from the largest greedy clique found.
+	repaired, ok, err := repairClique(ctx, bmg.BitMap, alive, coreDeg, verts, words, k, bestClique)
+	if err != nil {
+		return false, err
+	}
+	if ok {
+		if out != nil {
+			res := make([]uint32, k)
+			copy(res, repaired)
+			*out = res
+		}
+		return true, nil
 	}
 
 	return false, nil
