@@ -62,6 +62,10 @@ func SolverV1(ctx context.Context, g graph.Graph, k uint32, out *[]uint32) (bool
 
 	// Phase 1: cascading (k-1)-core pruning.
 	alive, coreDeg, aliveCount := peelKCore(bmg.BitMap, verts, words, k-1)
+	if statsOn {
+		stats.CoreAlive = aliveCount
+		stats.Phase = "kcore"
+	}
 	if aliveCount < k {
 		return false, nil
 	}
@@ -98,14 +102,23 @@ func SolverV1(ctx context.Context, g graph.Graph, k uint32, out *[]uint32) (bool
 	bestClique := make([]uint32, 0, k)
 
 	// Phase 2: greedy construction by common-neighbor support.
+	if statsOn {
+		stats.Phase = "greedy"
+	}
 	for i := range starts {
 		if err := ctx.Err(); err != nil {
 			return false, err
 		}
 
+		if statsOn {
+			stats.SeedsTried++
+		}
 		seed := seeds[i]
 		picked = buildGreedy(bmg.BitMap, alive, coreDeg, words, seed, k, cands, picked[:0])
 		if uint32(len(picked)) == k {
+			if statsOn {
+				stats.BestGreedy = k
+			}
 			if out != nil {
 				res := make([]uint32, k)
 				copy(res, picked)
@@ -115,10 +128,16 @@ func SolverV1(ctx context.Context, g graph.Graph, k uint32, out *[]uint32) (bool
 		}
 		if len(picked) > len(bestClique) {
 			bestClique = append(bestClique[:0], picked...)
+			if statsOn {
+				stats.BestGreedy = uint32(len(bestClique))
+			}
 		}
 	}
 
 	// Phase 3: bounded 1-swap local repair starting from the largest greedy clique found.
+	if statsOn {
+		stats.Phase = "repair"
+	}
 	repaired, ok, err := repairClique(ctx, bmg.BitMap, alive, coreDeg, verts, words, k, bestClique)
 	if err != nil {
 		return false, err

@@ -41,6 +41,9 @@ func repairClique(
 		if err := ctx.Err(); err != nil {
 			return nil, false, err
 		}
+		if statsOn {
+			stats.RepairSteps++
+		}
 
 		// Recompute common neighbors of the current clique inside `alive \ clique`.
 		candCount := commonNeighbors(rows, alive, inClique, words, clique, cands)
@@ -116,6 +119,9 @@ func repairClique(
 		clique[bestBlocker] = bestU
 		inClique[bestU/64] |= uint64(1) << (bestU % 64)
 		swapCount[bestU]++
+		if statsOn {
+			stats.SwapsApplied++
+		}
 	}
 
 	return clique, false, nil
