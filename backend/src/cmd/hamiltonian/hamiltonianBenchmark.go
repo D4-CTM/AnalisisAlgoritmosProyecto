@@ -4,8 +4,6 @@ package hamiltonian
 
 import (
 	"backend/lib/solvers"
-	bp "backend/lib/solvers/hamiltonian/branchPruner"
-	bs "backend/lib/solvers/hamiltonian/branchShift"
 	bf "backend/lib/solvers/hamiltonian/bruteForce"
 	hk "backend/lib/solvers/hamiltonian/heldKarp"
 	"backend/lib/structures/graphs/creator"
@@ -42,36 +40,6 @@ var solverTable = map[string]struct {
 }{
 	"brute":  {"brute", bf.GetSolver, nil, ""},
 	"held":   {"heldKarp", hk.GetSolver, nil, ""},
-	"branch": {"branch", bp.GetSolver, []any{uint32(0), true}, ""}, // root 0, error on disconnected graphs
-	// branch with the stats and trace of BRANCH_PRUNE_STATS and BRANCH_PRUNE_TRACE, for tools/scripts/branchStats.sh
-	"branchDebug": {"branchDebug", bp.GetSolver, []any{uint32(0), true}, "debug_v1"},
-	"shift":       {"branchShift", bs.GetSolver, nil, ""},
-	// shift with the stats of BRANCH_SHIFT_STATS
-	"shiftDebug": {"branchShiftDebug", bs.GetSolver, nil, "debug_v1"},
-	// shift with window repair
-	"shift2": {"branchShiftV2", bs.GetSolver, nil, "v2"},
-	// shift2 with the stats of BRANCH_SHIFT_STATS
-	"shift2Debug": {"branchShiftV2Debug", bs.GetSolver, nil, "debug_v2"},
-	// shift2 that first splits the graph at its 2-vertex cuts
-	"shift3": {"branchShiftV3", bs.GetSolver, nil, "v3"},
-	// shift3 with the stats of BRANCH_SHIFT_STATS
-	"shift3Debug": {"branchShiftV3Debug", bs.GetSolver, nil, "debug_v3"},
-	// shift3 on a Warnsdorff DFS tree
-	"shift4": {"branchShiftV4", bs.GetSolver, nil, "v4"},
-	// shift4 with the stats of BRANCH_SHIFT_STATS
-	"shift4Debug": {"branchShiftV4Debug", bs.GetSolver, nil, "debug_v4"},
-	// branch shift with the tree's branches merged as free lines
-	"shift5": {"branchShiftV5", bs.GetSolver, nil, "v5"},
-	// shift5 with the stats of BRANCH_SHIFT_STATS
-	"shift5Debug": {"branchShiftV5Debug", bs.GetSolver, nil, "debug_v5"},
-	// shift5 on the graph left after deleting the edges no cycle can use
-	"shift6": {"branchShiftV6", bs.GetSolver, nil, "v6"},
-	// shift6 with the stats of BRANCH_SHIFT_STATS
-	"shift6Debug": {"branchShiftV6Debug", bs.GetSolver, nil, "debug_v6"},
-	// the simplified branch shift: shift6 with no exact search, all polynomial
-	"shift8": {"branchShiftV8", bs.GetSolver, nil, "v8"},
-	// shift8 with the stats of BRANCH_SHIFT_STATS
-	"shift8Debug": {"branchShiftV8Debug", bs.GetSolver, nil, "debug_v8"},
 }
 
 type Benchmark struct {
