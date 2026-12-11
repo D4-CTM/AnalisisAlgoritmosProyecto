@@ -1,4 +1,4 @@
-package utilities
+package core
 
 import (
 	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"

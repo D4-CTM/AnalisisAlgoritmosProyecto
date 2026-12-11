@@ -4,6 +4,7 @@ package core
 import (
 	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 	reductions "backend/lib/solvers/hamiltonian/reductions/core"
+	windows "backend/lib/solvers/hamiltonian/windows/core"
 	"backend/lib/structures/graphs/graph"
 	"context"
 	"fmt"
@@ -85,14 +86,14 @@ func DefaultConfig() Config {
 	return Config{
 		Reduce: reductions.Stages(), // propagate, cutVertex, twoCut
 		Build: []pathcover.NamedStage{
-			{Name: "bfsLine", Run: pathcover.BfsLine}, // the first line and pieces, from a BFS tree
-			{Name: "extend", Run: pathcover.Extend},   // append a piece at an end of the line
-			{Name: "take", Run: pathcover.Take},       // insert a stretch of a piece between two line vertices
-			{Name: "give", Run: pathcover.Give},       // join two pieces end to end
-			{Name: "closeWindow", Run: closeWindow},   // exact search to make a complete line's ends touch
-			{Name: "rotate", Run: pathcover.Rotate},   // Pósa rotation: same line, new end
-			{Name: "window", Run: window},             // exact search to fit a piece into a stretch of the line
-			{Name: "windowReach", Run: windowReach},   // the same, with pieces reached through other pieces
+			{Name: "bfsLine", Run: pathcover.BfsLine},       // the first line and pieces, from a BFS tree
+			{Name: "extend", Run: pathcover.Extend},         // append a piece at an end of the line
+			{Name: "take", Run: pathcover.Take},             // insert a stretch of a piece between two line vertices
+			{Name: "give", Run: pathcover.Give},             // join two pieces end to end
+			{Name: "closeWindow", Run: windows.CloseWindow}, // exact search to make a complete line's ends touch
+			{Name: "rotate", Run: pathcover.Rotate},         // Pósa rotation: same line, new end
+			{Name: "window", Run: windows.Window},           // exact search to fit a piece into a stretch of the line
+			{Name: "windowReach", Run: windows.WindowReach}, // the same, with pieces reached through other pieces
 		},
 		Split:    true,
 		Root:     -1,

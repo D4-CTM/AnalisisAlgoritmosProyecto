@@ -1,22 +1,21 @@
 package core
 
 import (
-	"backend/lib/solvers/hamiltonian/branchingSolver/utilities"
 	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 	"slices"
 )
 
-// window repairs the line where the cheaper stages got stuck. For each piece it builds a window: the piece, the line
+// Window repairs the line where the cheaper stages got stuck. For each piece it builds a window: the piece, the line
 // stretch around where it attaches, and other pieces touching that stretch. An exact search then looks for a path
 // through all of them between the stretch's ends; a line end of the stretch may move. Each piece gets a window of
 // MaxDfsWindow vertices first, which backtracking settles cheaply, then one of MaxHeldKarpWindow. The first path found
 // replaces the stretch, so the line grows by every piece the window held.
-func window(s *pathcover.State) bool {
+func Window(s *pathcover.State) bool {
 	for p := range s.Pieces {
 		if s.Stopped() {
 			return false
 		}
-		if placePiece(s, p, utilities.MaxDfsWindow, false) || placePiece(s, p, utilities.MaxHeldKarpWindow, false) {
+		if placePiece(s, p, MaxDfsWindow, false) || placePiece(s, p, MaxHeldKarpWindow, false) {
 			return true
 		}
 	}
@@ -94,7 +93,7 @@ func placePiece(s *pathcover.State, p, size int, reach bool) bool {
 		ends = 1 << (len(stretch) - 1)
 	}
 
-	path, ok := utilities.WindowPath(s, vertices, ends)
+	path, ok := WindowPath(s, vertices, ends)
 	if !ok {
 		return false
 	}

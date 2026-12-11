@@ -1,21 +1,20 @@
 package core
 
 import (
-	"backend/lib/solvers/hamiltonian/branchingSolver/utilities"
 	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 	"slices"
 )
 
-// closeWindow closes a line that holds every vertex but whose ends don't touch. Its window is the line's first and last
+// CloseWindow closes a line that holds every vertex but whose ends don't touch. Its window is the line's first and last
 // stretches, at most MaxHeldKarpWindow vertices together, which the cycle may reorder freely. The exact search looks
 // for a path through them that starts next to the middle stretch's tail and ends next to its head; the middle plus that
 // path is a Hamiltonian cycle. A line short enough to fit whole is searched as a cycle.
-func closeWindow(s *pathcover.State) bool {
+func CloseWindow(s *pathcover.State) bool {
 	if len(s.Pieces) > 0 || len(s.Line) < 3 {
 		return false
 	}
 
-	size := min(len(s.Line), utilities.MaxHeldKarpWindow)
+	size := min(len(s.Line), MaxHeldKarpWindow)
 	head := size / 2
 	tailStart := len(s.Line) - (size - head)
 	middle := slices.Clone(s.Line[head:tailStart])
@@ -34,7 +33,7 @@ func closeWindow(s *pathcover.State) bool {
 		}
 	}
 
-	path, ok := utilities.WindowPath(s, vertices, ends)
+	path, ok := WindowPath(s, vertices, ends)
 	if !ok {
 		return false
 	}

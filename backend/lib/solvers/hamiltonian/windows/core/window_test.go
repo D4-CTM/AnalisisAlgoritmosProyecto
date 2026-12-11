@@ -4,36 +4,18 @@ import (
 	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 	"backend/lib/solvers/hamiltonian/pathCover/core/testgraphs"
 	"backend/lib/structures/graphs/graph"
-	"context"
 	"testing"
 )
-
-// stateWith builds the State of a graph with the given line and pieces.
-func stateWith(t *testing.T, n uint32, edges [][2]uint32, line []uint32, pieces [][]uint32) *pathcover.State {
-	t.Helper()
-	s, err := pathcover.NewState(testgraphs.FromEdges(t, graph.BIT_MAP, n, edges), 1)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	s.Line, s.Pieces = line, pieces
-	s.Reindex()
-	if err := pathcover.Check(s); err != nil {
-		t.Fatalf("starting state: %v", err)
-	}
-
-	return s
-}
 
 func TestWindowTakesPiece(t *testing.T) {
 	// 5 touches 1 and 3 only, never two line neighbours, so take can't place it; the window reorders 1..4 around it.
 	edges := [][2]uint32{{0, 1}, {1, 2}, {2, 3}, {3, 4}, {1, 5}, {5, 3}, {2, 4}}
-	s := stateWith(t, 6, edges, []uint32{0, 1, 2, 3, 4}, [][]uint32{{5}})
+	s := testgraphs.StateWith(t, 6, edges, []uint32{0, 1, 2, 3, 4}, [][]uint32{{5}})
 	if pathcover.Take(s) || pathcover.Give(s) {
 		t.Fatal("a cheaper stage placed 5; the test needs a new graph")
 	}
 
-	if !window(s) {
+	if !Window(s) {
 		t.Fatal("window found nothing")
 	}
 	if len(s.Line) != 6 || len(s.Pieces) != 0 {
@@ -56,9 +38,9 @@ func TestWindowKeepsInnerEnds(t *testing.T) {
 	for i := range line {
 		line[i] = uint32(i)
 	}
-	s := stateWith(t, 32, edges, line, [][]uint32{{31}})
+	s := testgraphs.StateWith(t, 32, edges, line, [][]uint32{{31}})
 
-	if !window(s) {
+	if !Window(s) {
 		t.Fatal("window found nothing")
 	}
 	if err := pathcover.Check(s); err != nil {
@@ -82,12 +64,12 @@ func TestWindowKeepsInnerEnds(t *testing.T) {
 func TestWindowReach(t *testing.T) {
 	// 8 touches only the pieces 7 and 9, so no plain window holds it; reaching through 7 gives 0, 1, 2, 7, 8, 9, 3..6.
 	edges := [][2]uint32{{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 5}, {5, 6}, {2, 7}, {7, 8}, {8, 9}, {9, 3}}
-	s := stateWith(t, 10, edges, []uint32{0, 1, 2, 3, 4, 5, 6}, [][]uint32{{7}, {8}, {9}})
+	s := testgraphs.StateWith(t, 10, edges, []uint32{0, 1, 2, 3, 4, 5, 6}, [][]uint32{{7}, {8}, {9}})
 
-	if window(s) {
+	if Window(s) {
 		t.Fatalf("a plain window placed a piece: line %v, pieces %v", s.Line, s.Pieces)
 	}
-	if !windowReach(s) {
+	if !WindowReach(s) {
 		t.Fatal("windowReach found nothing")
 	}
 	if len(s.Line) != 10 || len(s.Pieces) != 0 {
@@ -101,9 +83,9 @@ func TestWindowReach(t *testing.T) {
 func TestCloseWindow(t *testing.T) {
 	// The line 0..5 can't close, but 0-2-3-4-5-1-0 is a cycle.
 	edges := [][2]uint32{{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 5}, {5, 1}, {0, 2}}
-	s := stateWith(t, 6, edges, []uint32{0, 1, 2, 3, 4, 5}, nil)
+	s := testgraphs.StateWith(t, 6, edges, []uint32{0, 1, 2, 3, 4, 5}, nil)
 
-	if !closeWindow(s) || !s.CloseIfDone() {
+	if !CloseWindow(s) || !s.CloseIfDone() {
 		t.Fatalf("line %v: not closed", s.Line)
 	}
 	if err := testgraphs.ValidCycle(testgraphs.FromEdges(t, graph.BIT_MAP, 6, edges), s.Cycle); err != nil {
@@ -122,35 +104,12 @@ func TestCloseWindowWithMiddle(t *testing.T) {
 	for v := uint32(3); v < 30; v++ {
 		line = append(line, v)
 	}
-	s := stateWith(t, 30, edges, line, nil)
+	s := testgraphs.StateWith(t, 30, edges, line, nil)
 
-	if !closeWindow(s) || !s.CloseIfDone() {
+	if !CloseWindow(s) || !s.CloseIfDone() {
 		t.Fatalf("line %v: not closed", s.Line)
 	}
 	if err := testgraphs.ValidCycle(testgraphs.FromEdges(t, graph.BIT_MAP, 30, edges), s.Cycle); err != nil {
 		t.Error(err)
-	}
-}
-
-// Every known Hamiltonian graph closes from every root.
-func TestEveryRoot(t *testing.T) {
-	for _, kg := range testgraphs.Known {
-		if !kg.Hamiltonian {
-			continue
-		}
-
-		g := testgraphs.FromEdges(t, graph.BIT_MAP, kg.N, kg.Edges)
-		for root := range int(kg.N) {
-			cfg := DefaultConfig()
-			cfg.Root = root
-			cfg.Reduce, cfg.Build = checked(t, cfg.Reduce), checked(t, cfg.Build)
-			out, err := Solve(context.Background(), g, cfg)
-			if err != nil {
-				t.Fatalf("%s root %d: %v", kg.Name, root, err)
-			}
-			if out.Status != pathcover.Found {
-				t.Errorf("%s root %d: got %v, want found", kg.Name, root, out.Status)
-			}
-		}
 	}
 }
