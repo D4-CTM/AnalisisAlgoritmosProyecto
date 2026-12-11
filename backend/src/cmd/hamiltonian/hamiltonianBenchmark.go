@@ -35,24 +35,26 @@ import (
 
 var CSV_HEADER = []string{"graph_id", "graph_type", "solver_type", "solver_time_ns", "is_hamiltonian"}
 
-// Each `-solvers` name: its name in the CSV, its dispatcher, the args it takes after the graph and the version it runs
-// ("" for the dispatcher's DEFAULT_VERSION).
+// Each `-solvers` name: its name in the CSV, its dispatcher, the args it takes after the graph, the version it runs
+// ("" for the dispatcher's DEFAULT_VERSION) and whether it takes `-restarts` (after a nil *Outcome).
 var solverTable = map[string]struct {
-	csv     string
-	get     func(version string) (solvers.SolverFunc, error)
-	extra   []any
-	version string
+	csv      string
+	get      func(version string) (solvers.SolverFunc, error)
+	extra    []any
+	version  string
+	restarts bool
 }{
-	"brute":              {"brute", bf.GetSolver, nil, ""},
-	"held":               {"heldKarp", hk.GetSolver, nil, ""},
-	"branching":          {"branchingSolver", bs.GetSolver, nil, ""},
-	"branching-compact":  {"branchingCompact", bs.GetSolver, nil, "compact"},
-	"branching-hubs":     {"branchingHubs", bs.GetSolver, nil, "v2"},
-	"posa":               {"posa", posa.GetSolver, nil, ""},
-	"reductions":         {"reductions", rd.GetSolver, nil, ""},
-	"pathcover":          {"pathCover", pc.GetSolver, nil, "v1"},
-	"pathcover-restarts": {"pathCoverRestarts", pc.GetSolver, nil, "v2"},
-	"windows":            {"windows", wd.GetSolver, nil, ""},
+	"brute":              {"brute", bf.GetSolver, nil, "", false},
+	"held":               {"heldKarp", hk.GetSolver, nil, "", false},
+	"branching":          {"branchingSolver", bs.GetSolver, nil, "", true},
+	"branching-debug":    {"branchingDebug", bs.GetSolver, nil, "debug_v1", true},
+	"branching-dfs":      {"branchingDfs", bs.GetSolver, nil, "dfs", true},
+	"branching-notree":   {"branchingNoTree", bs.GetSolver, nil, "notree", true},
+	"posa":               {"posa", posa.GetSolver, nil, "", false},
+	"reductions":         {"reductions", rd.GetSolver, nil, "", false},
+	"pathcover":          {"pathCover", pc.GetSolver, nil, "v1", false},
+	"pathcover-restarts": {"pathCoverRestarts", pc.GetSolver, nil, "v2", true},
+	"windows":            {"windows", wd.GetSolver, nil, "", false},
 }
 
 type Benchmark struct {
@@ -61,6 +63,7 @@ type Benchmark struct {
 	Solvers          []string      // keys of solverTable
 	Timeout          time.Duration // per solver run. 0 means no limit
 	Seed             uint64        // seeds the dataset's generator. 0 means unseeded
+	Restarts         int           // restarts for the solvers that take them
 	MaxVertices      uint32        // graphs with more vertices are skipped. 0 means no limit
 }
 
@@ -299,7 +302,11 @@ func (b *Benchmark) Benchmark(output, samplePath string) error {
 
 		for i, name := range b.Solvers {
 			s := solverTable[name]
-			ok, dur, err := b.run(solveFuncs[i], append([]any{g}, s.extra...))
+			args := append([]any{g}, s.extra...)
+			if s.restarts {
+				args = append(args, nil, b.Restarts)
+			}
+			ok, dur, err := b.run(solveFuncs[i], args)
 			if errors.Is(err, context.DeadlineExceeded) {
 				err = fmt.Errorf("timed out after %v", b.Timeout)
 			}
