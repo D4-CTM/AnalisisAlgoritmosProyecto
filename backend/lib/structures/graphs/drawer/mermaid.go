@@ -44,7 +44,7 @@ func BfsMermaid(bt *bfs.BfsTree) (string, error) {
 	var b strings.Builder
 	b.WriteString("graph TD\n")
 
-	for _, level := range bt.Level {
+	for _, level := range bt.Levels() {
 		for _, v := range level {
 			if err := writeMermaidVertex(&b, v); err != nil {
 				return "", err
