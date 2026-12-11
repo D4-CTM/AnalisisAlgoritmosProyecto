@@ -111,6 +111,42 @@ func TestRotateRunsOut(t *testing.T) {
 	t.Error("rotate kept making progress")
 }
 
+func TestCloseRotations(t *testing.T) {
+	// The cycle 0..5 plus the chord 2-5, laid as the line 0 1 2 5 4 3: its ends don't touch, and the tail 3 rotating on
+	// 2 gives 0 1 2 3 4 5, which closes.
+	edges := append(testgraphs.Cycle(6), [2]uint32{2, 5})
+	s := testgraphs.StateWith(t, 6, edges, []uint32{0, 1, 2, 5, 4, 3}, nil)
+	if !core.CloseRotations(s) {
+		t.Fatal("closeRotations found nothing")
+	}
+	if err := core.Check(s); err != nil {
+		t.Fatal(err)
+	}
+	if !s.CloseIfDone() {
+		t.Errorf("line %v doesn't close", s.Line)
+	}
+}
+
+func TestCloseRotationsNoCycle(t *testing.T) {
+	// A Hamiltonian path of the Petersen graph, which has no cycle: the search runs out and leaves the line valid.
+	s := testgraphs.StateWith(t, 10, testgraphs.Petersen, []uint32{0, 1, 2, 3, 4, 9, 7, 5, 8, 6}, nil)
+	if core.CloseRotations(s) {
+		t.Fatalf("closed %v, but the Petersen graph has no cycle", s.Line)
+	}
+	if err := core.Check(s); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestCloseRotationsNeedsCompleteLine(t *testing.T) {
+	// The same graph as TestCloseRotations with 3 left as a piece: the stage leaves an incomplete line alone.
+	edges := append(testgraphs.Cycle(6), [2]uint32{2, 5})
+	s := testgraphs.StateWith(t, 6, edges, []uint32{0, 1, 2, 5, 4}, [][]uint32{{3}})
+	if core.CloseRotations(s) {
+		t.Errorf("moved the incomplete line to %v", s.Line)
+	}
+}
+
 func TestBfsLine(t *testing.T) {
 	// Root 0 with sons 1, 2, 3; 1 continues to 4 and 5, 2 to 6, and 3 touches 6: the line is 5-4-1-0-2-6, piece [3].
 	edges := [][2]uint32{{0, 1}, {0, 2}, {0, 3}, {1, 4}, {4, 5}, {2, 6}, {3, 6}, {5, 6}}

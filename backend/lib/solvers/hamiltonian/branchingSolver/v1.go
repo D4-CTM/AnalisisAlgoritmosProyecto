@@ -60,6 +60,7 @@ func build(ctx context.Context, s *pathcover.State, start func(*pathcover.State)
 				pathcover.Take(s) || // insert a stretch of a piece between two line vertices
 				windows.CloseWindow(s) || // exact search to make a complete line's ends touch
 				pathcover.Rotate(s) || // Pósa rotation: same line, new end
+				pathcover.CloseRotations(s) || // every Pósa rotation of a complete line, once Rotate runs out
 				windows.Window(s)) { // exact search to fit a piece into a stretch of the line
 		}
 		if ctx.Err() != nil || s.Status != pathcover.NotFound || try >= restarts {
