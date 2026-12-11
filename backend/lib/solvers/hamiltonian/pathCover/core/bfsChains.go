@@ -1,7 +1,4 @@
-// Package utilities holds what the branching solver's stages compute on demand and drop afterwards: the BFS chains
-// the starting line comes from, the DFS lowpoints the cut checks read, and the exact searches the windows run. Nothing
-// here is kept up to date between calls.
-package utilities
+package core
 
 import (
 	"backend/lib/structures/bfs"

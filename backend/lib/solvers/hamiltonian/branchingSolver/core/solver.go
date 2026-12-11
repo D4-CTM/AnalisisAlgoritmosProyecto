@@ -7,7 +7,6 @@ import (
 	"backend/lib/structures/graphs/graph"
 	"context"
 	"fmt"
-	"math"
 )
 
 // Solve is the whole solver, top to bottom:
@@ -59,31 +58,8 @@ func solve(ctx context.Context, s *pathcover.State, cfg Config) error {
 		}
 	}
 
-	// 3. Build. When it gets stuck, start over from another root, up to cfg.Restarts more times: the starting line
-	// decides most of what the stages can do. Each new root is the vertex farthest from the roots already tried
-	// (farthestRoot), so the tries spread over the graph and never repeat; the reduced graph and the failed windows
-	// carry over.
-	var dist []uint32
-	for try := 0; ; try++ {
-		if err := pathcover.Repeat(ctx, s, cfg.Build); err != nil || s.Status != pathcover.NotFound || try >= cfg.Restarts {
-			return err
-		}
-
-		if dist == nil {
-			dist = make([]uint32, s.N)
-			for v := range dist {
-				dist[v] = math.MaxUint32
-			}
-		}
-		next, ok := farthestRoot(s, dist)
-		if !ok {
-			return ctx.Err()
-		}
-
-		s.Line, s.Pieces, s.RotatedEnds = nil, nil, nil
-		s.Start()
-		s.Root = next
-	}
+	// 3. Build, restarting from other roots when it gets stuck.
+	return pathcover.Build(ctx, s, cfg.Build, cfg.Restarts)
 }
 
 // Config chooses what Solve runs. Leaving a stage out of either list switches it off.
@@ -109,14 +85,14 @@ func DefaultConfig() Config {
 	return Config{
 		Reduce: reductions.Stages(), // propagate, cutVertex, twoCut
 		Build: []pathcover.NamedStage{
-			{Name: "bfsLine", Run: bfsLine},         // the first line and pieces, from a BFS tree
-			{Name: "extend", Run: extend},           // append a piece at an end of the line
-			{Name: "take", Run: take},               // insert a stretch of a piece between two line vertices
-			{Name: "give", Run: give},               // join two pieces end to end
-			{Name: "closeWindow", Run: closeWindow}, // exact search to make a complete line's ends touch
-			{Name: "rotate", Run: rotate},           // Pósa rotation: same line, new end
-			{Name: "window", Run: window},           // exact search to fit a piece into a stretch of the line
-			{Name: "windowReach", Run: windowReach}, // the same, with pieces reached through other pieces
+			{Name: "bfsLine", Run: pathcover.BfsLine}, // the first line and pieces, from a BFS tree
+			{Name: "extend", Run: pathcover.Extend},   // append a piece at an end of the line
+			{Name: "take", Run: pathcover.Take},       // insert a stretch of a piece between two line vertices
+			{Name: "give", Run: pathcover.Give},       // join two pieces end to end
+			{Name: "closeWindow", Run: closeWindow},   // exact search to make a complete line's ends touch
+			{Name: "rotate", Run: pathcover.Rotate},   // Pósa rotation: same line, new end
+			{Name: "window", Run: window},             // exact search to fit a piece into a stretch of the line
+			{Name: "windowReach", Run: windowReach},   // the same, with pieces reached through other pieces
 		},
 		Split:    true,
 		Root:     -1,

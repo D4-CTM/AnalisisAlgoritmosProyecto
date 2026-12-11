@@ -1,16 +1,14 @@
 package core
 
 import (
-	"backend/lib/solvers/hamiltonian/branchingSolver/utilities"
-	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 	"backend/lib/structures/bfs"
 	"iter"
 )
 
-// bfsLine builds the starting line from a BFS tree rooted at the root: the longest path through the root becomes the
+// BfsLine builds the starting line from a BFS tree rooted at the root: the longest path through the root becomes the
 // line and the rest of the tree, cut at every fork, becomes the pieces. It runs once, on an empty line; the tree is
 // thrown away afterwards, so nothing in it needs keeping up to date.
-func bfsLine(s *pathcover.State) bool {
+func BfsLine(s *State) bool {
 	if len(s.Line) > 0 {
 		return false
 	}
@@ -20,7 +18,7 @@ func bfsLine(s *pathcover.State) bool {
 		return false
 	}
 
-	s.Line, s.Pieces = utilities.LineAndChains(tree)
+	s.Line, s.Pieces = LineAndChains(tree)
 	s.Reindex()
 	return true
 }
@@ -31,7 +29,7 @@ func bfsLine(s *pathcover.State) bool {
 // once every vertex has been a root, or when the BFS fails.
 //
 // Function created by claude
-func farthestRoot(s *pathcover.State, dist []uint32) (uint32, bool) {
+func FarthestRoot(s *State, dist []uint32) (uint32, bool) {
 	tree, err := bfs.Build(uint32(s.N), s.Root, func(v uint32) iter.Seq[uint32] { return s.Adj[v].All() })
 	if err != nil {
 		return 0, false

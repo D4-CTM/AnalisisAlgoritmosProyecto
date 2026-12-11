@@ -8,11 +8,28 @@ import (
 	"testing"
 )
 
+// stateWith builds the State of a graph with the given line and pieces.
+func stateWith(t *testing.T, n uint32, edges [][2]uint32, line []uint32, pieces [][]uint32) *pathcover.State {
+	t.Helper()
+	s, err := pathcover.NewState(testgraphs.FromEdges(t, graph.BIT_MAP, n, edges), 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	s.Line, s.Pieces = line, pieces
+	s.Reindex()
+	if err := pathcover.Check(s); err != nil {
+		t.Fatalf("starting state: %v", err)
+	}
+
+	return s
+}
+
 func TestWindowTakesPiece(t *testing.T) {
 	// 5 touches 1 and 3 only, never two line neighbours, so take can't place it; the window reorders 1..4 around it.
 	edges := [][2]uint32{{0, 1}, {1, 2}, {2, 3}, {3, 4}, {1, 5}, {5, 3}, {2, 4}}
 	s := stateWith(t, 6, edges, []uint32{0, 1, 2, 3, 4}, [][]uint32{{5}})
-	if take(s) || give(s) {
+	if pathcover.Take(s) || pathcover.Give(s) {
 		t.Fatal("a cheaper stage placed 5; the test needs a new graph")
 	}
 
