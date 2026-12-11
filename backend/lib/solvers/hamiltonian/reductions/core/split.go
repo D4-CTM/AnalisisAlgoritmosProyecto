@@ -1,7 +1,6 @@
 package core
 
 import (
-	"backend/lib/solvers/hamiltonian/branchingSolver/utilities"
 	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 	"context"
 	"math"
@@ -18,7 +17,7 @@ const (
 	childDummy = 2
 )
 
-// split solves s through its most balanced 2-vertex cut {a, b}. A Hamiltonian cycle goes from a to b through one side
+// Split solves s through its most balanced 2-vertex cut {a, b}. A Hamiltonian cycle goes from a to b through one side
 // and back through the other, so each side, with a and b and a dummy vertex joined only to them, has a Hamiltonian
 // cycle exactly when the side has a path from a to b through all of it. Each child is solved on its own, the smaller
 // first, and their two paths are stitched into the cycle; a child proven to have none proves s has none.
@@ -26,18 +25,20 @@ const (
 // When the smaller child is not found, s can't be found through the split either, so the bigger child only gets its
 // reductions, in case they prove there is no cycle, and s is left to its own build: a split that fails costs little
 // more than not splitting. It reports whether the split settled s.
-func split(ctx context.Context, s *pathcover.State, cfg Config) (bool, error) {
-	a, b, sides, ok := balancedCut(s)
+//
+// solve runs a whole solver on a child, which may split again; reduce runs only its reductions. The children's random
+// generators start from seed.
+func Split(ctx context.Context, s *pathcover.State, seed uint64, solve, reduce func(context.Context, *pathcover.State) error) (bool, error) {
+	a, b, sides, ok := BalancedCut(s)
 	if !ok {
 		return false, nil
 	}
 
-	var paths [2][]uint32
+	var children [2]*pathcover.State
 	for i, side := range sides {
-		child := childState(s, a, b, side, cfg.Seed)
-		if i == 1 && paths[0] == nil {
-			child.SetContext(ctx)
-			if err := pathcover.Repeat(ctx, child, cfg.Reduce); err != nil {
+		child := ChildState(s, a, b, side, seed)
+		if i == 1 && children[0] == nil {
+			if err := reduce(ctx, child); err != nil {
 				return true, err
 			}
 			if child.Status == pathcover.ProvenNone {
@@ -47,7 +48,7 @@ func split(ctx context.Context, s *pathcover.State, cfg Config) (bool, error) {
 			return false, nil
 		}
 
-		if err := solve(ctx, child, cfg); err != nil {
+		if err := solve(ctx, child); err != nil {
 			return true, err
 		}
 
@@ -56,29 +57,27 @@ func split(ctx context.Context, s *pathcover.State, cfg Config) (bool, error) {
 			s.Status = pathcover.ProvenNone
 			return true, nil
 		case pathcover.Found:
-			paths[i] = pathAroundDummy(child)
+			children[i] = child
 		}
 	}
 
-	if paths[0] != nil && paths[1] != nil {
-		back := slices.Clone(paths[1][1 : len(paths[1])-1])
-		slices.Reverse(back)
+	if children[0] != nil && children[1] != nil {
 		s.Status = pathcover.Found
-		s.Cycle = append(paths[0], back...)
+		s.Cycle = Stitch(children[0], children[1])
 	}
 
 	return true, nil
 }
 
-// balancedCut finds, among the cuts {a, b} that separate a DFS subtree (as in twoCut), the one whose smaller side is
+// BalancedCut finds, among the cuts {a, b} that separate a DFS subtree (as in twoCut), the one whose smaller side is
 // largest, and returns a, b and the two sides, the smaller first. Both sides need 2 vertices or more, so each child is
 // smaller than s. The subtree is one side; everything else but a and b is the other.
-func balancedCut(s *pathcover.State) (a, b uint32, sides [2][]uint32, ok bool) {
+func BalancedCut(s *pathcover.State) (a, b uint32, sides [2][]uint32, ok bool) {
 	if s.N < 6 {
 		return 0, 0, sides, false
 	}
 
-	lp := utilities.NewLowpoints(s, 0)
+	lp := NewLowpoints(s, 0)
 	if !lp.Reached() {
 		return 0, 0, sides, false
 	}
@@ -112,10 +111,10 @@ func balancedCut(s *pathcover.State) (a, b uint32, sides [2][]uint32, ok bool) {
 	return a, b, sides, true
 }
 
-// childState builds the child of s for one side of the cut {a, b}: the side's edges and those to a and b, with a dummy
+// ChildState builds the child of s for one side of the cut {a, b}: the side's edges and those to a and b, with a dummy
 // vertex joined to a and b. The edge a-b stays out, since no cycle through the dummy can use it. Label maps each child
 // vertex to its vertex in s.
-func childState(s *pathcover.State, a, b uint32, side []uint32, seed uint64) *pathcover.State {
+func ChildState(s *pathcover.State, a, b uint32, side []uint32, seed uint64) *pathcover.State {
 	c := pathcover.NewEmptyState(len(side)+3, seed)
 	c.Label = append([]uint32{a, b, dummyLabel}, side...)
 
@@ -143,6 +142,16 @@ func childState(s *pathcover.State, a, b uint32, side []uint32, seed uint64) *pa
 
 	c.Start()
 	return c
+}
+
+// Stitch joins the cycles of two found children of the same cut {a, b} into the parent's cycle: the first child's
+// path from a to b, then the second's back from b to a, in the parent's labels.
+func Stitch(first, second *pathcover.State) []uint32 {
+	there, back := pathAroundDummy(first), pathAroundDummy(second)
+	back = slices.Clone(back[1 : len(back)-1])
+	slices.Reverse(back)
+
+	return append(there, back...)
 }
 
 // pathAroundDummy drops the dummy from the child's cycle and returns what is left as a path from a to b, in the

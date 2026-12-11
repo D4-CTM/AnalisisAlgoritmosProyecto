@@ -11,48 +11,18 @@ import (
 	"testing"
 )
 
-// freshState builds the starting State of the graph with n vertices and the given edges.
-func freshState(t *testing.T, n uint32, edges [][2]uint32) *pathcover.State {
-	t.Helper()
-	s, err := pathcover.NewState(testgraphs.FromEdges(t, graph.BIT_MAP, n, edges), 1)
-	if err != nil {
-		t.Fatal(err)
-	}
-	s.SetContext(context.Background())
-
-	return s
-}
-
 // reduce runs the reduction stages on s to a fixpoint, checking the invariants after each stage.
 func reduce(t *testing.T, s *pathcover.State) {
 	t.Helper()
-	if err := pathcover.Repeat(context.Background(), s, checked(t, DefaultConfig().Reduce)); err != nil {
+	if err := pathcover.Repeat(context.Background(), s, testgraphs.Checked(t, Stages())); err != nil {
 		t.Fatal(err)
 	}
-}
-
-// graphOf returns the graph of s's usable edges.
-func graphOf(t *testing.T, s *pathcover.State) graph.Graph {
-	t.Helper()
-	g, err := graph.NewEmpty(uint32(s.N), graph.BIT_MAP)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for v := range uint32(s.N) {
-		for u := range s.Adj[v].All() {
-			if v < u {
-				g.AddEdge(v, u, 1)
-			}
-		}
-	}
-
-	return g
 }
 
 func TestPropagateForcesCycle(t *testing.T) {
 	g := testgraphs.FromEdges(t, graph.BIT_MAP, 6, testgraphs.Cycle(6))
-	s := freshState(t, 6, testgraphs.Cycle(6))
-	if !propagate(s) || s.Status != pathcover.Found {
+	s := testgraphs.FreshState(t, 6, testgraphs.Cycle(6))
+	if !Propagate(s) || s.Status != pathcover.Found {
 		t.Fatalf("status %v, want found", s.Status)
 	}
 	if err := testgraphs.ValidCycle(g, s.Cycle); err != nil {
@@ -64,8 +34,8 @@ func TestPropagateDropsShortClosing(t *testing.T) {
 	// 1 has degree 2, so 0-1-2 is forced and the edge 0-2 would close a triangle: it goes, and the rest is forced
 	// into the cycle 0-1-2-4-3.
 	edges := [][2]uint32{{0, 1}, {1, 2}, {0, 2}, {0, 3}, {2, 4}, {3, 4}}
-	s := freshState(t, 5, edges)
-	propagate(s)
+	s := testgraphs.FreshState(t, 5, edges)
+	Propagate(s)
 
 	if s.HasEdge(0, 2) {
 		t.Error("the short closing edge 0-2 is still there")
@@ -85,14 +55,14 @@ func TestReductionsProveNone(t *testing.T) {
 		edges [][2]uint32
 		stage pathcover.Stage
 	}{
-		{"two triangles, by propagation", 6, [][2]uint32{{0, 1}, {1, 2}, {2, 0}, {3, 4}, {4, 5}, {5, 3}, {2, 3}}, propagate},
-		{"bowtie, by its cut vertex", 5, [][2]uint32{{0, 1}, {1, 2}, {2, 0}, {2, 3}, {3, 4}, {4, 2}}, cutVertex},
-		{"two separate triangles", 6, [][2]uint32{{0, 1}, {1, 2}, {2, 0}, {3, 4}, {4, 5}, {5, 3}}, cutVertex},
-		{"K2,3, by a 2-cut with 3 sides", 5, [][2]uint32{{0, 2}, {2, 1}, {0, 3}, {3, 1}, {0, 4}, {4, 1}}, twoCut},
+		{"two triangles, by propagation", 6, [][2]uint32{{0, 1}, {1, 2}, {2, 0}, {3, 4}, {4, 5}, {5, 3}, {2, 3}}, Propagate},
+		{"bowtie, by its cut vertex", 5, [][2]uint32{{0, 1}, {1, 2}, {2, 0}, {2, 3}, {3, 4}, {4, 2}}, CutVertex},
+		{"two separate triangles", 6, [][2]uint32{{0, 1}, {1, 2}, {2, 0}, {3, 4}, {4, 5}, {5, 3}}, CutVertex},
+		{"K2,3, by a 2-cut with 3 sides", 5, [][2]uint32{{0, 2}, {2, 1}, {0, 3}, {3, 1}, {0, 4}, {4, 1}}, TwoCut},
 	}
 
 	for _, tt := range tests {
-		s := freshState(t, tt.n, tt.edges)
+		s := testgraphs.FreshState(t, tt.n, tt.edges)
 		tt.stage(s)
 		if s.Status != pathcover.ProvenNone {
 			t.Errorf("%s: status %v, want provenNone", tt.name, s.Status)
@@ -102,7 +72,7 @@ func TestReductionsProveNone(t *testing.T) {
 
 func TestReductionsLeavePetersen(t *testing.T) {
 	petersen := testgraphs.Known[5]
-	s := freshState(t, petersen.N, petersen.Edges)
+	s := testgraphs.FreshState(t, petersen.N, petersen.Edges)
 	reduce(t, s)
 	if s.Status != pathcover.NotFound {
 		t.Errorf("status %v: nothing proves Petersen has no cycle", s.Status)
@@ -117,8 +87,8 @@ func TestReductionsLeavePetersen(t *testing.T) {
 func TestTwoCutRemovesEdgeBetweenCutVertices(t *testing.T) {
 	// {0, 1} cuts {2, 3} from {4, 5}; the edge 0-1 can't be on a cycle.
 	edges := [][2]uint32{{0, 2}, {2, 3}, {3, 1}, {0, 3}, {1, 4}, {4, 5}, {5, 0}, {1, 5}, {0, 1}}
-	s := freshState(t, 6, edges)
-	if !twoCut(s) {
+	s := testgraphs.FreshState(t, 6, edges)
+	if !TwoCut(s) {
 		t.Fatal("twoCut changed nothing")
 	}
 	if s.HasEdge(0, 1) || s.Status != pathcover.NotFound {
@@ -171,7 +141,7 @@ func checkReduction(t *testing.T, g graph.Graph, what string) {
 			t.Errorf("%s: %v", what, err)
 		}
 	default:
-		got, err := bruteforce.SolverV2(context.Background(), graphOf(t, s))
+		got, err := bruteforce.SolverV2(context.Background(), testgraphs.GraphOf(t, s))
 		if err == nil && got != want {
 			t.Errorf("%s: the reduced graph answers %v, the original %v", what, got, want)
 		}

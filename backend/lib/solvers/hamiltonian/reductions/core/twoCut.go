@@ -1,11 +1,10 @@
 package core
 
 import (
-	"backend/lib/solvers/hamiltonian/branchingSolver/utilities"
 	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 )
 
-// twoCut looks for pairs {a, b} whose removal disconnects the graph. A Hamiltonian cycle passes a and b once each, so
+// TwoCut looks for pairs {a, b} whose removal disconnects the graph. A Hamiltonian cycle passes a and b once each, so
 // it crosses between at most two sides:
 //   - 3 or more sides prove there is no cycle;
 //   - with 2 sides the cycle goes from a to b through one side and back through the other, so it never uses the edge
@@ -13,12 +12,12 @@ import (
 //
 // It finds the pairs whose cut separates a DFS subtree (Hopcroft and Tarjan's type-1 pairs): the son r of b whose
 // subtree reaches above b at exactly one vertex a. Pairs cutting a stretch of a tree path (type 2) are not searched.
-func twoCut(s *pathcover.State) bool {
+func TwoCut(s *pathcover.State) bool {
 	if s.N < 4 {
 		return false
 	}
 
-	lp := utilities.NewLowpoints(s, 0)
+	lp := NewLowpoints(s, 0)
 	if !lp.Reached() {
 		return false
 	}

@@ -4,6 +4,7 @@ import (
 	bruteforce "backend/lib/solvers/hamiltonian/bruteForce"
 	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 	"backend/lib/solvers/hamiltonian/pathCover/core/testgraphs"
+	reductions "backend/lib/solvers/hamiltonian/reductions/core"
 	"backend/lib/structures/graphs/graph"
 	"context"
 	"fmt"
@@ -11,44 +12,15 @@ import (
 	"testing"
 )
 
-// twoK4s joins two copies of K4 through the cut {0, 1}: 0 touches 2, 3 and 6, 7; 1 touches 4, 5 and 8, 9.
-var twoK4s = append(append(append(shift(testgraphs.Complete(4), 2), shift(testgraphs.Complete(4), 6)...),
-	[2]uint32{0, 2}, [2]uint32{0, 3}, [2]uint32{1, 4}, [2]uint32{1, 5}),
-	[2]uint32{0, 6}, [2]uint32{0, 7}, [2]uint32{1, 8}, [2]uint32{1, 9})
-
-// shift adds k to both ends of every edge.
-func shift(edges [][2]uint32, k uint32) [][2]uint32 {
-	out := make([][2]uint32, len(edges))
-	for i, e := range edges {
-		out[i] = [2]uint32{e[0] + k, e[1] + k}
-	}
-
-	return out
-}
-
-func TestBalancedCut(t *testing.T) {
-	s := freshState(t, 10, twoK4s)
-	a, b, sides, ok := balancedCut(s)
-	if !ok || min(a, b) != 0 || max(a, b) != 1 || len(sides[0]) != 4 || len(sides[1]) != 4 {
-		t.Errorf("got cut {%d, %d} with sides %v (ok %v), want {0, 1} with two sides of 4", a, b, sides, ok)
-	}
-}
-
-func TestBalancedCutNeedsTwoPerSide(t *testing.T) {
-	// {0, 1} cuts 2 off from 3, 4, 5, a side of one vertex: splitting there wouldn't shrink anything.
-	edges := [][2]uint32{{0, 2}, {2, 1}, {0, 3}, {0, 4}, {1, 5}, {1, 4}, {3, 4}, {4, 5}, {3, 5}}
-	if _, _, sides, ok := balancedCut(freshState(t, 6, edges)); ok {
-		t.Errorf("split into %v", sides)
-	}
-}
-
 func TestSplitStitchesCycle(t *testing.T) {
-	g := testgraphs.FromEdges(t, graph.BIT_MAP, 10, twoK4s)
-	s := freshState(t, 10, twoK4s)
+	g := testgraphs.FromEdges(t, graph.BIT_MAP, 10, testgraphs.TwoK4s)
+	s := testgraphs.FreshState(t, 10, testgraphs.TwoK4s)
 	cfg := DefaultConfig()
-	cfg.Reduce, cfg.Build = checked(t, cfg.Reduce), checked(t, cfg.Build)
+	cfg.Reduce, cfg.Build = testgraphs.Checked(t, cfg.Reduce), testgraphs.Checked(t, cfg.Build)
 
-	didSplit, err := split(context.Background(), s, cfg)
+	solveSide := func(ctx context.Context, c *pathcover.State) error { return solve(ctx, c, cfg) }
+	reduceSide := func(ctx context.Context, c *pathcover.State) error { return pathcover.Repeat(ctx, c, cfg.Reduce) }
+	didSplit, err := reductions.Split(context.Background(), s, cfg.Seed, solveSide, reduceSide)
 	if err != nil || !didSplit {
 		t.Fatalf("split %v, err %v", didSplit, err)
 	}
@@ -64,14 +36,14 @@ func TestSplitProvesNone(t *testing.T) {
 	// The side {2, 3, 4, 5} is a star from 2: no path from 0 to 1 goes through all of it, though no reduction on the
 	// whole graph sees that.
 	edges := [][2]uint32{{0, 2}, {2, 3}, {2, 4}, {2, 5}, {3, 1}, {4, 1}, {5, 0}, {3, 0}, {4, 0}}
-	edges = append(append(edges, shift(testgraphs.Complete(4), 6)...), [2]uint32{0, 6}, [2]uint32{0, 7}, [2]uint32{1, 8}, [2]uint32{1, 9})
+	edges = append(append(edges, testgraphs.Shift(testgraphs.Complete(4), 6)...), [2]uint32{0, 6}, [2]uint32{0, 7}, [2]uint32{1, 8}, [2]uint32{1, 9})
 	g := testgraphs.FromEdges(t, graph.BIT_MAP, 10, edges)
 	if want, err := bruteforce.SolverV2(context.Background(), g); err != nil || want {
 		t.Fatalf("brute force says %v (err %v); the test needs a graph with no cycle", want, err)
 	}
 
 	cfg := DefaultConfig()
-	cfg.Reduce, cfg.Build = checked(t, cfg.Reduce), checked(t, cfg.Build)
+	cfg.Reduce, cfg.Build = testgraphs.Checked(t, cfg.Reduce), testgraphs.Checked(t, cfg.Build)
 	out, err := Solve(context.Background(), g, cfg)
 	if err != nil {
 		t.Fatal(err)
@@ -104,7 +76,7 @@ func TestSplitAgainstBruteForce(t *testing.T) {
 
 					what := fmt.Sprintf("sides %d+%d d=%.1f #%d", sideA, sideB, density, i)
 					cfg := DefaultConfig()
-					cfg.Reduce, cfg.Build = checked(t, cfg.Reduce), checked(t, cfg.Build)
+					cfg.Reduce, cfg.Build = testgraphs.Checked(t, cfg.Reduce), testgraphs.Checked(t, cfg.Build)
 					out, err := Solve(context.Background(), testgraphs.Shuffled(t, g, r), cfg)
 					if err != nil {
 						t.Fatalf("%s: %v", what, err)

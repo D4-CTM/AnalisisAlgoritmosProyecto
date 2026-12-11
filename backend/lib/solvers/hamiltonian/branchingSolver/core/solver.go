@@ -3,6 +3,7 @@ package core
 
 import (
 	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
+	reductions "backend/lib/solvers/hamiltonian/reductions/core"
 	"backend/lib/structures/graphs/graph"
 	"context"
 	"fmt"
@@ -48,7 +49,12 @@ func solve(ctx context.Context, s *pathcover.State, cfg Config) error {
 
 	// 2. Split. When it applies, the two sides settle the answer, so there is nothing to build.
 	if cfg.Split {
-		if didSplit, err := split(ctx, s, cfg); didSplit || err != nil {
+		solveSide := func(ctx context.Context, c *pathcover.State) error { return solve(ctx, c, cfg) }
+		reduceSide := func(ctx context.Context, c *pathcover.State) error {
+			c.SetContext(ctx)
+			return pathcover.Repeat(ctx, c, cfg.Reduce)
+		}
+		if didSplit, err := reductions.Split(ctx, s, cfg.Seed, solveSide, reduceSide); didSplit || err != nil {
 			return err
 		}
 	}
@@ -101,11 +107,7 @@ type Config struct {
 // up to 100 times, each from the vertex farthest from the roots tried before.
 func DefaultConfig() Config {
 	return Config{
-		Reduce: []pathcover.NamedStage{
-			{Name: "propagate", Run: propagate}, // forced edges: a vertex with 2 edges uses both
-			{Name: "cutVertex", Run: cutVertex}, // a cut vertex or a disconnected graph: no cycle
-			{Name: "twoCut", Run: twoCut},       // a 2-vertex cut with 3+ sides: no cycle
-		},
+		Reduce: reductions.Stages(), // propagate, cutVertex, twoCut
 		Build: []pathcover.NamedStage{
 			{Name: "bfsLine", Run: bfsLine},         // the first line and pieces, from a BFS tree
 			{Name: "extend", Run: extend},           // append a piece at an end of the line

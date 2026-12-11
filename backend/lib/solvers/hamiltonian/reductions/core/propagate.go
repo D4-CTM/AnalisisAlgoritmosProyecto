@@ -2,7 +2,7 @@ package core
 
 import pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 
-// propagate applies, until nothing changes, the rules every Hamiltonian cycle obeys:
+// Propagate applies, until nothing changes, the rules every Hamiltonian cycle obeys:
 //   - a vertex with 2 edges uses both, so they are forced;
 //   - a vertex with 2 forced edges uses no other, so the rest are removed;
 //   - the edge joining the two ends of a forced path that misses a vertex would close a short cycle, so it is removed.
@@ -10,7 +10,7 @@ import pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 // Every removed edge is one no Hamiltonian cycle uses, so the graph keeps exactly its cycles. A vertex left with fewer
 // than 2 edges, one with 3 forced, or a short forced cycle proves there is none; forced edges through every vertex are
 // the cycle itself. The bookkeeping (degrees, path ends, the queue) lives in forcing.go.
-func propagate(s *pathcover.State) bool {
+func Propagate(s *pathcover.State) bool {
 	f := newForcing(s)
 	for len(f.queue) > 0 && !f.failed && !f.closed {
 		if !s.Tick() {

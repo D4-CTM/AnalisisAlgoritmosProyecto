@@ -206,7 +206,7 @@ func TestBfsLine(t *testing.T) {
 
 func TestFarthestRoot(t *testing.T) {
 	// On the cycle 0..7, 4 is farthest from 0; from {0, 4}, 2 and 6 are both 2 away and the lower label wins.
-	s := freshState(t, 8, testgraphs.Cycle(8))
+	s := testgraphs.FreshState(t, 8, testgraphs.Cycle(8))
 	dist := []uint32{9, 9, 9, 9, 9, 9, 9, 9}
 
 	for _, want := range []uint32{4, 2} {
