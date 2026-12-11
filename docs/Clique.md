@@ -97,4 +97,4 @@ $$T_{\text{BK-v2}}(n) = O\!\left(n \cdot w + d \cdot n \cdot w \cdot 3^{d/3}\rig
 | --- | --- | --- | --- | --- |
 | Bron–Kerbosch v1 (pivote Tomita) | `bronKerbosch` | Exacto (*community accepted*) | Implementado | $O(n \cdot \lceil n/64 \rceil \cdot 3^{n/3})$ |
 | Bron–Kerbosch v2 (degeneración + $k$-core) | `bronKerbosch` | Exacto optimizado | Implementado | $O(d \cdot n \cdot \lceil n/64 \rceil \cdot 3^{d/3})$ |
-| CoreSwap v1 ($(k-1)$-core + voraz + reparación `1-swap`) | `coreSwap` | Heurístico propio | Implementado (Fases 1–2; reparación en Commit 4) | Polinomial $O(n \cdot w + S \cdot k \cdot n \cdot w)$ |
+| CoreSwap v1 ($(k-1)$-core + voraz + reparación `1-swap`) | `coreSwap` | Heurístico propio | Implementado (Fases 1–3 + `debug_v1`) | Polinomial $O(n \cdot w + S \cdot k \cdot n \cdot w + R \cdot k \cdot n)$ |
