@@ -7,7 +7,10 @@ import (
 	bs "backend/lib/solvers/hamiltonian/branchingSolver"
 	bf "backend/lib/solvers/hamiltonian/bruteForce"
 	hk "backend/lib/solvers/hamiltonian/heldKarp"
+	pc "backend/lib/solvers/hamiltonian/pathCover"
 	"backend/lib/solvers/hamiltonian/posa"
+	rd "backend/lib/solvers/hamiltonian/reductions"
+	wd "backend/lib/solvers/hamiltonian/windows"
 	"backend/lib/structures/graphs/creator"
 	"backend/lib/structures/graphs/decoders"
 	"backend/lib/structures/graphs/graph"
@@ -40,10 +43,16 @@ var solverTable = map[string]struct {
 	extra   []any
 	version string
 }{
-	"brute":     {"brute", bf.GetSolver, nil, ""},
-	"held":      {"heldKarp", hk.GetSolver, nil, ""},
-	"branching": {"branchingSolver", bs.GetSolver, nil, ""},
-	"posa":      {"posa", posa.GetSolver, nil, ""},
+	"brute":              {"brute", bf.GetSolver, nil, ""},
+	"held":               {"heldKarp", hk.GetSolver, nil, ""},
+	"branching":          {"branchingSolver", bs.GetSolver, nil, ""},
+	"branching-compact":  {"branchingCompact", bs.GetSolver, nil, "compact"},
+	"branching-hubs":     {"branchingHubs", bs.GetSolver, nil, "v2"},
+	"posa":               {"posa", posa.GetSolver, nil, ""},
+	"reductions":         {"reductions", rd.GetSolver, nil, ""},
+	"pathcover":          {"pathCover", pc.GetSolver, nil, "v1"},
+	"pathcover-restarts": {"pathCoverRestarts", pc.GetSolver, nil, "v2"},
+	"windows":            {"windows", wd.GetSolver, nil, ""},
 }
 
 type Benchmark struct {

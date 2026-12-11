@@ -47,11 +47,11 @@ func New(fs *flag.FlagSet) *Benchmark {
 		return nil
 	})
 
-	fs.Func("solvers", "comma separated solvers: held, brute, branching, posa (default held,brute,branching)", func(s string) error {
+	fs.Func("solvers", "comma separated solvers: held, brute, branching, branching-compact, branching-hubs, posa, reductions, pathcover, pathcover-restarts, windows (default held,brute,branching)", func(s string) error {
 		names := strings.Split(s, ",")
 		for _, name := range names {
 			if _, ok := solverTable[name]; !ok {
-				return fmt.Errorf("unknown solver %q. Expected: held, brute, branching or posa", name)
+				return fmt.Errorf("unknown solver %q. Expected: held, brute, branching, branching-compact, branching-hubs, posa, reductions, pathcover, pathcover-restarts or windows", name)
 			}
 		}
 
