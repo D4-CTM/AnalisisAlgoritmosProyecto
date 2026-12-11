@@ -1,8 +1,8 @@
 package branchingsolver
 
 import (
-	"backend/lib/solvers/hamiltonian/share"
-	"backend/lib/solvers/hamiltonian/share/testgraphs"
+	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
+	"backend/lib/solvers/hamiltonian/pathCover/core/testgraphs"
 	"backend/lib/structures/graphs/graph"
 	"context"
 	"errors"
@@ -17,9 +17,9 @@ func TestDispatcher(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		var out share.Outcome
+		var out pathcover.Outcome
 		ok, err := solve(context.Background(), g, &out)
-		if err != nil || !ok || out.Status != share.Found {
+		if err != nil || !ok || out.Status != pathcover.Found {
 			t.Errorf("version %q: got (%v, %v, %v), want (true, nil, found)", version, ok, err, out.Status)
 		}
 		if err := testgraphs.ValidCycle(g, out.Cycle); err != nil {

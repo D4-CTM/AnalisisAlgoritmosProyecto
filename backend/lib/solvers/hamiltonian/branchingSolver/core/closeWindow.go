@@ -2,7 +2,7 @@ package core
 
 import (
 	"backend/lib/solvers/hamiltonian/branchingSolver/utilities"
-	"backend/lib/solvers/hamiltonian/share"
+	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 	"slices"
 )
 
@@ -10,7 +10,7 @@ import (
 // stretches, at most MaxHeldKarpWindow vertices together, which the cycle may reorder freely. The exact search looks
 // for a path through them that starts next to the middle stretch's tail and ends next to its head; the middle plus that
 // path is a Hamiltonian cycle. A line short enough to fit whole is searched as a cycle.
-func closeWindow(s *share.State) bool {
+func closeWindow(s *pathcover.State) bool {
 	if len(s.Pieces) > 0 || len(s.Line) < 3 {
 		return false
 	}

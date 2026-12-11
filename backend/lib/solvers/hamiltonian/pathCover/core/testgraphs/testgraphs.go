@@ -1,4 +1,4 @@
-// Package testgraphs holds the graphs and checks the branching solver's tests share across its packages. Only tests
+// Package testgraphs holds the graphs and checks the line-based solvers' tests have in common. Only tests
 // import it.
 package testgraphs
 

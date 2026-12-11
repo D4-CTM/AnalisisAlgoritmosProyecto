@@ -1,6 +1,6 @@
 package utilities
 
-import "backend/lib/solvers/hamiltonian/share"
+import pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 
 // Lowpoints is a DFS snapshot for finding cuts (Hopcroft and Tarjan): preorder numbers, tree parents, subtree sizes,
 // and the lowest and second lowest preorder number each subtree reaches through its own vertices and back edges.
@@ -20,7 +20,7 @@ type Lowpoints struct {
 }
 
 // NewLowpoints runs the DFS from root over the usable edges.
-func NewLowpoints(s *share.State, root uint32) *Lowpoints {
+func NewLowpoints(s *pathcover.State, root uint32) *Lowpoints {
 	lp := &Lowpoints{
 		Num:    make([]int32, s.N),
 		Parent: make([]uint32, s.N),
@@ -38,7 +38,7 @@ func NewLowpoints(s *share.State, root uint32) *Lowpoints {
 }
 
 // visit numbers v, visits its unreached neighbours as sons, and folds what they reach into v's low values.
-func (lp *Lowpoints) visit(s *share.State, v uint32) {
+func (lp *Lowpoints) visit(s *pathcover.State, v uint32) {
 	lp.Num[v] = int32(len(lp.Order))
 	lp.Order = append(lp.Order, v)
 	lp.Size[v] = 1

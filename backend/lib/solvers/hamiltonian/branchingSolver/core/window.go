@@ -2,7 +2,7 @@ package core
 
 import (
 	"backend/lib/solvers/hamiltonian/branchingSolver/utilities"
-	"backend/lib/solvers/hamiltonian/share"
+	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 	"slices"
 )
 
@@ -11,7 +11,7 @@ import (
 // through all of them between the stretch's ends; a line end of the stretch may move. Each piece gets a window of
 // MaxDfsWindow vertices first, which backtracking settles cheaply, then one of MaxHeldKarpWindow. The first path found
 // replaces the stretch, so the line grows by every piece the window held.
-func window(s *share.State) bool {
+func window(s *pathcover.State) bool {
 	for p := range s.Pieces {
 		if s.Stopped() {
 			return false
@@ -26,7 +26,7 @@ func window(s *share.State) bool {
 
 // placePiece builds the window of piece p, at most size vertices, searches it and, on success, splices the path into
 // the line. With reach, the window also takes in pieces touching the pieces already in it, not only the stretch.
-func placePiece(s *share.State, p, size int, reach bool) bool {
+func placePiece(s *pathcover.State, p, size int, reach bool) bool {
 	last := len(s.Line) - 1
 	piece := s.Pieces[p]
 	room := size - len(piece)
@@ -38,7 +38,7 @@ func placePiece(s *share.State, p, size int, reach bool) bool {
 	at := -1
 	for _, v := range append([]uint32{piece[0], piece[len(piece)-1]}, piece...) {
 		for u := range s.Adj[v].All() {
-			if s.PieceOf[u] == share.NoIndex {
+			if s.PieceOf[u] == pathcover.NoIndex {
 				at = int(s.Pos[u])
 				break
 			}
@@ -59,7 +59,7 @@ func placePiece(s *share.State, p, size int, reach bool) bool {
 	takeTouching := func(v uint32) {
 		for u := range s.Adj[v].All() {
 			q := s.PieceOf[u]
-			if q == share.NoIndex || slices.Contains(taken, q) || len(offLine)+len(s.Pieces[q])+(hi-lo+1) > size {
+			if q == pathcover.NoIndex || slices.Contains(taken, q) || len(offLine)+len(s.Pieces[q])+(hi-lo+1) > size {
 				continue
 			}
 			taken = append(taken, q)

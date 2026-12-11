@@ -1,13 +1,13 @@
 package core
 
 import (
-	"backend/lib/solvers/hamiltonian/share"
+	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 	"slices"
 )
 
 // give joins two pieces whose ends touch into one, so a run of off-line vertices can later enter the line whole, as
 // branchPruner's piece merging did. It joins the first such pair, pieces and ends in order.
-func give(s *share.State) bool {
+func give(s *pathcover.State) bool {
 	for p := range s.Pieces {
 		piece := s.Pieces[p]
 		ends := []uint32{piece[0], piece[len(piece)-1]}
@@ -18,7 +18,7 @@ func give(s *share.State) bool {
 		for _, end := range ends {
 			for u := range s.Adj[end].All() {
 				q := s.PieceOf[u]
-				if q == share.NoIndex || q == int32(p) {
+				if q == pathcover.NoIndex || q == int32(p) {
 					continue
 				}
 				other := s.Pieces[q]

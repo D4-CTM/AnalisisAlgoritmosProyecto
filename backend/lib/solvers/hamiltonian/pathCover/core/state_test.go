@@ -1,7 +1,8 @@
-package share
+package core_test
 
 import (
-	"backend/lib/solvers/hamiltonian/share/testgraphs"
+	core "backend/lib/solvers/hamiltonian/pathCover/core"
+	"backend/lib/solvers/hamiltonian/pathCover/core/testgraphs"
 	"backend/lib/structures/graphs/graph"
 	"testing"
 )
@@ -9,12 +10,12 @@ import (
 func TestNewState(t *testing.T) {
 	for _, kind := range testgraphs.Kinds {
 		g := testgraphs.FromEdges(t, kind, 5, testgraphs.HouseEdges)
-		s, err := NewState(g, 1)
+		s, err := core.NewState(g, 1)
 		if err != nil {
 			t.Fatal(err)
 		}
 
-		if err := Check(s); err != nil {
+		if err := core.Check(s); err != nil {
 			t.Errorf("kind %d: fresh state invalid: %v", kind, err)
 		}
 		if s.Root != 0 {
@@ -36,33 +37,33 @@ func TestNewState(t *testing.T) {
 func TestValidRejects(t *testing.T) {
 	tests := []struct {
 		name    string
-		corrupt func(s *State)
+		corrupt func(s *core.State)
 	}{
-		{"vertex twice", func(s *State) { s.Line = []uint32{0, 1}; s.Pieces = [][]uint32{{1, 2}, {3, 4}}; s.Reindex() }},
-		{"vertex missing", func(s *State) { s.Line = []uint32{0, 1, 2}; s.Pieces = [][]uint32{{3}}; s.Reindex() }},
-		{"line not adjacent", func(s *State) { s.Line = []uint32{1, 3}; s.Pieces = [][]uint32{{0}, {2}, {4}}; s.Reindex() }},
-		{"piece not adjacent", func(s *State) { s.Line = []uint32{0, 1, 2}; s.Pieces = [][]uint32{{4, 2}}; s.Reindex() }},
-		{"empty piece", func(s *State) { s.Pieces = append(s.Pieces, nil) }},
-		{"stale pos", func(s *State) { s.Line = []uint32{0, 1}; s.Pieces = [][]uint32{{2, 3, 4}} }},
-		{"one-sided edge", func(s *State) { s.Adj[1].Remove(2) }},
-		{"forced not usable", func(s *State) { s.Forced[1].Add(3); s.Forced[3].Add(1) }},
+		{"vertex twice", func(s *core.State) { s.Line = []uint32{0, 1}; s.Pieces = [][]uint32{{1, 2}, {3, 4}}; s.Reindex() }},
+		{"vertex missing", func(s *core.State) { s.Line = []uint32{0, 1, 2}; s.Pieces = [][]uint32{{3}}; s.Reindex() }},
+		{"line not adjacent", func(s *core.State) { s.Line = []uint32{1, 3}; s.Pieces = [][]uint32{{0}, {2}, {4}}; s.Reindex() }},
+		{"piece not adjacent", func(s *core.State) { s.Line = []uint32{0, 1, 2}; s.Pieces = [][]uint32{{4, 2}}; s.Reindex() }},
+		{"empty piece", func(s *core.State) { s.Pieces = append(s.Pieces, nil) }},
+		{"stale pos", func(s *core.State) { s.Line = []uint32{0, 1}; s.Pieces = [][]uint32{{2, 3, 4}} }},
+		{"one-sided edge", func(s *core.State) { s.Adj[1].Remove(2) }},
+		{"forced not usable", func(s *core.State) { s.Forced[1].Add(3); s.Forced[3].Add(1) }},
 	}
 
 	for _, tt := range tests {
-		s, err := NewState(testgraphs.FromEdges(t, graph.BIT_MAP, 5, testgraphs.HouseEdges), 1)
+		s, err := core.NewState(testgraphs.FromEdges(t, graph.BIT_MAP, 5, testgraphs.HouseEdges), 1)
 		if err != nil {
 			t.Fatal(err)
 		}
 
 		tt.corrupt(s)
-		if Check(s) == nil {
-			t.Errorf("%s: Check accepted a broken state", tt.name)
+		if core.Check(s) == nil {
+			t.Errorf("%s: core.Check accepted a broken state", tt.name)
 		}
 	}
 }
 
 func TestValidAcceptsLineAndPieces(t *testing.T) {
-	s, err := NewState(testgraphs.FromEdges(t, graph.LIST, 5, testgraphs.HouseEdges), 1)
+	s, err := core.NewState(testgraphs.FromEdges(t, graph.LIST, 5, testgraphs.HouseEdges), 1)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -70,13 +71,13 @@ func TestValidAcceptsLineAndPieces(t *testing.T) {
 	s.Line = []uint32{2, 0, 1}
 	s.Pieces = [][]uint32{{3, 4}}
 	s.Reindex()
-	if err := Check(s); err != nil {
+	if err := core.Check(s); err != nil {
 		t.Error(err)
 	}
 }
 
 func TestBitset(t *testing.T) {
-	b := NewBitset(130)
+	b := core.NewBitset(130)
 	for _, v := range []uint32{129, 0, 64, 63} {
 		b.Add(v)
 	}

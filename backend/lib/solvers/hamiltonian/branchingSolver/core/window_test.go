@@ -1,8 +1,8 @@
 package core
 
 import (
-	"backend/lib/solvers/hamiltonian/share"
-	"backend/lib/solvers/hamiltonian/share/testgraphs"
+	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
+	"backend/lib/solvers/hamiltonian/pathCover/core/testgraphs"
 	"backend/lib/structures/graphs/graph"
 	"context"
 	"testing"
@@ -22,7 +22,7 @@ func TestWindowTakesPiece(t *testing.T) {
 	if len(s.Line) != 6 || len(s.Pieces) != 0 {
 		t.Errorf("line %v, pieces %v: want every vertex on the line", s.Line, s.Pieces)
 	}
-	if err := share.Check(s); err != nil {
+	if err := pathcover.Check(s); err != nil {
 		t.Error(err)
 	}
 }
@@ -44,7 +44,7 @@ func TestWindowKeepsInnerEnds(t *testing.T) {
 	if !window(s) {
 		t.Fatal("window found nothing")
 	}
-	if err := share.Check(s); err != nil {
+	if err := pathcover.Check(s); err != nil {
 		t.Fatal(err)
 	}
 	if len(s.Line) != 32 {
@@ -76,7 +76,7 @@ func TestWindowReach(t *testing.T) {
 	if len(s.Line) != 10 || len(s.Pieces) != 0 {
 		t.Errorf("line %v, pieces %v: want every vertex on the line", s.Line, s.Pieces)
 	}
-	if err := share.Check(s); err != nil {
+	if err := pathcover.Check(s); err != nil {
 		t.Error(err)
 	}
 }
@@ -131,7 +131,7 @@ func TestEveryRoot(t *testing.T) {
 			if err != nil {
 				t.Fatalf("%s root %d: %v", kg.Name, root, err)
 			}
-			if out.Status != share.Found {
+			if out.Status != pathcover.Found {
 				t.Errorf("%s root %d: got %v, want found", kg.Name, root, out.Status)
 			}
 		}

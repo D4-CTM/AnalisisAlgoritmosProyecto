@@ -1,6 +1,6 @@
 package core
 
-import "backend/lib/solvers/hamiltonian/share"
+import pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 
 // propagate applies, until nothing changes, the rules every Hamiltonian cycle obeys:
 //   - a vertex with 2 edges uses both, so they are forced;
@@ -10,7 +10,7 @@ import "backend/lib/solvers/hamiltonian/share"
 // Every removed edge is one no Hamiltonian cycle uses, so the graph keeps exactly its cycles. A vertex left with fewer
 // than 2 edges, one with 3 forced, or a short forced cycle proves there is none; forced edges through every vertex are
 // the cycle itself. The bookkeeping (degrees, path ends, the queue) lives in forcing.go.
-func propagate(s *share.State) bool {
+func propagate(s *pathcover.State) bool {
 	f := newForcing(s)
 	for len(f.queue) > 0 && !f.failed && !f.closed {
 		if !s.Tick() {
@@ -48,9 +48,9 @@ func propagate(s *share.State) bool {
 
 	switch {
 	case f.failed:
-		s.Status = share.ProvenNone
+		s.Status = pathcover.ProvenNone
 	case f.closed:
-		s.Status = share.Found
+		s.Status = pathcover.Found
 		s.Cycle = f.walk(0)
 	}
 
@@ -58,7 +58,7 @@ func propagate(s *share.State) bool {
 }
 
 // neighbours returns v's usable neighbours as a list, so the caller can change v's edges while it goes through them.
-func neighbours(s *share.State, v uint32) []uint32 {
+func neighbours(s *pathcover.State, v uint32) []uint32 {
 	var out []uint32
 	for u := range s.Adj[v].All() {
 		out = append(out, u)

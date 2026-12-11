@@ -2,8 +2,8 @@ package core
 
 import (
 	bruteforce "backend/lib/solvers/hamiltonian/bruteForce"
-	"backend/lib/solvers/hamiltonian/share"
-	"backend/lib/solvers/hamiltonian/share/testgraphs"
+	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
+	"backend/lib/solvers/hamiltonian/pathCover/core/testgraphs"
 	"backend/lib/structures/graphs/graph"
 	"context"
 	"fmt"
@@ -12,9 +12,9 @@ import (
 )
 
 // freshState builds the starting State of the graph with n vertices and the given edges.
-func freshState(t *testing.T, n uint32, edges [][2]uint32) *share.State {
+func freshState(t *testing.T, n uint32, edges [][2]uint32) *pathcover.State {
 	t.Helper()
-	s, err := share.NewState(testgraphs.FromEdges(t, graph.BIT_MAP, n, edges), 1)
+	s, err := pathcover.NewState(testgraphs.FromEdges(t, graph.BIT_MAP, n, edges), 1)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -24,15 +24,15 @@ func freshState(t *testing.T, n uint32, edges [][2]uint32) *share.State {
 }
 
 // reduce runs the reduction stages on s to a fixpoint, checking the invariants after each stage.
-func reduce(t *testing.T, s *share.State) {
+func reduce(t *testing.T, s *pathcover.State) {
 	t.Helper()
-	if err := repeat(context.Background(), s, checked(t, DefaultConfig().Reduce)); err != nil {
+	if err := pathcover.Repeat(context.Background(), s, checked(t, DefaultConfig().Reduce)); err != nil {
 		t.Fatal(err)
 	}
 }
 
 // graphOf returns the graph of s's usable edges.
-func graphOf(t *testing.T, s *share.State) graph.Graph {
+func graphOf(t *testing.T, s *pathcover.State) graph.Graph {
 	t.Helper()
 	g, err := graph.NewEmpty(uint32(s.N), graph.BIT_MAP)
 	if err != nil {
@@ -52,7 +52,7 @@ func graphOf(t *testing.T, s *share.State) graph.Graph {
 func TestPropagateForcesCycle(t *testing.T) {
 	g := testgraphs.FromEdges(t, graph.BIT_MAP, 6, testgraphs.Cycle(6))
 	s := freshState(t, 6, testgraphs.Cycle(6))
-	if !propagate(s) || s.Status != share.Found {
+	if !propagate(s) || s.Status != pathcover.Found {
 		t.Fatalf("status %v, want found", s.Status)
 	}
 	if err := testgraphs.ValidCycle(g, s.Cycle); err != nil {
@@ -70,7 +70,7 @@ func TestPropagateDropsShortClosing(t *testing.T) {
 	if s.HasEdge(0, 2) {
 		t.Error("the short closing edge 0-2 is still there")
 	}
-	if s.Status != share.Found {
+	if s.Status != pathcover.Found {
 		t.Fatalf("status %v, want found", s.Status)
 	}
 	if err := testgraphs.ValidCycle(testgraphs.FromEdges(t, graph.BIT_MAP, 5, edges), s.Cycle); err != nil {
@@ -83,7 +83,7 @@ func TestReductionsProveNone(t *testing.T) {
 		name  string
 		n     uint32
 		edges [][2]uint32
-		stage Stage
+		stage pathcover.Stage
 	}{
 		{"two triangles, by propagation", 6, [][2]uint32{{0, 1}, {1, 2}, {2, 0}, {3, 4}, {4, 5}, {5, 3}, {2, 3}}, propagate},
 		{"bowtie, by its cut vertex", 5, [][2]uint32{{0, 1}, {1, 2}, {2, 0}, {2, 3}, {3, 4}, {4, 2}}, cutVertex},
@@ -94,7 +94,7 @@ func TestReductionsProveNone(t *testing.T) {
 	for _, tt := range tests {
 		s := freshState(t, tt.n, tt.edges)
 		tt.stage(s)
-		if s.Status != share.ProvenNone {
+		if s.Status != pathcover.ProvenNone {
 			t.Errorf("%s: status %v, want provenNone", tt.name, s.Status)
 		}
 	}
@@ -104,7 +104,7 @@ func TestReductionsLeavePetersen(t *testing.T) {
 	petersen := testgraphs.Known[5]
 	s := freshState(t, petersen.N, petersen.Edges)
 	reduce(t, s)
-	if s.Status != share.NotFound {
+	if s.Status != pathcover.NotFound {
 		t.Errorf("status %v: nothing proves Petersen has no cycle", s.Status)
 	}
 	for v := range uint32(s.N) {
@@ -121,7 +121,7 @@ func TestTwoCutRemovesEdgeBetweenCutVertices(t *testing.T) {
 	if !twoCut(s) {
 		t.Fatal("twoCut changed nothing")
 	}
-	if s.HasEdge(0, 1) || s.Status != share.NotFound {
+	if s.HasEdge(0, 1) || s.Status != pathcover.NotFound {
 		t.Errorf("edge 0-1 kept: %v, status %v", s.HasEdge(0, 1), s.Status)
 	}
 }
@@ -154,7 +154,7 @@ func checkReduction(t *testing.T, g graph.Graph, what string) {
 		t.Fatalf("%s: %v", what, err)
 	}
 
-	s, err := share.NewState(g, 1)
+	s, err := pathcover.NewState(g, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -162,11 +162,11 @@ func checkReduction(t *testing.T, g graph.Graph, what string) {
 	reduce(t, s)
 
 	switch s.Status {
-	case share.ProvenNone:
+	case pathcover.ProvenNone:
 		if want {
 			t.Errorf("%s: proved no cycle in a Hamiltonian graph", what)
 		}
-	case share.Found:
+	case pathcover.Found:
 		if err := testgraphs.ValidCycle(g, s.Cycle); err != nil {
 			t.Errorf("%s: %v", what, err)
 		}

@@ -1,24 +1,24 @@
 package core
 
 import (
-	"backend/lib/solvers/hamiltonian/share"
-	"backend/lib/solvers/hamiltonian/share/testgraphs"
+	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
+	"backend/lib/solvers/hamiltonian/pathCover/core/testgraphs"
 	"backend/lib/structures/graphs/graph"
 	"slices"
 	"testing"
 )
 
 // stateWith builds the State of a graph with the given line and pieces.
-func stateWith(t *testing.T, n uint32, edges [][2]uint32, line []uint32, pieces [][]uint32) *share.State {
+func stateWith(t *testing.T, n uint32, edges [][2]uint32, line []uint32, pieces [][]uint32) *pathcover.State {
 	t.Helper()
-	s, err := share.NewState(testgraphs.FromEdges(t, graph.BIT_MAP, n, edges), 1)
+	s, err := pathcover.NewState(testgraphs.FromEdges(t, graph.BIT_MAP, n, edges), 1)
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	s.Line, s.Pieces = line, pieces
 	s.Reindex()
-	if err := share.Check(s); err != nil {
+	if err := pathcover.Check(s); err != nil {
 		t.Fatalf("starting state: %v", err)
 	}
 
@@ -57,7 +57,7 @@ func TestCutStretchSplitsPiece(t *testing.T) {
 	if len(s.Pieces) != 2 || !slices.Equal(s.Pieces[0], []uint32{1, 2}) || !slices.Equal(s.Pieces[1], []uint32{5, 6}) {
 		t.Errorf("left %v, want [[1 2] [5 6]]", s.Pieces)
 	}
-	if s.PieceOf[5] != 1 || s.PieceOf[2] != 0 || s.PieceOf[4] != share.NoIndex {
+	if s.PieceOf[5] != 1 || s.PieceOf[2] != 0 || s.PieceOf[4] != pathcover.NoIndex {
 		t.Errorf("pieceOf %v", s.PieceOf)
 	}
 	if s.Pos[5] != 0 || s.Pos[6] != 1 || s.Pos[2] != 1 {
@@ -72,7 +72,7 @@ func TestTake(t *testing.T) {
 	if !take(s) {
 		t.Fatal("take found nothing")
 	}
-	if err := share.Check(s); err != nil {
+	if err := pathcover.Check(s); err != nil {
 		t.Fatal(err)
 	}
 	if !slices.Equal(s.Line, []uint32{0, 3, 1, 2}) || len(s.Pieces) != 2 {
@@ -87,7 +87,7 @@ func TestTakeLongestStretch(t *testing.T) {
 	if !take(s) {
 		t.Fatal("take found nothing")
 	}
-	if err := share.Check(s); err != nil {
+	if err := pathcover.Check(s); err != nil {
 		t.Fatal(err)
 	}
 	if !slices.Equal(s.Line, []uint32{0, 4, 3, 2, 1}) {
@@ -102,7 +102,7 @@ func TestGive(t *testing.T) {
 	if !give(s) {
 		t.Fatal("give found nothing")
 	}
-	if err := share.Check(s); err != nil {
+	if err := pathcover.Check(s); err != nil {
 		t.Fatal(err)
 	}
 	if len(s.Pieces) != 2 || !slices.Equal(s.Pieces[s.PieceOf[3]], []uint32{3, 4, 6, 5}) {
@@ -122,7 +122,7 @@ func TestExtendTakesLongerSide(t *testing.T) {
 	if !slices.Equal(s.Line, []uint32{0, 1, 2, 3, 4, 5, 6}) || len(s.Pieces) != 0 {
 		t.Errorf("line %v, pieces %v", s.Line, s.Pieces)
 	}
-	if err := share.Check(s); err != nil {
+	if err := pathcover.Check(s); err != nil {
 		t.Error(err)
 	}
 }
@@ -135,7 +135,7 @@ func TestExtendAtHead(t *testing.T) {
 	if !extend(s) {
 		t.Fatal("extend found nothing")
 	}
-	if err := share.Check(s); err != nil {
+	if err := pathcover.Check(s); err != nil {
 		t.Fatal(err)
 	}
 	if len(s.Line) != 4 || !slices.Contains(s.Line, 0) {
@@ -159,7 +159,7 @@ func TestRotate(t *testing.T) {
 	if !rotate(s) {
 		t.Fatal("rotate found nothing")
 	}
-	if err := share.Check(s); err != nil {
+	if err := pathcover.Check(s); err != nil {
 		t.Fatal(err)
 	}
 	if want := []uint32{0, 1, 2, 6, 5, 4, 3}; !slices.Equal(s.Line, want) {
@@ -177,7 +177,7 @@ func TestRotateRunsOut(t *testing.T) {
 		if !rotate(s) {
 			return
 		}
-		if err := share.Check(s); err != nil {
+		if err := pathcover.Check(s); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -193,7 +193,7 @@ func TestBfsLine(t *testing.T) {
 	if !bfsLine(s) {
 		t.Fatal("bfsLine did nothing on an empty line")
 	}
-	if err := share.Check(s); err != nil {
+	if err := pathcover.Check(s); err != nil {
 		t.Fatal(err)
 	}
 	if want := []uint32{5, 4, 1, 0, 2, 6}; !slices.Equal(s.Line, want) {

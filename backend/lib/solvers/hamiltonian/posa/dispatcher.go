@@ -3,17 +3,17 @@ package posa
 
 import (
 	"backend/lib/solvers"
-	"backend/lib/solvers/hamiltonian/share"
+	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 	"fmt"
 )
 
 // Version used when the request doesn't name one.
 const DEFAULT_VERSION = "v1"
 
-// Every version takes the graph.Graph to search and, optionally, a *share.Outcome that receives the answer and the
+// Every version takes the graph.Graph to search and, optionally, a *pathcover.Outcome that receives the answer and the
 // cycle. The bool is true only when a cycle was found.
 var versions = map[string]solvers.SolverFunc{
-	"v1": share.WithOutcome(SolverV1),
+	"v1": pathcover.WithOutcome(SolverV1),
 }
 
 // Returns the solver for `version` ("v1"). An empty string selects DEFAULT_VERSION.

@@ -1,11 +1,11 @@
 package core
 
-import "backend/lib/solvers/hamiltonian/share"
+import pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 
 // extend grows the line at one of its ends with the longest off-line stretch that end touches: from the touched vertex
 // to whichever end of its piece is farther. The tail is tried first. An empty line starts as the piece that holds the
 // root.
-func extend(s *share.State) bool {
+func extend(s *pathcover.State) bool {
 	if len(s.Line) == 0 {
 		root := s.PieceOf[s.Root]
 		s.AppendLine(s.CutStretch(root, 0, len(s.Pieces[root])-1))
@@ -29,11 +29,11 @@ func extend(s *share.State) bool {
 // longestStretch looks at every neighbour u of `end` that is off the line, and at the stretch from u to the farther end
 // of u's piece (the last vertex on a tie). It returns the longest one as its piece p and the indexes from (u) and to
 // (the far end).
-func longestStretch(s *share.State, end uint32) (p int32, from, to int, ok bool) {
+func longestStretch(s *pathcover.State, end uint32) (p int32, from, to int, ok bool) {
 	best := 0
 	for u := range s.Adj[end].All() {
 		q := s.PieceOf[u]
-		if q == share.NoIndex {
+		if q == pathcover.NoIndex {
 			continue
 		}
 

@@ -2,7 +2,7 @@ package core
 
 import (
 	"backend/lib/solvers/hamiltonian/branchingSolver/utilities"
-	"backend/lib/solvers/hamiltonian/share"
+	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 )
 
 // twoCut looks for pairs {a, b} whose removal disconnects the graph. A Hamiltonian cycle passes a and b once each, so
@@ -13,7 +13,7 @@ import (
 //
 // It finds the pairs whose cut separates a DFS subtree (Hopcroft and Tarjan's type-1 pairs): the son r of b whose
 // subtree reaches above b at exactly one vertex a. Pairs cutting a stretch of a tree path (type 2) are not searched.
-func twoCut(s *share.State) bool {
+func twoCut(s *pathcover.State) bool {
 	if s.N < 4 {
 		return false
 	}
@@ -42,7 +42,7 @@ func twoCut(s *share.State) bool {
 			return changed
 		}
 		if sides >= 3 || (sides == 2 && s.Forced[a].Has(b)) {
-			s.Status = share.ProvenNone
+			s.Status = pathcover.ProvenNone
 			return true
 		}
 		if sides == 2 && s.HasEdge(a, b) {
@@ -56,7 +56,7 @@ func twoCut(s *share.State) bool {
 
 // countSides counts the connected pieces the graph falls into without a and b. It reports false when the run was
 // cancelled midway.
-func countSides(s *share.State, a, b uint32) (int, bool) {
+func countSides(s *pathcover.State, a, b uint32) (int, bool) {
 	seen := make([]bool, s.N)
 	seen[a], seen[b] = true, true
 

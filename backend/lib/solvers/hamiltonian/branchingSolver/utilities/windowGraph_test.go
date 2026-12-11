@@ -1,7 +1,7 @@
 package utilities
 
 import (
-	"backend/lib/solvers/hamiltonian/share"
+	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 	"fmt"
 	"math/bits"
 	"math/rand/v2"
@@ -11,7 +11,7 @@ import (
 // The backtracking search and Held–Karp agree on every small window, and each path they give is real.
 func TestWindowSearchesAgree(t *testing.T) {
 	r := rand.New(rand.NewPCG(5, 0))
-	s := &share.State{}
+	s := &pathcover.State{}
 	for k := 2; k <= MaxDfsWindow; k++ {
 		for i := range 40 {
 			w := windowGraph{vertices: make([]uint32, k), adj: make([]uint32, k)}
@@ -57,7 +57,7 @@ func checkWindowPath(t *testing.T, w windowGraph, ends uint32, path []int, what 
 
 // A window with no path is remembered, and asking again gives the same answer without a search; a path is still found.
 func TestWindowPathRemembersFailures(t *testing.T) {
-	s := share.NewEmptyState(4, 0)
+	s := pathcover.NewEmptyState(4, 0)
 	for v := range uint32(3) {
 		s.Adj[v].Add(v + 1)
 		s.Adj[v+1].Add(v)

@@ -1,7 +1,7 @@
 package utilities
 
 import (
-	"backend/lib/solvers/hamiltonian/share"
+	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 	"math/bits"
 	"slices"
 	"sync"
@@ -16,7 +16,7 @@ var reachTables = sync.Pool{New: func() any {
 // heldKarp is the exact search for windows too large to backtrack. ends[mask] is the bitmask of the vertices a path
 // can stop at after starting at local 0 and visiting exactly the vertices of mask, so one word per subset holds every
 // path end at once. Only the subsets that hold the start are filled.
-func heldKarp(s *share.State, w windowGraph, ends uint32) ([]int, bool) {
+func heldKarp(s *pathcover.State, w windowGraph, ends uint32) ([]int, bool) {
 	full := uint32(1)<<len(w.adj) - 1
 	table := reachTables.Get().(*[]uint32)
 	defer reachTables.Put(table)

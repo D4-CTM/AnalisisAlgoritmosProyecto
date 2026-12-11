@@ -2,7 +2,7 @@ package core
 
 import (
 	"backend/lib/solvers/hamiltonian/branchingSolver/utilities"
-	"backend/lib/solvers/hamiltonian/share"
+	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 	"context"
 	"math"
 	"slices"
@@ -26,7 +26,7 @@ const (
 // When the smaller child is not found, s can't be found through the split either, so the bigger child only gets its
 // reductions, in case they prove there is no cycle, and s is left to its own build: a split that fails costs little
 // more than not splitting. It reports whether the split settled s.
-func split(ctx context.Context, s *share.State, cfg Config) (bool, error) {
+func split(ctx context.Context, s *pathcover.State, cfg Config) (bool, error) {
 	a, b, sides, ok := balancedCut(s)
 	if !ok {
 		return false, nil
@@ -37,11 +37,11 @@ func split(ctx context.Context, s *share.State, cfg Config) (bool, error) {
 		child := childState(s, a, b, side, cfg.Seed)
 		if i == 1 && paths[0] == nil {
 			child.SetContext(ctx)
-			if err := repeat(ctx, child, cfg.Reduce); err != nil {
+			if err := pathcover.Repeat(ctx, child, cfg.Reduce); err != nil {
 				return true, err
 			}
-			if child.Status == share.ProvenNone {
-				s.Status = share.ProvenNone
+			if child.Status == pathcover.ProvenNone {
+				s.Status = pathcover.ProvenNone
 				return true, nil
 			}
 			return false, nil
@@ -52,10 +52,10 @@ func split(ctx context.Context, s *share.State, cfg Config) (bool, error) {
 		}
 
 		switch child.Status {
-		case share.ProvenNone:
-			s.Status = share.ProvenNone
+		case pathcover.ProvenNone:
+			s.Status = pathcover.ProvenNone
 			return true, nil
-		case share.Found:
+		case pathcover.Found:
 			paths[i] = pathAroundDummy(child)
 		}
 	}
@@ -63,7 +63,7 @@ func split(ctx context.Context, s *share.State, cfg Config) (bool, error) {
 	if paths[0] != nil && paths[1] != nil {
 		back := slices.Clone(paths[1][1 : len(paths[1])-1])
 		slices.Reverse(back)
-		s.Status = share.Found
+		s.Status = pathcover.Found
 		s.Cycle = append(paths[0], back...)
 	}
 
@@ -73,7 +73,7 @@ func split(ctx context.Context, s *share.State, cfg Config) (bool, error) {
 // balancedCut finds, among the cuts {a, b} that separate a DFS subtree (as in twoCut), the one whose smaller side is
 // largest, and returns a, b and the two sides, the smaller first. Both sides need 2 vertices or more, so each child is
 // smaller than s. The subtree is one side; everything else but a and b is the other.
-func balancedCut(s *share.State) (a, b uint32, sides [2][]uint32, ok bool) {
+func balancedCut(s *pathcover.State) (a, b uint32, sides [2][]uint32, ok bool) {
 	if s.N < 6 {
 		return 0, 0, sides, false
 	}
@@ -115,8 +115,8 @@ func balancedCut(s *share.State) (a, b uint32, sides [2][]uint32, ok bool) {
 // childState builds the child of s for one side of the cut {a, b}: the side's edges and those to a and b, with a dummy
 // vertex joined to a and b. The edge a-b stays out, since no cycle through the dummy can use it. Label maps each child
 // vertex to its vertex in s.
-func childState(s *share.State, a, b uint32, side []uint32, seed uint64) *share.State {
-	c := share.NewEmptyState(len(side)+3, seed)
+func childState(s *pathcover.State, a, b uint32, side []uint32, seed uint64) *pathcover.State {
+	c := pathcover.NewEmptyState(len(side)+3, seed)
 	c.Label = append([]uint32{a, b, dummyLabel}, side...)
 
 	local := make(map[uint32]uint32, c.N)
@@ -147,7 +147,7 @@ func childState(s *share.State, a, b uint32, side []uint32, seed uint64) *share.
 
 // pathAroundDummy drops the dummy from the child's cycle and returns what is left as a path from a to b, in the
 // parent's labels.
-func pathAroundDummy(c *share.State) []uint32 {
+func pathAroundDummy(c *pathcover.State) []uint32 {
 	i := slices.Index(c.Cycle, childDummy)
 	path := append(slices.Clone(c.Cycle[i+1:]), c.Cycle[:i]...)
 	if path[0] != childA {

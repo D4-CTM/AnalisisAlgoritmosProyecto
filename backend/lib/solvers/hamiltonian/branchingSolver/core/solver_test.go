@@ -2,8 +2,8 @@ package core
 
 import (
 	bruteforce "backend/lib/solvers/hamiltonian/bruteForce"
-	"backend/lib/solvers/hamiltonian/share"
-	"backend/lib/solvers/hamiltonian/share/testgraphs"
+	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
+	"backend/lib/solvers/hamiltonian/pathCover/core/testgraphs"
 	"backend/lib/structures/graphs/graph"
 	"context"
 	"fmt"
@@ -25,7 +25,7 @@ func TestKnownGraphs(t *testing.T) {
 				t.Fatalf("%s: %v", what, err)
 			}
 			checkOutcome(t, g, out, kg.Hamiltonian, what)
-			if kg.MustFind && out.Status != share.Found {
+			if kg.MustFind && out.Status != pathcover.Found {
 				t.Errorf("%s: got %v, want found", what, out.Status)
 			}
 		}
@@ -92,7 +92,7 @@ func TestBadRoot(t *testing.T) {
 func TestRestarts(t *testing.T) {
 	g := testgraphs.FromEdges(t, graph.BIT_MAP, 10, testgraphs.Petersen)
 	calls := 0
-	stuck := NamedStage{"stuck", func(s *share.State) bool {
+	stuck := pathcover.NamedStage{Name: "stuck", Run: func(s *pathcover.State) bool {
 		calls++
 		if len(s.Line) != 0 || len(s.Pieces) != s.N {
 			t.Errorf("try %d: line %v, %d pieces; want a fresh start", calls, s.Line, len(s.Pieces))
@@ -100,12 +100,12 @@ func TestRestarts(t *testing.T) {
 		return false
 	}}
 
-	cfg := Config{Build: checked(t, []NamedStage{stuck}), Root: -1, Restarts: 3}
+	cfg := Config{Build: checked(t, []pathcover.NamedStage{stuck}), Root: -1, Restarts: 3}
 	out, err := Solve(context.Background(), g, cfg)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if calls != 4 || out.Status != share.NotFound {
+	if calls != 4 || out.Status != pathcover.NotFound {
 		t.Errorf("%d tries, status %v; want 4 tries and not found", calls, out.Status)
 	}
 }
@@ -114,12 +114,12 @@ func TestRestarts(t *testing.T) {
 func TestRestartsTryEveryRootOnce(t *testing.T) {
 	g := testgraphs.FromEdges(t, graph.BIT_MAP, 10, testgraphs.Petersen)
 	var roots []uint32
-	stuck := NamedStage{"stuck", func(s *share.State) bool {
+	stuck := pathcover.NamedStage{Name: "stuck", Run: func(s *pathcover.State) bool {
 		roots = append(roots, s.Root)
 		return false
 	}}
 
-	cfg := Config{Build: checked(t, []NamedStage{stuck}), Root: -1, Restarts: 100}
+	cfg := Config{Build: checked(t, []pathcover.NamedStage{stuck}), Root: -1, Restarts: 100}
 	if _, err := Solve(context.Background(), g, cfg); err != nil {
 		t.Fatal(err)
 	}

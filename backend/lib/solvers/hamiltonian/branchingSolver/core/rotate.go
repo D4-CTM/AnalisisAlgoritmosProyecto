@@ -1,13 +1,13 @@
 package core
 
-import "backend/lib/solvers/hamiltonian/share"
+import pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 
 // rotate makes one Pósa rotation at either end of the line. At the tail: the tail touches the line vertex Line[i], so
 // reversing Line[i+1..last] keeps every vertex on the line and makes Line[i+1] the new tail. The head is the mirror
 // image. It never moves to an end the line has had since it last grew, so it runs out after at most n rotations per
 // line length, and it prefers a new end that can extend (it touches a vertex off the line) or close (the line is
 // complete and it touches the other end). Candidates go tail first, each end's pivots in label order.
-func rotate(s *share.State) bool {
+func rotate(s *pathcover.State) bool {
 	last := len(s.Line) - 1
 	if last < 2 {
 		return false
@@ -15,7 +15,7 @@ func rotate(s *share.State) bool {
 
 	// A new line length starts a fresh set of seen ends.
 	if s.RotatedEnds == nil || s.RotatedAt != len(s.Line) {
-		s.RotatedEnds = share.NewBitset(s.N)
+		s.RotatedEnds = pathcover.NewBitset(s.N)
 		s.RotatedEnds.Add(s.Line[0])
 		s.RotatedEnds.Add(s.Line[last])
 		s.RotatedAt = len(s.Line)
@@ -30,7 +30,7 @@ func rotate(s *share.State) bool {
 
 		for u := range s.Adj[end].All() {
 			i := int(s.Pos[u])
-			if s.PieceOf[u] != share.NoIndex || (atTail && i >= last-1) || (!atTail && i <= 1) {
+			if s.PieceOf[u] != pathcover.NoIndex || (atTail && i >= last-1) || (!atTail && i <= 1) {
 				continue
 			}
 			var newEnd uint32

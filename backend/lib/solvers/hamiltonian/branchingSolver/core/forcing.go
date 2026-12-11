@@ -1,14 +1,14 @@
 package core
 
 import (
-	"backend/lib/solvers/hamiltonian/share"
+	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 	"slices"
 )
 
 // forcing is the scratch state of one propagate call. It is rebuilt from Adj and Forced on every call and dropped at
 // the end, so it never has to be kept in step with the other stages.
 type forcing struct {
-	s         *share.State
+	s         *pathcover.State
 	deg       []int
 	forcedDeg []int
 	// other is, for an end of a path of forced edges, the path's other end; a vertex with no forced edge is its own.
@@ -26,7 +26,7 @@ type forcing struct {
 }
 
 // newForcing reads the degrees and the forced paths of s, and queues every vertex.
-func newForcing(s *share.State) *forcing {
+func newForcing(s *pathcover.State) *forcing {
 	f := &forcing{
 		s:         s,
 		deg:       make([]int, s.N),

@@ -1,14 +1,14 @@
 package utilities
 
 import (
-	"backend/lib/solvers/hamiltonian/share"
+	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 	"math/bits"
 )
 
 // pathDfs is the backtracking search for small windows. Before each step it checks that every unvisited vertex can
 // still be passed through: it needs two ways in and out among the unvisited vertices and the current one, or one when
 // it may end the path. A vertex that has lost them cuts the branch at once.
-func pathDfs(s *share.State, w windowGraph, ends uint32) ([]int, bool) {
+func pathDfs(s *pathcover.State, w windowGraph, ends uint32) ([]int, bool) {
 	full := uint32(1)<<len(w.adj) - 1
 	path := []int{0}
 

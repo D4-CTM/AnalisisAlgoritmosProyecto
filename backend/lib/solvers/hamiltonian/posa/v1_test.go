@@ -2,8 +2,8 @@ package posa
 
 import (
 	bruteforce "backend/lib/solvers/hamiltonian/bruteForce"
-	"backend/lib/solvers/hamiltonian/share"
-	"backend/lib/solvers/hamiltonian/share/testgraphs"
+	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
+	"backend/lib/solvers/hamiltonian/pathCover/core/testgraphs"
 	"backend/lib/structures/graphs/graph"
 	"context"
 	"errors"
@@ -14,17 +14,17 @@ import (
 
 // checkOutcome fails when out claims a cycle that isn't one, a cycle in a graph that has none, or "none" in a graph
 // that has one.
-func checkOutcome(t *testing.T, g graph.Graph, out share.Outcome, hamiltonian bool, what string) {
+func checkOutcome(t *testing.T, g graph.Graph, out pathcover.Outcome, hamiltonian bool, what string) {
 	t.Helper()
 	switch out.Status {
-	case share.Found:
+	case pathcover.Found:
 		if err := testgraphs.ValidCycle(g, out.Cycle); err != nil {
 			t.Errorf("%s: false cycle %v: %v", what, out.Cycle, err)
 		}
 		if !hamiltonian {
 			t.Errorf("%s: found a cycle in a graph that has none", what)
 		}
-	case share.ProvenNone:
+	case pathcover.ProvenNone:
 		if hamiltonian {
 			t.Errorf("%s: proved no cycle in a Hamiltonian graph", what)
 		}
@@ -42,7 +42,7 @@ func TestKnownGraphs(t *testing.T) {
 				t.Fatalf("%s: %v", what, err)
 			}
 			checkOutcome(t, g, out, kg.Hamiltonian, what)
-			if kg.MustFind && out.Status != share.Found {
+			if kg.MustFind && out.Status != pathcover.Found {
 				t.Errorf("%s: got %v, want found", what, out.Status)
 			}
 		}
@@ -97,9 +97,9 @@ func TestDispatcher(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		var out share.Outcome
+		var out pathcover.Outcome
 		ok, err := solve(context.Background(), g, &out)
-		if err != nil || !ok || out.Status != share.Found {
+		if err != nil || !ok || out.Status != pathcover.Found {
 			t.Errorf("version %q: got (%v, %v, %v), want (true, nil, found)", version, ok, err, out.Status)
 		}
 		if err := testgraphs.ValidCycle(g, out.Cycle); err != nil {

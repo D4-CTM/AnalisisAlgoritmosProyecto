@@ -1,7 +1,7 @@
 package utilities
 
 import (
-	"backend/lib/solvers/hamiltonian/share"
+	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 	"encoding/binary"
 )
 
@@ -20,7 +20,7 @@ type windowGraph struct {
 
 // newWindowGraph builds the window over vertices. With keepChains, a vertex inside a piece (not one of its ends) may
 // only step to its two piece neighbours, so the search keeps the pieces whole and has far fewer paths to try.
-func newWindowGraph(s *share.State, vertices []uint32, keepChains bool) windowGraph {
+func newWindowGraph(s *pathcover.State, vertices []uint32, keepChains bool) windowGraph {
 	w := windowGraph{vertices: vertices, adj: make([]uint32, len(vertices))}
 	for i, u := range vertices {
 		for j := i + 1; j < len(vertices); j++ {
@@ -39,9 +39,9 @@ func newWindowGraph(s *share.State, vertices []uint32, keepChains bool) windowGr
 
 // keepsChain reports whether stepping from v to u leaves v's piece whole: always, unless v sits inside a piece and u
 // is not one of its two piece neighbours.
-func keepsChain(s *share.State, v, u uint32) bool {
+func keepsChain(s *pathcover.State, v, u uint32) bool {
 	p := s.PieceOf[v]
-	if p == share.NoIndex {
+	if p == pathcover.NoIndex {
 		return true
 	}
 
@@ -54,10 +54,10 @@ func keepsChain(s *share.State, v, u uint32) bool {
 }
 
 // innerPieceMask returns the bitmask of the window vertices that sit inside a piece, the only ones keepChains changes.
-func innerPieceMask(s *share.State, vertices []uint32) uint32 {
+func innerPieceMask(s *pathcover.State, vertices []uint32) uint32 {
 	var mask uint32
 	for i, v := range vertices {
-		if p := s.PieceOf[v]; p != share.NoIndex && s.Pos[v] > 0 && int(s.Pos[v]) < len(s.Pieces[p])-1 {
+		if p := s.PieceOf[v]; p != pathcover.NoIndex && s.Pos[v] > 0 && int(s.Pos[v]) < len(s.Pieces[p])-1 {
 			mask |= 1 << i
 		}
 	}
@@ -67,8 +67,8 @@ func innerPieceMask(s *share.State, vertices []uint32) uint32 {
 
 // WindowPath searches a path through every window vertex from local 0 to a vertex in ends, first keeping the pieces
 // whole and, if that finds nothing, letting it break them. It returns the path in the graph's labels. A search that
-// already failed on the same window is not run again: see share.State.FailedWindows.
-func WindowPath(s *share.State, vertices []uint32, ends uint32) ([]uint32, bool) {
+// already failed on the same window is not run again: see pathcover.State.FailedWindows.
+func WindowPath(s *pathcover.State, vertices []uint32, ends uint32) ([]uint32, bool) {
 	inner := innerPieceMask(s, vertices)
 	key := binary.LittleEndian.AppendUint32(binary.LittleEndian.AppendUint32(nil, ends), inner)
 	for _, v := range vertices {
@@ -103,7 +103,7 @@ func WindowPath(s *share.State, vertices []uint32, ends uint32) ([]uint32, bool)
 // hamiltonianPath returns, as local indexes, a path through every vertex of w from 0 to a vertex in ends: by
 // backtracking up to MaxDfsWindow vertices, by Held–Karp above. A window where some vertex already lacks the edges a
 // path through it needs is turned down before either search.
-func hamiltonianPath(s *share.State, w windowGraph, ends uint32) ([]int, bool) {
+func hamiltonianPath(s *pathcover.State, w windowGraph, ends uint32) ([]int, bool) {
 	if stranded(w, uint32(1)<<len(w.adj)-1, 1, 0, ends) {
 		return nil, false
 	}

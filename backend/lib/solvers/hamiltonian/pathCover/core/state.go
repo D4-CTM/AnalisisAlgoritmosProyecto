@@ -1,6 +1,8 @@
-// Package share holds what the Hamiltonian solvers built on one line and its pieces share: the State, its line and
-// piece helpers, the three-valued Outcome and the adapter that turns a solver into a solvers.SolverFunc.
-package share
+// Package core is the path cover: the State every Hamiltonian solver works on (one line grown through the graph, the
+// pieces off it, and the helpers that move vertices between them), the stage loop, the three-valued Outcome, and the
+// deterministic moves that merge the cover into one cycle. The other solvers (posa, reductions, windows,
+// branchingSolver) import this package for the State.
+package core
 
 import (
 	"backend/lib/structures/graphs/graph"

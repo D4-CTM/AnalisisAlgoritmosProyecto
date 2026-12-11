@@ -1,4 +1,4 @@
-package share
+package core
 
 import (
 	"iter"

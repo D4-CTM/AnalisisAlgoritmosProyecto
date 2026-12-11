@@ -2,8 +2,8 @@ package core
 
 import (
 	bruteforce "backend/lib/solvers/hamiltonian/bruteForce"
-	"backend/lib/solvers/hamiltonian/share"
-	"backend/lib/solvers/hamiltonian/share/testgraphs"
+	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
+	"backend/lib/solvers/hamiltonian/pathCover/core/testgraphs"
 	"backend/lib/structures/graphs/graph"
 	"context"
 	"fmt"
@@ -52,7 +52,7 @@ func TestSplitStitchesCycle(t *testing.T) {
 	if err != nil || !didSplit {
 		t.Fatalf("split %v, err %v", didSplit, err)
 	}
-	if s.Status != share.Found {
+	if s.Status != pathcover.Found {
 		t.Fatalf("status %v, want found", s.Status)
 	}
 	if err := testgraphs.ValidCycle(g, s.Cycle); err != nil {
@@ -76,7 +76,7 @@ func TestSplitProvesNone(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if out.Status != share.ProvenNone {
+	if out.Status != pathcover.ProvenNone {
 		t.Errorf("status %v, want provenNone", out.Status)
 	}
 }
@@ -109,10 +109,10 @@ func TestSplitAgainstBruteForce(t *testing.T) {
 					if err != nil {
 						t.Fatalf("%s: %v", what, err)
 					}
-					if out.Status == share.ProvenNone && want {
+					if out.Status == pathcover.ProvenNone && want {
 						t.Errorf("%s: proved no cycle in a Hamiltonian graph", what)
 					}
-					if out.Status == share.Found && !want {
+					if out.Status == pathcover.Found && !want {
 						t.Errorf("%s: found a cycle brute force says isn't there", what)
 					}
 				}
