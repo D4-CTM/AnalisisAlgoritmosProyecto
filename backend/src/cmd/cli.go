@@ -1,6 +1,7 @@
 package main
 
 import (
+	"backend/src/cmd/clique"
 	"backend/src/cmd/hamiltonian"
 	"flag"
 )
@@ -14,5 +15,6 @@ type Benchmarker interface {
 
 // Registers a problem's flags on fs and returns its Benchmarker, which reads them once fs is parsed.
 var problems = map[string]func(fs *flag.FlagSet) Benchmarker{
+	"clique":      func(fs *flag.FlagSet) Benchmarker { return clique.New(fs) },
 	"hamiltonian": func(fs *flag.FlagSet) Benchmarker { return hamiltonian.New(fs) },
 }
