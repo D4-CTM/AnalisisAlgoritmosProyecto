@@ -1,8 +1,8 @@
-// Package branchingsolver is the final Hamiltonian cycle solver: a list of stages that reduce the graph, build one line
-// through it and repair that line, all working on one pathcover.State. Start at v1.go, then core.Solve. The pieces:
-//   - core: Solve, its configuration and every stage;
-//   - utilities: what the stages compute on demand, such as the exact window searches, DFS lowpoints and BFS chains;
-//   - ../share: the State, its line and piece helpers and the Outcome, shared with the Pósa baseline.
+// Package branchingsolver is the final Hamiltonian cycle solver: it composes the other line-based solvers into one
+// pipeline on a single pathcover.State. Start at solver.go. Every stage comes from the package that owns it:
+//   - ../reductions/core: forced edges, the cut proofs and the split at a 2-vertex cut;
+//   - ../pathCover/core: the State, the stage loop, the starting line, the cheap moves and the restarts;
+//   - ../windows/core: the exact searches on windows of the line.
 package branchingsolver
 
 import (

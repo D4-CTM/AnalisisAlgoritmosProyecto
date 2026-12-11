@@ -1,4 +1,4 @@
-package core
+package branchingsolver
 
 import (
 	bruteforce "backend/lib/solvers/hamiltonian/bruteForce"

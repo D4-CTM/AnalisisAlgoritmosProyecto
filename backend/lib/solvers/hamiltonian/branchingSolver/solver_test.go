@@ -1,4 +1,4 @@
-package core
+package branchingsolver
 
 import (
 	bruteforce "backend/lib/solvers/hamiltonian/bruteForce"
@@ -18,12 +18,12 @@ func TestKnownGraphs(t *testing.T) {
 			what := fmt.Sprintf("%s (kind %d)", kg.Name, kind)
 
 			cfg := DefaultConfig()
-			cfg.Reduce, cfg.Build = checked(t, cfg.Reduce), checked(t, cfg.Build)
+			cfg.Reduce, cfg.Build = testgraphs.Checked(t, cfg.Reduce), testgraphs.Checked(t, cfg.Build)
 			out, err := Solve(context.Background(), g, cfg)
 			if err != nil {
 				t.Fatalf("%s: %v", what, err)
 			}
-			checkOutcome(t, g, out, kg.Hamiltonian, what)
+			testgraphs.CheckOutcome(t, g, out, kg.Hamiltonian, what)
 			if kg.MustFind && out.Status != pathcover.Found {
 				t.Errorf("%s: got %v, want found", what, out.Status)
 			}
@@ -61,14 +61,14 @@ func crossCheck(t *testing.T, g graph.Graph, seed uint64, what string) {
 	}
 
 	cfg := DefaultConfig()
-	cfg.Reduce, cfg.Build = checked(t, cfg.Reduce), checked(t, cfg.Build)
+	cfg.Reduce, cfg.Build = testgraphs.Checked(t, cfg.Reduce), testgraphs.Checked(t, cfg.Build)
 	cfg.Seed = seed
 	cfg.Root = int(seed % uint64(g.Vertices()))
 	out, err := Solve(context.Background(), g, cfg)
 	if err != nil {
 		t.Fatalf("%s: %v", what, err)
 	}
-	checkOutcome(t, g, out, hamiltonian, what)
+	testgraphs.CheckOutcome(t, g, out, hamiltonian, what)
 }
 
 func TestLowDegreeFails(t *testing.T) {
@@ -87,24 +87,25 @@ func TestBadRoot(t *testing.T) {
 	}
 }
 
-// A build that never makes progress runs once, then once more per restart, each time on a fresh line from a new root.
-func TestRestarts(t *testing.T) {
-	g := testgraphs.FromEdges(t, graph.BIT_MAP, 10, testgraphs.Petersen)
-	calls := 0
-	stuck := pathcover.NamedStage{Name: "stuck", Run: func(s *pathcover.State) bool {
-		calls++
-		if len(s.Line) != 0 || len(s.Pieces) != s.N {
-			t.Errorf("try %d: line %v, %d pieces; want a fresh start", calls, s.Line, len(s.Pieces))
+// Every known Hamiltonian graph closes from every root.
+func TestEveryRoot(t *testing.T) {
+	for _, kg := range testgraphs.Known {
+		if !kg.Hamiltonian {
+			continue
 		}
-		return false
-	}}
 
-	cfg := Config{Build: checked(t, []pathcover.NamedStage{stuck}), Root: -1, Restarts: 3}
-	out, err := Solve(context.Background(), g, cfg)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if calls != 4 || out.Status != pathcover.NotFound {
-		t.Errorf("%d tries, status %v; want 4 tries and not found", calls, out.Status)
+		g := testgraphs.FromEdges(t, graph.BIT_MAP, kg.N, kg.Edges)
+		for root := range int(kg.N) {
+			cfg := DefaultConfig()
+			cfg.Root = root
+			cfg.Reduce, cfg.Build = testgraphs.Checked(t, cfg.Reduce), testgraphs.Checked(t, cfg.Build)
+			out, err := Solve(context.Background(), g, cfg)
+			if err != nil {
+				t.Fatalf("%s root %d: %v", kg.Name, root, err)
+			}
+			if out.Status != pathcover.Found {
+				t.Errorf("%s root %d: got %v, want found", kg.Name, root, out.Status)
+			}
+		}
 	}
 }

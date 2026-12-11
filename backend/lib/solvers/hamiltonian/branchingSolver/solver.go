@@ -1,5 +1,4 @@
-// Package core is the branching solver itself: Solve, its configuration, and every stage, one idea per file.
-package core
+package branchingsolver
 
 import (
 	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
@@ -16,7 +15,8 @@ import (
 //  3. build: grow one line through every vertex, repairing it when it gets stuck, until its ends touch, starting over
 //     from new roots when it stays stuck.
 //
-// Every stage is a func(*pathcover.State) bool listed in cfg; see DefaultConfig for the order.
+// Every stage is a pathcover.Stage listed in cfg, taken from the package of the algorithm it belongs to: reductions,
+// pathCover or windows. See DefaultConfig for the order.
 func Solve(ctx context.Context, g graph.Graph, cfg Config) (pathcover.Outcome, error) {
 	s, err := pathcover.NewState(g, cfg.Seed)
 	if err != nil {
@@ -38,7 +38,7 @@ func Solve(ctx context.Context, g graph.Graph, cfg Config) (pathcover.Outcome, e
 	return s.Outcome(), nil
 }
 
-// solve runs the three steps on s. split calls it again on each side of a cut.
+// solve runs the three steps on s. reductions.Split calls it again on each side of a cut.
 func solve(ctx context.Context, s *pathcover.State, cfg Config) error {
 	s.SetContext(ctx)
 
