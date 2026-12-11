@@ -1,5 +1,6 @@
-// Package hamiltonian groups the Hamiltonian cycle solvers (bruteForce, heldKarp, branchingSolver, posa); share holds
-// what branchingSolver and posa have in common.
+// Package hamiltonian groups the Hamiltonian cycle solvers (bruteForce, heldKarp, posa, reductions, pathCover, windows,
+// branchingSolver). pathCover/core holds the State the line-based solvers work on, and each of them imports it from
+// there.
 package hamiltonian
 
 import (

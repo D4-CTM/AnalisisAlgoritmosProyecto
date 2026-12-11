@@ -49,7 +49,11 @@ backend/
     │       ├── hamiltonian.go      helpers shared by the problem's solvers (GraphOnly)
     │       ├── bruteForce/         one folder per algorithm: dispatcher.go + v1.go, v2.go, … + tests
     │       ├── heldKarp/
-    │       └── branchPruner/
+    │       ├── pathCover/          path cover; pathCover/core holds the State, stage loop and test graphs every solver below uses
+    │       ├── posa/               Pósa's random rotation-extension baseline (algorithm in core/)
+    │       ├── reductions/         forced edges, cut proofs, 2-cut split (algorithm in core/)
+    │       ├── windows/            exact searches on windows of the line (algorithm in core/)
+    │       └── branchingSolver/    composes posa, reductions, pathCover and windows
     ├── structures/
     │   ├── graphs/graph/           Graph interface; matrix, list, bitmap
     │   ├── graphs/creator/         graph generators (random, hamiltonian)

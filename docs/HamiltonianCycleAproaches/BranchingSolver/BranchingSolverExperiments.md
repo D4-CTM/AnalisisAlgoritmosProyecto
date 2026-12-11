@@ -1,6 +1,6 @@
 # Branching Solver: the experiments
 
-A log of how [Branching Solver](BranchingSolver.md) was built, one step at a time: what each step added, why, what it measured, and what it cost. Unlike branchShift's experiments, every step here stayed; the plan was fixed in advance and the question was how much each part adds.
+A log of how [Branching Solver](BranchingSolver.md) was built, one step at a time: what each step added, why, what it measured, and what it cost. Steps 1–7 and 9 stayed; steps 8, 10 and 11 were measured and reverted, and their entries are the record of why. The techniques, grouped and named, are summarised in [BranchingSolverTechniques.md](BranchingSolverTechniques.md).
 
 All results are from 2026-12-10, on three datasets:
 
@@ -21,8 +21,16 @@ Half of each seeded dataset is random graphs and half graphs with a planted cycl
 | 4 | propagation, cut vertex, 2-cuts | 98.6% | 98.8% | 93.2% | 92.3% | 33 | 12.9 s |
 | 5 | windows, exact searches | 100% | 100% | 100% | 99.7% | 40 | 55.9 s |
 | 6 | split and stitch | 100% | 100% | 100% | 99.8% | 40 | 57.9 s |
+| 7 | cheaper windows, windowReach, early split stop | 100% | 100% | 100% | 99.8% | 40 | 20.4 s |
+| 8 | backtracking (reverted) | 100% | 100% | 100% | 100% | 56 of the first 143† | hours |
+| 9 | restarts from seeded random roots | 100% | 100% | 100% | 100% | **139** | 20.6 min |
+| 10 | restarts, then backtracking (reverted) | | | | | 4 more than step 9 on the first 21† | hours |
+| 11 | best-ranked roots (reverted) | | | | | 65 against step 9's 74 on 171† | |
+| 12 | farthest-first roots (reverted to 9) | 100% | 100% | 100% | 100% | 126 | 22.0 min |
+| 13 | hubs last (branching v2) | | | | | 139 | 16.2 min |
 
 \* Step 2's FHCP run was partial: 245 graphs for branching, 244 for Pósa, which timed out on many.
+† A partial run, compared with the previous step on the same graphs.
 
 | Step | default median | sparse median | sparse slowest | no-cycle median (sparse) |
 | --- | --- | --- | --- | --- |
@@ -37,7 +45,7 @@ Times are over the Hamiltonian random graphs unless the column says otherwise.
 
 ## Step 1: the state and the checks
 
-**What:** `State`, `Bitset`, `Status`/`Outcome`, the dispatcher, and the test harness: `valid(State)` (now `share.Check`) after every stage, cycles checked edge by edge, the brute-force cross-check, and the known-graph table. Also a new minimal, immutable `bfs.BfsTree` (`lib/structures/bfs`), since the old one had been removed with branchPruner.
+**What:** `State`, `Bitset`, `Status`/`Outcome`, the dispatcher, and the test harness: `valid(State)` (now `pathcover.Check`) after every stage, cycles checked edge by edge, the brute-force cross-check, and the known-graph table. Also a new minimal, immutable `bfs.BfsTree` (`lib/structures/bfs`), since the old one had been removed with branchPruner.
 
 **Result:** nothing to measure. Every later step ran under these checks.
 
@@ -57,7 +65,7 @@ Times are over the Hamiltonian random graphs unless the column says otherwise.
 
 ## Step 3b: the BFS starting line
 
-**What:** `bfsLine` builds the first line and pieces from a BFS tree from the highest-degree vertex: the line is the deepest branch through the root plus the second deepest, and every other branch is a piece along its deepest son. The idea came from branchPruner, but the tree is now built once and read through `bfsExtensions` (now `utilities/bfsChains.go`).
+**What:** `bfsLine` builds the first line and pieces from a BFS tree from the highest-degree vertex: the line is the deepest branch through the root plus the second deepest, and every other branch is a piece along its deepest son. The idea came from branchPruner, but the tree is now built once and read through `bfsExtensions` (now `pathCover/core/bfsChains.go`).
 
 **Result:**
 
@@ -198,8 +206,44 @@ The time came back without a single answer lost; the found count on FHCP didn't 
 
 **Why:** deterministic by a rule rather than by a seeded generator, and spread over the graph by construction, the property step 11 lost. Never repeats a root, and stops once every vertex has been one.
 
-**Result:** pending.
+**Result** (`runs/*-2026-12-10_224231.csv` against step 9):
+
+| FHCP ≤ 2000 | Graphs | Step 9 | Step 12 | Lost vs 9 | New vs 9 | Either |
+| --- | --- | --- | --- | --- | --- | --- |
+| Cubic | 53 | 34 | **25** | 17 | 8 | 42 |
+| Degrees 3–4 | 181 | 94 | 90 | 6 | 2 | 96 |
+| Dense | 11 | 11 | 11 | 0 | 0 | 11 |
+| Hubs and other | 93 | 0 | 0 | 0 | 0 | 0 |
+| **All** | **338** | **139** | **126** | **23** | **10** | **149** |
+
+- **Worse than seeded random roots,** mostly on cubic graphs (34 → 25). Finds took a median of ~24 tries' worth of time against ~20; the run took 22.0 min against 20.6, with 6 timeouts against 5.
+- **The two orders find different graphs:** 23 lost and 10 new, 149 between them. Which graphs a restart order closes is largely luck of the order; what matters is how varied the roots are.
+- **Seeded sets:** every Hamiltonian graph still found, no false claims. Never repeating a root did not shorten the slowest sparse run (a graph without a cycle: 164 → 183 ms), so its cost is the windows of each try, not repeated roots.
+- **Why it loses:** the farthest vertex is always at the edge of what has been covered, and on gadget-built graphs those vertices tend to be the same kind (the tips of similar gadgets): spread out in distance, not in kind.
+
+**Full FHCP, 1001 graphs** (`runs/fhcpfull-step12.csv`, 4 h 44 min): **179 found** (step 6: 51, none lost), 389 timeouts. By size: ≤ 2000: 126; 2001–5000: 51 of 489 (230 timeouts); > 5000: 2 of 174 (155 timeouts). By kind: cubic 35/102, degrees 3–4 133/321, degrees 5–8 0/38, hubs 11/540. **Reverted** to step 9's seeded random roots for its full run; `FarthestRoot` is kept for the comparison.
+
+## Step 13: hubs last
+
+**What:** a hub is a vertex whose degree is at least 3× the median (`pathCover/core/hubs.go`). Each try first builds with every unforced hub edge hidden, from a root that isn't a hub, then restores the edges and goes on building; the window memo and the rotation memo are cleared at both switches, since the edges changed. Branching `v2` (`-solvers branching-hubs`); v1, compact and pathcover are unchanged.
+
+**Why:** 529 of the 1001 FHCP graphs are sparse hub graphs (a degree-4 mesh plus a few vertices of degree 14 to 200), and step 12 found none of them. The first root was the biggest hub, whose BFS tree is ~150 short branches; any BFS reaches a hub within a few levels and fans out; and the cheap moves spend a hub, which the cycle passes once, wherever it is handy. Without the hub edges the line is built on the mesh, the kind of graph the cheap moves already handle, and the hubs then join the pieces that are left.
+
+**Result** (`runs/fhcp2000-hubs.csv` against step 9's `runs/fhcp2000-2026-12-11_093736.csv`, FHCP ≤ 2000):
+
+| Kind | Graphs | Step 9 | Hubs last | Timeouts 9 → 13 | Minutes 9 → 13 |
+| --- | --- | --- | --- | --- | --- |
+| Cubic | 53 | 34 | 34 | 0 → 0 | 0.4 → 0.5 |
+| Degrees 3–4 | 181 | 94 | 94 | 0 → 0 | 9.1 → 9.3 |
+| Degrees 5–8 | 16 | 0 | 0 | 0 → 0 | 0.4 → 0.4 |
+| Dense | 11 | 11 | 11 | 0 → 0 | 0.0 → 0.0 |
+| Sparse hubs | 77 | 0 | **0** | 5 → 0 | 10.2 → 6.0 |
+| **All** | **338** | **139** | **139** | **5 → 0** | **20.2 → 16.2** |
+
+- **No graph gained or lost.** Hub graphs now fail faster (no timeouts), nothing else moved.
+- **Why it can't help much:** in a Hamiltonian cycle each hub is passed once, so with k hubs the mesh is covered by exactly k paths, each running from one hub to the next. The hidden phase tries to build one line through the mesh, which is the wrong target. In most of these graphs every mesh vertex has exactly one hub neighbour and the mesh is 3-regular once the hubs are out: the hard cubic case, with the extra constraint that the k paths must end at the right hubs.
+- **Hub counts over all 529 sparse hub graphs:** 1–2 hubs: 17, 3–10: 67, 11–20: 24, 21–60: 145, more than 60: 276. Gluing k mesh paths exactly (Held–Karp over paths and hubs) is only feasible up to ~20 hubs, so 108 graphs at most.
 
 ## What's next
 
-See [What can be improved](BranchingSolver.md#what-can-be-improved). In short: make the windows cheaper (reuse the table, small windows first, skip windows that already failed), let windows reach pieces through other pieces, stop a split when its smaller child fails, then add the stats entry, ablation and cutoffs. Cubic graphs remain the wall.
+Step 9 is the final version (v1, with `compact` as its plain-call form); v2 adds hubs last. Still to run: step 9 on the whole FHCP set, to set against step 12's 179 of 1,001. Beyond that, see [What can be improved](BranchingSolver.md#what-can-be-improved): the stats entry, ablation and cutoffs. Cubic graphs, and the sparse hub graphs built on cubic meshes, remain the wall.

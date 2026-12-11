@@ -1,6 +1,8 @@
 # Branching Solver
 
-The final Hamiltonian cycle solver of the project: one clean rewrite of the ideas that worked in [branch & prune](../BranchPruner/BranchPruneIdea.md) (BFS tree, take, give) and [branch shift](../BranchShift/BranchShift.md) (rotations, windows, cuts, propagation), built so that every idea is a small stage that can be switched off. It's inexact: it never claims a cycle that isn't there, it proves "no" only with a real proof, and otherwise it says "not found". Each step, what it tried to fix and what it measured: [BranchingSolverExperiments.md](BranchingSolverExperiments.md). A 10-minute route through the code, for explaining it: [BranchingSolverWalkthrough.md](BranchingSolverWalkthrough.md).
+The final Hamiltonian cycle solver of the project: one clean rewrite of the ideas that worked in [branch & prune](../BranchPruner/BranchPruneIdea.md) (BFS tree, take, give) and [branch shift](../BranchShift/BranchShift.md) (rotations, windows, cuts, propagation), built so that every idea is a small stage that can be switched off. It's inexact: it never claims a cycle that isn't there, it proves "no" only with a real proof, and otherwise it says "not found". Each step, what it tried to fix and what it measured: [BranchingSolverExperiments.md](BranchingSolverExperiments.md). Every algorithm and heuristic it uses, under its standard name, with what measuring it showed: [BranchingSolverTechniques.md](BranchingSolverTechniques.md).
+
+Each technique is also a solver of its own (`reductions`, `pathCover`, `windows`, and the `posa` baseline), so what each one adds can be measured alone; the branching solver is their composition (see [Files](#files) and [Each technique alone](#each-technique-alone)).
 
 ## Why a rewrite
 
@@ -23,11 +25,11 @@ branchingSolver keeps the ideas and drops the bookkeeping:
 | `ProvenNone` | A real proof: forcing contradiction, cut vertex, 2-vertex cut with 3+ sides, or a split child with one of those |
 | `NotFound` | Neither: the stages ran out of moves |
 
-Through the dispatcher (`solvers.SolverFunc`) the answer is a `bool`, `true` only for `Found`. A caller that wants the status or the cycle passes an optional `*branchingsolver.Outcome` after the graph, as AGENTS.md describes. A vertex of degree ≤ 1 is an error, the early stop every Hamiltonian solver shares.
+Through the dispatcher (`solvers.SolverFunc`) the answer is a `bool`, `true` only for `Found`. A caller that wants the status or the cycle passes an optional `*pathcover.Outcome` after the graph, as AGENTS.md describes. A vertex of degree ≤ 1 is an error, the early stop every Hamiltonian solver shares.
 
 ## The state
 
-`share/state.go`. Adjacency is a bitset per vertex (`share/bitset.go`): O(1) edge tests, n²/8 bytes in all.
+`pathCover/core/state.go`. Adjacency is a bitset per vertex (`pathCover/core/bitset.go`): O(1) edge tests, n²/8 bytes in all.
 
 | Field | What it holds |
 | --- | --- |
@@ -40,10 +42,10 @@ Through the dispatcher (`solvers.SolverFunc`) the answer is a `bool`, `true` onl
 | `Status`, `Cycle` | The answer once a stage settles it |
 | `Label` | Maps each vertex to the vertex of the parent graph, for the children of a split |
 | `RotatedEnds`, `RotatedAt` | The ends rotations have produced since the line last changed length |
-| `FailedWindows` | Window searches that found no path; the build never changes `Adj`, so they are never run again |
-| `Rand` | The only source of randomness, so a seed fixes the run (the Pósa baseline uses it; the branching solver is deterministic) |
+| `FailedWindows` | Window searches that found no path. The edges don't change during a build, so they are never run again; hubs last clears them whenever it hides or restores edges |
+| `Rand` | The only source of randomness, so a seed fixes the run: the restarts draw their roots from it, and the Pósa baseline its moves |
 
-`PieceOf` and `Pos` are the only index fields, and every line/piece helper in `share/line.go` rewrites them as it moves vertices. That was the price of making take O(m) instead of O(n²).
+`PieceOf` and `Pos` are the only index fields, and every line/piece helper in `pathCover/core/line.go` rewrites them as it moves vertices. That was the price of making take O(m) instead of O(n²).
 
 ## The pipeline
 
@@ -57,20 +59,28 @@ solve:
         (the smaller side not found → only the bigger side's reductions, then build here)
     build, until settled or a pass makes no progress:
         bfsLine → extend → take → give → closeWindow → rotate → window → windowReach
-        stuck → start over from the vertex farthest from every root tried so far, up to Config.Restarts (100) times
+        stuck → start over from a root drawn from the seeded generator, up to Config.Restarts (100) times
+        (v2, hubs last: each try first builds without the hubs' unforced edges, then with them)
 ```
+
+### Versions
+
+| Version | CLI name | What |
+| --- | --- | --- |
+| `v1` (default) | `branching` | The pipeline above, driven by `Config` and its stage lists, so any stage can be switched off |
+| `compact` | `branching-compact` | The same pipeline as plain calls: `compactReduce`, `compactSplit`, `compactBuild`, each a loop over one `\|\|` chain. Same answers as v1, graph by graph (FHCP ≤ 2000: 126 and 126, 0 differences); the version to read |
+| `v2` | `branching-hubs` | v1 with hubs last (see [Hubs last](#hubs-last-v2)) |
 
 In both phases a pass runs the stages in order and **starts again from the first one after any progress**, so the cheap stages always run before the expensive ones. The phases are separate because reductions only remove edges and build stages only move vertices: nothing the build does can enable a new reduction, so the cut checks run once instead of on every pass.
 
 ### Restarts
 
-The starting line decides most of what the build stages can do, and it comes from one root. When the build gets stuck, `solve` clears the line and the pieces and builds again from another root, up to `Config.Restarts` times (and at most n − 1).
+The starting line decides most of what the build stages can do, and it comes from one root. When the build gets stuck, `solve` clears the line and the pieces and builds again from another root, up to `Config.Restarts` times.
 
-- **Which roots** (`farthestRoot`, `bfsLine.go`): the first try keeps the highest-degree root; each restart takes the vertex farthest, by BFS distance, from every root tried so far, the lowest label on a tie. This is farthest-first traversal (Gonzalez, 1985): the tries spread over the whole graph, which is what makes restarts work (choosing roots by how good their starting line looks clusters them and did worse, step 11). It costs one BFS per restart.
-- **No repeats:** a tried root is at distance 0, so it never comes back; once every vertex has been a root the restarts stop. The build is deterministic, so a repeat could only fail again.
+- **Which roots** (`Build`, `pathCover/core/solver.go`): the first try keeps the highest-degree root; each restart draws its root from `s.Rand`, seeded from `Config.Seed` (0 by default), so a run is reproducible. Roots may repeat on small graphs. Farthest-first roots (`FarthestRoot`, Gonzalez 1985: each restart from the vertex farthest from every root tried so far) were tried as a deterministic alternative in step 12 and found fewer graphs (126 vs 139 on FHCP ≤ 2000, mostly cubic); `FarthestRoot` stays in `bfsLine.go` for that comparison.
 - **What carries over:** the reduced graph and `FailedWindows`; the build never changes `Adj`, so a window that failed once fails again.
 
-### Reductions
+### Reductions (`reductions/core/`)
 
 - **`propagate`** (`propagate.go`, `forcing.go`): the rules every Hamiltonian cycle obeys, applied with a work queue until nothing changes:
   - a vertex with 2 edges uses both, so they're forced;
@@ -83,16 +93,16 @@ The starting line decides most of what the build stages can do, and it comes fro
 
 ### Split and stitch
 
-`split.go`. After the reductions, the most balanced remaining 2-vertex cut, among the same type-1 pairs, with at least 2 vertices on each side so each child is smaller:
+`reductions/core/split.go`. After the reductions, the most balanced remaining 2-vertex cut, among the same type-1 pairs, with at least 2 vertices on each side so each child is smaller:
 
 - **Each side becomes a child `State`:** the side, `a`, `b`, and a dummy vertex joined only to `a` and `b`. The dummy has degree 2, so a child cycle must use `a–dummy–b`, and what's left is an `a → b` path through the side. The graph has a cycle exactly when both children do.
 - **Each child runs the whole pipeline** (`solve`), so it can split again. The smaller child goes first.
 - **Early stop:** if the smaller child is not found, the graph can't be found through the split. The bigger child then only runs its reductions (a proof there still proves "no"), and the graph goes on to its own build, so a failed split costs about as much as not splitting.
 - **Stitch:** drop the dummies; the two `a → b` paths, one reversed, make the cycle. A child proven "no" proves the graph "no".
 
-### Build
+### Build (`pathCover/core/`, `windows/core/`)
 
-- **`bfsLine`** (`bfsLine.go`, `utilities/bfsChains.go`): only on an empty line. A BFS tree from the root; the line is the deepest branch through the root and the second deepest, and every other branch becomes a piece along its deepest son. `bfs.BfsTree` is minimal and immutable; the derivations (heights, chains) are functions in `utilities`.
+- **`bfsLine`** (`pathCover/core/bfsLine.go`, `bfsChains.go`): only on an empty line. A BFS tree from the root; the line is the deepest branch through the root and the second deepest, and every other branch becomes a piece along its deepest son. `bfs.BfsTree` is minimal and immutable; the derivations (heights, chains) are functions in `pathCover/core`.
 - **`extend`** (`extend.go`): append the longest stretch of a piece that touches the tail (or the head), cut to its farther end.
 - **`take`** (`take.go`): insert a stretch of a piece between two consecutive line vertices whose off-line neighbours are in that piece. Per gap it records the lowest and highest index each piece reaches next to `L[i+1]`, so the best stretch is found in O(m) per pass.
 - **`give`** (`give.go`): join two pieces whose ends touch.
@@ -101,9 +111,19 @@ The starting line decides most of what the build stages can do, and it comes fro
 - **`window`** (`window.go`): for each piece, a window: the piece, the line stretch around where it attaches, and other pieces touching that stretch. An exact search finds a path through all of it that keeps the stretch's inner ends; the path replaces the stretch (`SpliceLine`), so the line grows by every piece in the window. Each piece gets a window of ≤ 12 vertices first (backtracking), then one of ≤ 20 (Held–Karp).
 - **`windowReach`** (`windowReach.go`): only once every plain window failed. A 20-vertex window that also takes in pieces touching the pieces already in it, so a piece with no line neighbour near the stretch can get in. Pieces whose window gains nothing over the plain one are skipped.
 
+### Hubs last (v2)
+
+`pathCover/core/hubs.go`. A hub is a vertex whose degree is at least 3× the median degree; a Hamiltonian cycle uses only 2 of its edges, so most of them mislead the build. With `Config.HubsLast`, each try:
+
+1. hides every unforced edge at a hub, and moves a hub root to the highest-degree vertex that isn't one;
+2. builds on what is left, where the hubs are lone pieces;
+3. restores the edges and builds on, so `take` and `give` can use a hub to join two pieces or slip between two line vertices.
+
+A graph without hubs (cubic, degree 3–4, dense) builds exactly as in v1. On FHCP ≤ 2000 it changed no answer: no graph gained or lost, and the hub graphs stopped timing out (5 → 0, 10.2 → 6.0 min). Why it can't do more: [Misses](#misses).
+
 ### Exact searches
 
-`windowGraph.go`, `pathDfs.go`, `heldKarp.go`. The window becomes a small graph with one `uint32` neighbour mask per vertex.
+`windows/core/`: `windowGraph.go`, `pathDfs.go`, `heldKarp.go`. The window becomes a small graph with one `uint32` neighbour mask per vertex.
 
 - **Pieces as forced chains first:** an inner piece vertex may only step to its two piece neighbours, which keeps pieces whole and prunes most paths. If that finds nothing, the search is retried with pieces free.
 - **Before searching:** a window where some vertex already has too few window edges (2, or 1 for a possible end) is turned down, and a window that already failed (same vertices, ends and inner piece vertices) is not searched again (`State.FailedWindows`).
@@ -120,39 +140,44 @@ The starting line decides most of what the build stages can do, and it comes fro
 
 ## Files
 
-`lib/solvers/hamiltonian/branchingSolver/`, one folder per role, each its own Go package. The root holds the version and the dispatcher, as in `bruteForce` and `heldKarp`. Start reading at `core/solver.go`: `Solve` is the whole pipeline, top to bottom (reduce, split, build). What the solver shares with the Pósa baseline lives in `lib/solvers/hamiltonian/share/`, and the baseline itself in `lib/solvers/hamiltonian/posa/`.
+Every technique is its own solver under `lib/solvers/hamiltonian/`, built like `posa`: the algorithm in `<name>/core/`, and the root holding only the dispatcher and its versions. The branching solver is the composition: `branchingSolver/solver.go` imports reductions, pathCover and windows and lists their stages, so each stage's package says where it runs from (`pathcover.Repeat`, `reductions.Split`, `pathcover.Rotate`, `windows.Window`). Start reading at `branchingSolver/solver.go`: `Solve` is the whole pipeline, top to bottom (reduce, split, build).
 
 | Where | File | What |
 | --- | --- | --- |
-| `branchingSolver/` | `dispatcher.go` | `GetSolver`: version `v1` (the default) |
-| | `v1.go` | `SolverV1`: `core.Solve` with `core.DefaultConfig`. A new version is a `v2.go` with its own `Config` |
-| `branchingSolver/core/` | `solver.go` | `Solve` and its three steps, `repeat` (the stage loop), `Stage`, `Config`, `DefaultConfig` (the two stage lists) |
-| | `propagate.go`, `forcing.go` | Forced-edge propagation: the rules, and their scratch bookkeeping |
-| | `cutVertex.go`, `twoCut.go` | The cut proofs |
-| | `split.go` | Split at a 2-vertex cut, stitch the children |
-| | `bfsLine.go` | The starting line and pieces |
-| | `extend.go`, `take.go`, `give.go`, `rotate.go` | The cheap moves, one function each |
-| | `window.go`, `windowReach.go`, `closeWindow.go` | The window stages |
-| `branchingSolver/utilities/` | `bfsChains.go` | Heights and chains of a BFS tree, for the starting line |
-| | `lowpoints.go` | DFS lowpoints, for the cut checks and the split |
-| | `windowGraph.go`, `pathDfs.go`, `heldKarp.go` | The window graph and its exact searches |
-| `share/` | `state.go`, `bitset.go`, `line.go` | The state, its bitsets, and the line and piece helpers; `CheckDegrees`, `CloseIfDone`, `Outcome` |
-| | `result.go` | `Status`, `Outcome`, and `WithOutcome`, the dispatcher adapter both solvers use |
+| `pathCover/core/` | `state.go`, `bitset.go`, `line.go` | The path cover every solver works on (line and pieces), its bitsets, and the line and piece helpers; `CheckDegrees`, `CloseIfDone`, `Outcome` |
+| | `stage.go` | `Stage`, `NamedStage` and `Repeat`, the stage loop every solver runs |
+| | `result.go` | `Status`, `Outcome`, and `WithOutcome`, the dispatcher adapter every solver uses |
 | | `check.go` | `Check`: the State invariants the tests verify after every stage |
-| | `testgraphs/` | Graphs and checks the tests of every package share |
-| `posa/` | `dispatcher.go`, `v1.go` | The Pósa baseline (`-solvers posa`): random extensions and rotations on the same `State`, at most 10·n² steps |
+| | `bfsLine.go`, `bfsChains.go` | The starting line and pieces from a BFS tree, and `FarthestRoot` (step 12's root order, kept for comparison) |
+| | `extend.go`, `take.go`, `give.go`, `rotate.go` | The deterministic moves, one function each |
+| | `hubs.go` | `Hubs` and `BuildWithoutHubs`: build each try without the hubs' edges first (branching `v2`, step 13) |
+| | `solver.go` | `Stages`, `Build` (the stage loop plus restarts), and `Solve` (`-solvers pathcover` = v1, no restarts; `pathcover-restarts` = v2, 100 restarts) |
+| | `testgraphs/` | Graphs, State builders and checks the tests of every package share |
+| `posa/core/` | `posa.go` | Pósa's random `Extend` and `Rotate` on a single path, and the baseline's `Solve` (`-solvers posa`), at most 10·n² steps |
+| `reductions/core/` | `propagate.go`, `forcing.go` | Forced-edge propagation: the rules, and their scratch bookkeeping |
+| | `cutVertex.go`, `twoCut.go`, `lowpoints.go` | The cut proofs and the DFS lowpoints they read |
+| | `split.go` | `Split` at a 2-vertex cut and the stitch of the children; the caller passes how to solve and reduce a child |
+| | `solver.go` | `Stages`, `Reduce`, and `Solve`: reduce, split, reduce each side (`-solvers reductions`) |
+| `windows/core/` | `window.go`, `windowReach.go`, `closeWindow.go` | The window stages |
+| | `windowGraph.go`, `pathDfs.go`, `heldKarp.go` | The window graph and its exact searches |
+| | `solver.go` | `Stages` and `Solve`: the BFS line repaired by windows alone (`-solvers windows`) |
+| `branchingSolver/` | `solver.go` | `Solve`, `Config`, `DefaultConfig`: the reductions, the split, then the path-cover moves and the windows interleaved, with restarts |
+| | `compact.go` | `SolverCompact` (version `compact`, `-solvers branching-compact`): v1 as plain calls, with no stage lists or callbacks: `compactReduce`, `compactSplit` and `compactBuild` read top to bottom, and give the same answers |
+| | `dispatcher.go`, `v1.go`, `v2.go` | `GetSolver`: `v1` (the default, `Solve` with `DefaultConfig`), `v2` (`HubsLast` on) and `compact` |
 
 ## Tests
 
 Next to the code they test, in each package; run them all with `tools/testBranching.sh` (`--full` for the long ones):
 
-- **`share.Check`** after every stage of every test run: line and pieces are paths in `Adj`, cover every vertex once, and the index fields match.
+- **`pathcover.Check`** after every stage of every test run: line and pieces are paths in `Adj`, cover every vertex once, and the index fields match.
 - **Known graphs:** K4, K6, C5, C8, house, Petersen, two triangles, 2-cut graphs; each across matrix, list and bitmap.
 - **Against brute force** (n ≤ 12, several densities, random and planted, random root): no false cycle, no false "no".
 - **Reductions:** the graph left by the reductions has a cycle exactly when the original does (brute force on both).
 - **Windows:** backtracking and Held–Karp agree on 440 random windows, and every path is checked.
 - **Split:** random graphs built around a cut `{0, 1}` against brute force.
 - **Every root:** every known Hamiltonian graph closes from every root.
+- **Versions:** `TestCompactMatchesV1` requires the same status and the same cycle from compact and v1 on every known graph and 66 random ones; the known-graph and brute-force tests run with hubs last off and on.
+- **Each technique's solver** (`reductions`, `pathCover`, `windows`, `posa`) has the same set of its own: known graphs, brute force, degree ≤ 1, dispatcher and cancellation.
 
 ## How to benchmark it
 
@@ -165,6 +190,9 @@ make build cmd
 ./bin/cmd -graphs 0 -graph-output benchmark/data/sparse.jsonl  -csv-output benchmark/runs/sparse.csv  -solvers brute,branching -timeout-on 10s
 # FHCP (tools/downloadFhcp.sh), graphs of at most 2000 vertices
 ./bin/cmd -graphs 0 -graph-output benchmark/data/fhcp -max-vertices 2000 -csv-output benchmark/runs/fhcp2000.csv -solvers branching -timeout-on 30s
+# Each technique alone, next to the whole solver
+./bin/cmd -graphs 0 -graph-output benchmark/data/fhcp -max-vertices 1000 -csv-output benchmark/runs/fhcp1000-algos.csv \
+  -solvers posa,reductions,pathcover,pathcover-restarts,windows,branching -timeout-on 30s
 ```
 
 ## Results
@@ -209,9 +237,43 @@ The whole run takes 20.6 min at a 30 s timeout; 5 graphs time out.
 
 The kinds come from `tools/fhcpMeta.sh`, which writes each graph's size and min/max degree to `benchmark/data/fhcp-meta.csv` for joining with a run. For reference, branchShift's docs report 15 of 1,001 for its V6 and V8.
 
+### Each technique alone
+
+FHCP ≤ 1000 (171 graphs), each technique's solver against the whole branching solver, 30 s timeout (`runs/fhcp1000-algos.csv`; run with step 12's farthest-first roots, which find the same 80 as step 9 on these graphs).
+
+| Solver | What it runs | Found | Timeouts | Total time |
+| --- | --- | --- | --- | --- |
+| `branching` | Everything | **80** | 0 | 127 s |
+| `pathcover-restarts` | BFS line + extend, take, give, rotate, 100 restarts | 66 | 5 | 173 s |
+| `pathcover` | The same, one root | 14 | 0 | 5 s |
+| `reductions` | Propagation, cut proofs, splits | 10 | 0 | 0.2 s |
+| `posa` | Pósa's random rotation–extension, 10·n² steps | 1 | 0 | 152 s |
+| `windows` | BFS line + window searches only | 0 | 0 | 14 s |
+
+- **Restarts carry the build:** one root finds 14, restarts 66, and every cubic graph found depends on them (0 → 25).
+- **Reductions settle the dense graphs** on their own, in under a millisecond, and keep path cover from timing out on graphs the reductions shrink.
+- **Windows find nothing alone, but add 9 graphs** path cover with restarts can't reach, and save time on the hard ones by closing tries earlier.
+- **Pósa's random algorithm alone** finds 1, which branching also finds.
+
 ### The whole FHCP set
 
-Not run yet with step 9. Step 6, on all 1,001 graphs (66 to 9,528 vertices) at 30 s: 51 found, 10 timeouts (all sparse graphs of 5,053–8,544 vertices), 1,346 s in all. On graphs over 5,000 vertices one try took a median of 3.1 s, so 100 restarts won't fit in 30 s there.
+Step 12 (farthest-first roots), all 1,001 graphs (66 to 9,528 vertices) at 30 s, 4 h 44 min (`runs/fhcpfull-step12.csv`): **179 found** (step 6: 51, none of them lost), 389 timeouts. Step 9 on the whole set is pending.
+
+| Vertices | Graphs | Found | Timeouts |
+| --- | --- | --- | --- |
+| ≤ 2,000 | 338 | 126 | 4 |
+| 2,001–5,000 | 489 | 51 | 230 |
+| > 5,000 | 174 | 2 | 155 |
+
+| Kind | Graphs | Found | Timeouts |
+| --- | --- | --- | --- |
+| Cubic | 102 | 35 | 27 |
+| Max degree 4 | 321 | 133 | 57 |
+| Max degree 5–8 | 38 | 0 | 13 |
+| Dense (average degree > 20) | 11 | 11 | 0 |
+| Sparse hubs | 529 | 0 | 292 |
+
+Above 2,000 vertices the 30 s limit binds more than the method: most of those runs time out partway through their 101 tries.
 
 ### Hits
 
@@ -222,7 +284,7 @@ Not run yet with step 9. Step 6, on all 1,001 graphs (66 to 9,528 vertices) at 3
 
 ### Misses
 
-- **FHCP, hub graphs:** 0 of 93. Degree-2 and 3 vertices around a few hubs of degree 100–1,000 (average degree 3–7), or min degree 4. Re-rooting doesn't help them. A backtracking search on forced edges found 12 of 26 of them in an experiment (steps 8 and 10), but its cost is exponential and only the timeout bounds it, so it was left out.
+- **FHCP, sparse hub graphs:** none of the 529 (53% of the set). Most are a 3-regular mesh where every vertex also has one edge to a hub, with anywhere from 2 to over 100 hubs. A cycle passes each hub once, so with k hubs the mesh must be covered by exactly k paths, each running from one hub to the next: the cubic problem again, with the extra demand that every path ends at the right hubs. Re-rooting doesn't help, and neither does building without the hubs first (v2). 421 of them have more than 20 hubs, too many to glue k paths exactly. A backtracking search on forced edges found 12 of 26 hub graphs in an experiment (steps 8 and 10), but its cost is exponential and only the timeout bounds it, so it was left out.
 - **FHCP, cubic and degree 3–4:** 106 of 234 missed. The windows (20 vertices) are local and the line's mistakes are global.
 - **Speed against brute force:** on these small graphs brute force is 10–25× faster at the median. The solver pays off where brute force blows up.
 
@@ -241,4 +303,5 @@ Cheaper windows, windows that reach further and splits that stop early were step
 1. **Stats.** A benchmark entry with the status (`provenNone` vs `notFound`), which stage closed the cycle, line length at the end, splits and windows tried. Today proofs and splits are only inferred from times.
 2. **Ablation and cutoffs.** A `-disable` flag over stage names (the `Config` lists already allow it), a progress-based stall cutoff, a per-stage step budget, and `BENCHMARKS.md` with the ablation table.
 3. **Cubic graphs.** The real wall. Ideas that address it directly, each a stage: edge probing (branch on an edge, propagate, delete it on contradiction; branchShift V7 tried this and dropped it for its cost, so it needs a budget), longer windows on a line stretch chosen by where pieces cluster, and type-2 separation pairs for more splits.
-4. **Bitmap graph on `Bitset`.** `graph.BitMap` could wrap the same bitset type, so `NewState` copies words instead of reading neighbours one by one.
+4. **Hub graphs, few hubs.** For the 108 sparse hub graphs with at most 20 hubs, build the mesh into about k paths and choose exactly (Held–Karp over paths and hubs) which hub joins which pair of path ends. Considered and not pursued: it only works when the mesh comes out in the right number of paths, which is the cubic difficulty again.
+5. **Bitmap graph on `Bitset`.** `graph.BitMap` could wrap the same bitset type, so `NewState` copies words instead of reading neighbours one by one.
