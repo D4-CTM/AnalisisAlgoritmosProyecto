@@ -36,23 +36,6 @@ func StateWith(t *testing.T, n uint32, edges [][2]uint32, line []uint32, pieces 
 	return s
 }
 
-// Checked wraps every stage so the State invariants are verified after each call.
-func Checked(t *testing.T, stages []pathcover.NamedStage) []pathcover.NamedStage {
-	t.Helper()
-	var out []pathcover.NamedStage
-	for _, stage := range stages {
-		out = append(out, pathcover.NamedStage{Name: stage.Name, Run: func(s *pathcover.State) bool {
-			progress := stage.Run(s)
-			if err := pathcover.Check(s); err != nil {
-				t.Fatalf("after %s: %v", stage.Name, err)
-			}
-			return progress
-		}})
-	}
-
-	return out
-}
-
 // CheckOutcome fails when out claims a cycle that isn't one, a cycle in a graph that has none, or "none" in a graph
 // that has one.
 func CheckOutcome(t *testing.T, g graph.Graph, out pathcover.Outcome, hamiltonian bool, what string) {
@@ -89,18 +72,3 @@ func GraphOf(t *testing.T, s *pathcover.State) graph.Graph {
 
 	return g
 }
-
-// Shift adds k to both ends of every edge.
-func Shift(edges [][2]uint32, k uint32) [][2]uint32 {
-	out := make([][2]uint32, len(edges))
-	for i, e := range edges {
-		out[i] = [2]uint32{e[0] + k, e[1] + k}
-	}
-
-	return out
-}
-
-// TwoK4s joins two copies of K4 through the cut {0, 1}: 0 touches 2, 3 and 6, 7; 1 touches 4, 5 and 8, 9.
-var TwoK4s = append(append(append(Shift(Complete(4), 2), Shift(Complete(4), 6)...),
-	[2]uint32{0, 2}, [2]uint32{0, 3}, [2]uint32{1, 4}, [2]uint32{1, 5}),
-	[2]uint32{0, 6}, [2]uint32{0, 7}, [2]uint32{1, 8}, [2]uint32{1, 9})

@@ -18,14 +18,14 @@ type windowGraph struct {
 	adj      []uint32
 }
 
-// newWindowGraph builds the window over vertices. With keepChains, a vertex inside a piece (not one of its ends) may
-// only step to its two piece neighbours, so the search keeps the pieces whole and has far fewer paths to try.
-func newWindowGraph(s *pathcover.State, vertices []uint32, keepChains bool) windowGraph {
+// newWindowGraph builds the window over vertices. A vertex inside a piece (not one of its ends) may only step to its
+// two piece neighbours, so the search keeps the pieces whole and has far fewer paths to try.
+func newWindowGraph(s *pathcover.State, vertices []uint32) windowGraph {
 	w := windowGraph{vertices: vertices, adj: make([]uint32, len(vertices))}
 	for i, u := range vertices {
 		for j := i + 1; j < len(vertices); j++ {
 			v := vertices[j]
-			if !s.HasEdge(u, v) || (keepChains && (!keepsChain(s, u, v) || !keepsChain(s, v, u))) {
+			if !s.HasEdge(u, v) || !keepsChain(s, u, v) || !keepsChain(s, v, u) {
 				continue
 			}
 
@@ -53,7 +53,8 @@ func keepsChain(s *pathcover.State, v, u uint32) bool {
 	return piece[j-1] == u || piece[j+1] == u
 }
 
-// innerPieceMask returns the bitmask of the window vertices that sit inside a piece, the only ones keepChains changes.
+// innerPieceMask returns the bitmask of the window vertices that sit inside a piece, whose steps keepsChain limits. The
+// same vertices with other inner piece vertices make another window graph, so it is part of the failed-window key.
 func innerPieceMask(s *pathcover.State, vertices []uint32) uint32 {
 	var mask uint32
 	for i, v := range vertices {
@@ -65,8 +66,8 @@ func innerPieceMask(s *pathcover.State, vertices []uint32) uint32 {
 	return mask
 }
 
-// WindowPath searches a path through every window vertex from local 0 to a vertex in ends, first keeping the pieces
-// whole and, if that finds nothing, letting it break them. It returns the path in the graph's labels. A search that
+// WindowPath searches a path through every window vertex from local 0 to a vertex in ends, keeping the pieces whole.
+// It returns the path in the graph's labels. A search that
 // already failed on the same window is not run again: see pathcover.State.FailedWindows.
 func WindowPath(s *pathcover.State, vertices []uint32, ends uint32) ([]uint32, bool) {
 	inner := innerPieceMask(s, vertices)
@@ -75,13 +76,11 @@ func WindowPath(s *pathcover.State, vertices []uint32, ends uint32) ([]uint32, b
 		key = binary.LittleEndian.AppendUint32(key, v)
 	}
 	if s.FailedWindows[string(key)] {
+		s.Count("memoSkip")
 		return nil, false
 	}
 
-	path, ok := hamiltonianPath(s, newWindowGraph(s, vertices, true), ends)
-	if !ok && !s.Stopped() && inner != 0 {
-		path, ok = hamiltonianPath(s, newWindowGraph(s, vertices, false), ends)
-	}
+	path, ok := hamiltonianPath(s, newWindowGraph(s, vertices), ends)
 	if !ok {
 		if !s.Stopped() {
 			if s.FailedWindows == nil {
@@ -108,8 +107,16 @@ func hamiltonianPath(s *pathcover.State, w windowGraph, ends uint32) ([]int, boo
 		return nil, false
 	}
 	if len(w.adj) <= MaxDfsWindow {
-		return pathDfs(s, w, ends)
+		path, ok := pathDfs(s, w, ends)
+		if ok {
+			s.Count("dfsFound")
+		}
+		return path, ok
 	}
 
-	return heldKarp(s, w, ends)
+	path, ok := heldKarp(s, w, ends)
+	if ok {
+		s.Count("hkFound")
+	}
+	return path, ok
 }

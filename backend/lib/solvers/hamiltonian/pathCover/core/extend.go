@@ -7,6 +7,7 @@ func Extend(s *State) bool {
 	if len(s.Line) == 0 {
 		root := s.PieceOf[s.Root]
 		s.AppendLine(s.CutStretch(root, 0, len(s.Pieces[root])-1))
+		s.Moved("extend")
 		return true
 	}
 
@@ -21,6 +22,7 @@ func Extend(s *State) bool {
 	}
 
 	s.AppendLine(s.CutStretch(p, from, to))
+	s.Moved("extend")
 	return true
 }
 

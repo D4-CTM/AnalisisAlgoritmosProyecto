@@ -2,6 +2,7 @@ package core
 
 import (
 	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
+	"backend/lib/solvers/hamiltonian/pathCover/core/testgraphs"
 	"fmt"
 	"math/bits"
 	"math/rand/v2"
@@ -57,12 +58,7 @@ func checkWindowPath(t *testing.T, w windowGraph, ends uint32, path []int, what 
 
 // A window with no path is remembered, and asking again gives the same answer without a search; a path is still found.
 func TestWindowPathRemembersFailures(t *testing.T) {
-	s := pathcover.NewEmptyState(4, 0)
-	for v := range uint32(3) {
-		s.Adj[v].Add(v + 1)
-		s.Adj[v+1].Add(v)
-	}
-	s.Start()
+	s := testgraphs.FreshState(t, 4, [][2]uint32{{0, 1}, {1, 2}, {2, 3}})
 
 	// From 1, the path 0-1-2-3 can't reach both 0 and 3.
 	for range 2 {

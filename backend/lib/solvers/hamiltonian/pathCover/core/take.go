@@ -54,5 +54,6 @@ func Take(s *State) bool {
 	}
 
 	s.InsertLine(bestGap+1, s.CutStretch(bestPiece, bestFrom, bestTo))
+	s.Moved("take")
 	return true
 }

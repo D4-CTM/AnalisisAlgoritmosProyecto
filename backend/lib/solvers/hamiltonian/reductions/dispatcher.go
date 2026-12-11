@@ -1,5 +1,5 @@
-// Package reductions is the reductions solver: forced-edge propagation, the cut-vertex and 2-vertex-cut checks, and the split at a
-// 2-vertex cut, with nothing built. It finds a cycle only when the forced edges form one.
+// Package reductions is the reductions solver: forced-edge propagation alone, with nothing built. It finds a cycle
+// only when the forced edges form one.
 // The algorithm lives in core; this package only exposes it as a solver.
 package reductions
 

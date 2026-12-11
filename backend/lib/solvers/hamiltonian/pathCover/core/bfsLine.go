@@ -20,32 +20,43 @@ func BfsLine(s *State) bool {
 
 	s.Line, s.Pieces = LineAndChains(tree)
 	s.Reindex()
+	s.Moved("bfsLine")
 	return true
 }
 
-// farthestRoot picks where the next restart starts: the vertex farthest from every root tried so far, the lowest label
-// on a tie (farthest-first traversal), so the tries spread over the whole graph instead of clustering. dist holds each
-// vertex's distance to the nearest root tried before s.Root; a BFS from s.Root brings it up to date. It reports false
-// once every vertex has been a root, or when the BFS fails.
+// DfsLine is BfsLine on a DFS tree instead of a BFS tree: the same longest path through the root becomes the line and
+// the same deepest-son chains the pieces, so the two differ only in the tree. Sons go in label order, and Order is the
+// preorder, which LineAndChains reads like the BFS order: every vertex after its parent.
 //
 // Function created by claude
-func FarthestRoot(s *State, dist []uint32) (uint32, bool) {
-	tree, err := bfs.Build(uint32(s.N), s.Root, func(v uint32) iter.Seq[uint32] { return s.Adj[v].All() })
-	if err != nil {
-		return 0, false
-	}
-	for d, level := range tree.Levels() {
-		for _, v := range level {
-			dist[v] = min(dist[v], uint32(d))
-		}
+func DfsLine(s *State) bool {
+	if len(s.Line) > 0 {
+		return false
 	}
 
-	best := uint32(0)
-	for v := range uint32(s.N) {
-		if dist[v] > dist[best] {
-			best = v
+	n := uint32(s.N)
+	tree := &bfs.BfsTree{Root: s.Root, Parent: make([]uint32, n), Sons: make([][]uint32, n), Depth: make([]uint32, n)}
+	for v := range tree.Parent {
+		tree.Parent[v] = bfs.NO_PARENT
+	}
+	seen := make([]bool, n)
+	var visit func(v uint32)
+	visit = func(v uint32) {
+		seen[v] = true
+		tree.Order = append(tree.Order, v)
+		for u := range s.Adj[v].All() {
+			if !seen[u] {
+				tree.Parent[u] = v
+				tree.Sons[v] = append(tree.Sons[v], u)
+				tree.Depth[u] = tree.Depth[v] + 1
+				visit(u)
+			}
 		}
 	}
+	visit(s.Root)
 
-	return best, dist[best] > 0
+	s.Line, s.Pieces = LineAndChains(tree)
+	s.Reindex()
+	s.Moved("dfsLine")
+	return true
 }

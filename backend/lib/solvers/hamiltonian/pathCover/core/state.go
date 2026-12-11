@@ -1,5 +1,5 @@
 // Package core is the path cover: the State every Hamiltonian solver works on (one line grown through the graph, the
-// pieces off it, and the helpers that move vertices between them), the stage loop, the three-valued Outcome, and the
+// pieces off it, and the helpers that move vertices between them), the three-valued Outcome, and the
 // deterministic moves that merge the cover into one cycle. The other solvers (posa, reductions, windows,
 // branchingSolver) import this package for the State.
 package core
@@ -38,10 +38,8 @@ type State struct {
 	Root uint32
 	// Status stays NotFound until a stage proves there is no cycle or closes one.
 	Status Status
-	// Cycle is the closed line, in local labels, once Status is Found.
+	// Cycle is the closed line once Status is Found.
 	Cycle []uint32
-	// Label maps each local vertex to the vertex of the input graph; pieces of a split renumber their vertices.
-	Label []uint32
 	// Rand is the only source of randomness, so a seed fixes the whole run.
 	Rand *rand.Rand
 	// RotatedEnds holds the vertices that have been an end of the line since it last changed length; rotations never
@@ -52,6 +50,8 @@ type State struct {
 	// FailedWindows holds the window searches that found no path, keyed by the window's vertices, ends and inner
 	// piece vertices. Building never changes Adj, so the same search would fail again and is skipped.
 	FailedWindows map[string]bool
+	// Stats counts what the run did.
+	Stats *Stats
 
 	// ctx is the run's context, read through Tick so long loops inside a stage can stop.
 	ctx     context.Context
@@ -66,8 +66,17 @@ func NewState(g graph.Graph, seed uint64) (*State, error) {
 		return nil, err
 	}
 
-	s := NewEmptyState(int(g.Vertices()), seed)
-	for v := range uint32(s.N) {
+	n := int(g.Vertices())
+	s := &State{
+		N:      n,
+		Adj:    make([]Bitset, n),
+		Forced: make([]Bitset, n),
+		Rand:   rand.New(rand.NewPCG(seed, 0)),
+		Stats:  &Stats{Moves: map[string]int{}},
+	}
+	for v := range uint32(n) {
+		s.Adj[v] = NewBitset(n)
+		s.Forced[v] = NewBitset(n)
 		neighbours, _, err := g.UnweightedNeighboors(v, -1)
 		if err != nil {
 			return nil, fmt.Errorf("reading the neighbours of vertex %d: %w", v, err)
@@ -81,24 +90,6 @@ func NewState(g graph.Graph, seed uint64) (*State, error) {
 	return s, nil
 }
 
-// NewEmptyState allocates the state of a graph with n vertices and no edges, labelled as itself.
-func NewEmptyState(n int, seed uint64) *State {
-	s := &State{
-		N:      n,
-		Adj:    make([]Bitset, n),
-		Forced: make([]Bitset, n),
-		Label:  make([]uint32, n),
-		Rand:   rand.New(rand.NewPCG(seed, 0)),
-	}
-	for v := range uint32(n) {
-		s.Adj[v] = NewBitset(n)
-		s.Forced[v] = NewBitset(n)
-		s.Label[v] = v
-	}
-
-	return s
-}
-
 // Start makes every vertex its own piece and picks the root once the edges are in: the vertex of highest degree, the
 // lowest label on a tie.
 func (s *State) Start() {
@@ -110,6 +101,15 @@ func (s *State) Start() {
 	}
 
 	s.Reindex()
+}
+
+// Restart throws the line and pieces away and starts over from a root drawn from s.Rand, so the seed fixes every
+// restart. Whatever else the stages keep in s, such as removed edges or failed windows, carries over.
+func (s *State) Restart() {
+	s.Line, s.Pieces, s.RotatedEnds = nil, nil, nil
+	s.Start()
+	s.Root = uint32(s.Rand.IntN(s.N))
+	s.Count("restart")
 }
 
 // SetContext makes Tick read ctx from now on.
@@ -206,15 +206,11 @@ func (s *State) CloseIfDone() bool {
 
 	s.Status = Found
 	s.Cycle = slices.Clone(s.Line)
+	s.Stats.ClosedBy = s.Stats.last
 	return true
 }
 
-// Outcome translates the State's answer into an Outcome in the input graph's labels.
+// Outcome returns the State's answer and, when Found, its cycle.
 func (s *State) Outcome() Outcome {
-	out := Outcome{Status: s.Status}
-	for _, v := range s.Cycle {
-		out.Cycle = append(out.Cycle, s.Label[v])
-	}
-
-	return out
+	return Outcome{Status: s.Status, Cycle: s.Cycle}
 }

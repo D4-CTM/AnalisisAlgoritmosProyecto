@@ -40,5 +40,6 @@ func CloseWindow(s *pathcover.State) bool {
 
 	s.Line = append(middle, path...)
 	s.Reindex()
+	s.Moved("closeWindow")
 	return true
 }

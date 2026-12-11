@@ -60,6 +60,7 @@ func Rotate(s *State) bool {
 		s.ReverseLine(0, bestPivot-1)
 	}
 	s.RotatedEnds.Add(bestNewEnd)
+	s.Moved("rotate")
 
 	return true
 }

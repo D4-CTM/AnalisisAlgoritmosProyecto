@@ -4,7 +4,7 @@ import "fmt"
 
 // Check verifies the State invariants: symmetric edges with Forced inside Adj, every vertex exactly once across the
 // line and the pieces, consecutive vertices adjacent, and Pos and PieceOf matching Line and Pieces. The tests run it
-// after every stage; the solver itself never needs it.
+// after a stage or a whole run; the solver itself never needs it.
 func Check(s *State) error {
 	if len(s.Adj) != s.N || len(s.Forced) != s.N || len(s.Pos) != s.N || len(s.PieceOf) != s.N {
 		return fmt.Errorf("slices sized for %d vertices: adj %d, forced %d, pos %d, pieceOf %d",

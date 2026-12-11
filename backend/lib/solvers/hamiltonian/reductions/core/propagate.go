@@ -52,9 +52,14 @@ func Propagate(s *pathcover.State) bool {
 	case f.closed:
 		s.Status = pathcover.Found
 		s.Cycle = f.walk(0)
+		s.Stats.ClosedBy = "propagate"
 	}
 
-	return f.changed || f.failed || f.closed
+	progress := f.changed || f.failed || f.closed
+	if progress {
+		s.Moved("propagate")
+	}
+	return progress
 }
 
 // neighbours returns v's usable neighbours as a list, so the caller can change v's edges while it goes through them.

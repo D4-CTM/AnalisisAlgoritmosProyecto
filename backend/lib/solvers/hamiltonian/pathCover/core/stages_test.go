@@ -40,24 +40,6 @@ func TestTakeLongestStretch(t *testing.T) {
 	}
 }
 
-func TestGive(t *testing.T) {
-	// Pieces 3-4 and 5-6 touch through 4~6: they become 3-4-6-5. The single 2 touches nothing off the line.
-	edges := [][2]uint32{{0, 1}, {0, 2}, {1, 2}, {3, 4}, {5, 6}, {4, 6}}
-	s := testgraphs.StateWith(t, 7, edges, []uint32{0, 1}, [][]uint32{{2}, {3, 4}, {5, 6}})
-	if !core.Give(s) {
-		t.Fatal("give found nothing")
-	}
-	if err := core.Check(s); err != nil {
-		t.Fatal(err)
-	}
-	if len(s.Pieces) != 2 || !slices.Equal(s.Pieces[s.PieceOf[3]], []uint32{3, 4, 6, 5}) {
-		t.Errorf("pieces %v", s.Pieces)
-	}
-	if core.Give(s) {
-		t.Errorf("no ends touch any more, yet give joined %v", s.Pieces)
-	}
-}
-
 func TestExtendTakesLongerSide(t *testing.T) {
 	// The tail 1 touches 2, the first vertex of the piece 2-3-4-5-6: the whole piece is the longer side.
 	s := testgraphs.StateWith(t, 7, pathEdges, []uint32{0, 1}, [][]uint32{{2, 3, 4, 5, 6}})
@@ -149,16 +131,23 @@ func TestBfsLine(t *testing.T) {
 	}
 }
 
-func TestFarthestRoot(t *testing.T) {
-	// On the cycle 0..7, 4 is farthest from 0; from {0, 4}, 2 and 6 are both 2 away and the lower label wins.
-	s := testgraphs.FreshState(t, 8, testgraphs.Cycle(8))
-	dist := []uint32{9, 9, 9, 9, 9, 9, 9, 9}
+func TestDfsLine(t *testing.T) {
+	// The graph of TestBfsLine. The DFS from 0 runs 0-1-4-5-6 and then 2 and 3 off 6, so the line is 2-6-5-4-1-0,
+	// piece [3]: as long as the BFS line, but a different path.
+	edges := [][2]uint32{{0, 1}, {0, 2}, {0, 3}, {1, 4}, {4, 5}, {2, 6}, {3, 6}, {5, 6}}
+	s := testgraphs.StateWith(t, 7, edges, nil, [][]uint32{{0}, {1}, {2}, {3}, {4}, {5}, {6}})
+	s.Root = 0
 
-	for _, want := range []uint32{4, 2} {
-		next, ok := core.FarthestRoot(s, dist)
-		if !ok || next != want {
-			t.Fatalf("next root %d (ok %v), want %d", next, ok, want)
-		}
-		s.Root = next
+	if !core.DfsLine(s) {
+		t.Fatal("dfsLine did nothing on an empty line")
+	}
+	if err := core.Check(s); err != nil {
+		t.Fatal(err)
+	}
+	if want := []uint32{2, 6, 5, 4, 1, 0}; !slices.Equal(s.Line, want) {
+		t.Errorf("line %v, want %v", s.Line, want)
+	}
+	if core.DfsLine(s) {
+		t.Error("dfsLine ran again on a line that already exists")
 	}
 }

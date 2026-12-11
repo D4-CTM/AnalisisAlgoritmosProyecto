@@ -9,19 +9,9 @@ import (
 	"context"
 )
 
-// Stages returns the starting line, which the windows need something to repair, and the window searches, cheapest
-// first.
-func Stages() []pathcover.NamedStage {
-	return []pathcover.NamedStage{
-		{Name: "bfsLine", Run: pathcover.BfsLine}, // the first line and pieces, from a BFS tree
-		{Name: "closeWindow", Run: CloseWindow},   // exact search to make a complete line's ends touch
-		{Name: "window", Run: Window},             // exact search to fit a piece into a stretch of the line
-		{Name: "windowReach", Run: WindowReach},   // the same, with pieces reached through other pieces
-	}
-}
-
 // Solve builds a Hamiltonian cycle of g with exact window searches alone, from the BFS starting line of the
-// highest-degree vertex. It never proves that no cycle exists.
+// highest-degree vertex. The searches run cheapest first, and whenever one makes progress the cheapest runs again. It
+// never proves that no cycle exists.
 func Solve(ctx context.Context, g graph.Graph) (pathcover.Outcome, error) {
 	s, err := pathcover.NewState(g, 0)
 	if err != nil {
@@ -32,8 +22,12 @@ func Solve(ctx context.Context, g graph.Graph) (pathcover.Outcome, error) {
 	}
 
 	s.SetContext(ctx)
-	if err := pathcover.Repeat(ctx, s, Stages()); err != nil {
+	for ctx.Err() == nil && !s.CloseIfDone() &&
+		(pathcover.BfsLine(s) || CloseWindow(s) || Window(s)) {
+	}
+	if err := ctx.Err(); err != nil {
 		return pathcover.Outcome{}, err
 	}
+
 	return s.Outcome(), nil
 }

@@ -8,7 +8,6 @@ import (
 	"context"
 	"fmt"
 	"math/rand/v2"
-	"slices"
 	"testing"
 )
 
@@ -16,20 +15,15 @@ func TestKnownGraphs(t *testing.T) {
 	for _, kg := range testgraphs.Known {
 		for _, kind := range testgraphs.Kinds {
 			g := testgraphs.FromEdges(t, kind, kg.N, kg.Edges)
-			for _, hubsLast := range []bool{false, true} {
-				what := fmt.Sprintf("%s (kind %d, hubs last %v)", kg.Name, kind, hubsLast)
+			what := fmt.Sprintf("%s (kind %d)", kg.Name, kind)
 
-				cfg := DefaultConfig()
-				cfg.Reduce, cfg.Build = testgraphs.Checked(t, cfg.Reduce), testgraphs.Checked(t, cfg.Build)
-				cfg.HubsLast = hubsLast
-				out, err := Solve(context.Background(), g, cfg)
-				if err != nil {
-					t.Fatalf("%s: %v", what, err)
-				}
-				testgraphs.CheckOutcome(t, g, out, kg.Hamiltonian, what)
-				if kg.MustFind && out.Status != pathcover.Found {
-					t.Errorf("%s: got %v, want found", what, out.Status)
-				}
+			out, err := solveFrom(t, g, 0, -1, pathcover.BfsLine)
+			if err != nil {
+				t.Fatalf("%s: %v", what, err)
+			}
+			testgraphs.CheckOutcome(t, g, out, kg.Hamiltonian, what)
+			if kg.MustFind && out.Status != pathcover.Found {
+				t.Errorf("%s: got %v, want found", what, out.Status)
 			}
 		}
 	}
@@ -56,7 +50,7 @@ func TestAgainstBruteForce(t *testing.T) {
 	}
 }
 
-// crossCheck runs the solver from a random root on g and checks it against brute force.
+// crossCheck runs the solver from a random root on g, with each starting line, and checks it against brute force.
 func crossCheck(t *testing.T, g graph.Graph, seed uint64, what string) {
 	t.Helper()
 	hamiltonian, err := bruteforce.SolverV2(context.Background(), g)
@@ -64,33 +58,49 @@ func crossCheck(t *testing.T, g graph.Graph, seed uint64, what string) {
 		t.Fatalf("%s: brute force: %v", what, err)
 	}
 
-	for _, hubsLast := range []bool{false, true} {
-		cfg := DefaultConfig()
-		cfg.Reduce, cfg.Build = testgraphs.Checked(t, cfg.Reduce), testgraphs.Checked(t, cfg.Build)
-		cfg.Seed = seed
-		cfg.Root = int(seed % uint64(g.Vertices()))
-		cfg.HubsLast = hubsLast
-		out, err := Solve(context.Background(), g, cfg)
-		if err != nil {
-			t.Fatalf("%s (hubs last %v): %v", what, hubsLast, err)
-		}
-		testgraphs.CheckOutcome(t, g, out, hamiltonian, fmt.Sprintf("%s (hubs last %v)", what, hubsLast))
+	starts := map[string]func(*pathcover.State) bool{
+		"bfs":    pathcover.BfsLine,
+		"dfs":    pathcover.DfsLine,
+		"notree": func(*pathcover.State) bool { return false },
 	}
+	for name, start := range starts {
+		out, err := solveFrom(t, g, seed, int(seed%uint64(g.Vertices())), start)
+		if err != nil {
+			t.Fatalf("%s (%s): %v", what, name, err)
+		}
+		testgraphs.CheckOutcome(t, g, out, hamiltonian, fmt.Sprintf("%s (%s)", what, name))
+	}
+}
+
+// solveFrom runs the solver on g with `seed`, from `root` (the highest-degree vertex when negative), laying each try's
+// first line with `start`, and checks the State invariants once it is done.
+func solveFrom(t *testing.T, g graph.Graph, seed uint64, root int, start func(*pathcover.State) bool) (pathcover.Outcome, error) {
+	t.Helper()
+	s, err := pathcover.NewState(g, seed)
+	if err != nil {
+		return pathcover.Outcome{}, err
+	}
+	if err := s.CheckDegrees(); err != nil {
+		return pathcover.Outcome{}, err
+	}
+	if root >= 0 {
+		s.Root = uint32(root)
+	}
+
+	if err := solve(context.Background(), s, start, RESTARTS); err != nil {
+		return pathcover.Outcome{}, err
+	}
+	if err := pathcover.Check(s); err != nil {
+		t.Fatal(err)
+	}
+	return s.Outcome(), nil
 }
 
 func TestLowDegreeFails(t *testing.T) {
 	// A path 0-1-2: the ends have one edge each.
 	g := testgraphs.FromEdges(t, graph.BIT_MAP, 3, [][2]uint32{{0, 1}, {1, 2}})
-	if _, err := Solve(context.Background(), g, DefaultConfig()); err == nil {
-		t.Error("Solve: a vertex with one edge should fail")
-	}
-}
-
-func TestBadRoot(t *testing.T) {
-	cfg := DefaultConfig()
-	cfg.Root = 4
-	if _, err := Solve(context.Background(), testgraphs.FromEdges(t, graph.BIT_MAP, 4, testgraphs.Complete(4)), cfg); err == nil {
-		t.Error("a root out of range should fail")
+	if _, err := SolverV1(context.Background(), g, RESTARTS); err == nil {
+		t.Error("SolverV1: a vertex with one edge should fail")
 	}
 }
 
@@ -103,44 +113,13 @@ func TestEveryRoot(t *testing.T) {
 
 		g := testgraphs.FromEdges(t, graph.BIT_MAP, kg.N, kg.Edges)
 		for root := range int(kg.N) {
-			cfg := DefaultConfig()
-			cfg.Root = root
-			cfg.Reduce, cfg.Build = testgraphs.Checked(t, cfg.Reduce), testgraphs.Checked(t, cfg.Build)
-			out, err := Solve(context.Background(), g, cfg)
+			out, err := solveFrom(t, g, 0, root, pathcover.BfsLine)
 			if err != nil {
 				t.Fatalf("%s root %d: %v", kg.Name, root, err)
 			}
 			if out.Status != pathcover.Found {
 				t.Errorf("%s root %d: got %v, want found", kg.Name, root, out.Status)
 			}
-		}
-	}
-}
-
-// The compact version is v1 written as plain calls: on every known graph and every random cross-check graph it gives
-// the same status and the same cycle.
-func TestCompactMatchesV1(t *testing.T) {
-	var graphs []graph.Graph
-	for _, kg := range testgraphs.Known {
-		graphs = append(graphs, testgraphs.FromEdges(t, graph.BIT_MAP, kg.N, kg.Edges))
-	}
-	r := rand.New(rand.NewPCG(11, 0))
-	for n := uint32(4); n <= 14; n++ {
-		for _, density := range []float64{0.15, 0.3, 0.5} {
-			for _, strategy := range []string{"random", "hamiltonian"} {
-				graphs = append(graphs, testgraphs.Random(t, r, strategy, n, density))
-			}
-		}
-	}
-
-	for i, g := range graphs {
-		want, errV1 := SolverV1(context.Background(), g)
-		got, errCompact := SolverCompact(context.Background(), g)
-		if (errV1 == nil) != (errCompact == nil) {
-			t.Fatalf("graph %d: v1 error %v, compact error %v", i, errV1, errCompact)
-		}
-		if got.Status != want.Status || !slices.Equal(got.Cycle, want.Cycle) {
-			t.Errorf("graph %d: compact (%v, %v), v1 (%v, %v)", i, got.Status, got.Cycle, want.Status, want.Cycle)
 		}
 	}
 }

@@ -11,10 +11,13 @@ import (
 	"testing"
 )
 
-// reduce runs the reduction stages on s to a fixpoint, checking the invariants after each stage.
+// reduce runs the reductions on s to a fixpoint and checks the invariants afterwards.
 func reduce(t *testing.T, s *pathcover.State) {
 	t.Helper()
-	if err := pathcover.Repeat(context.Background(), s, testgraphs.Checked(t, Stages())); err != nil {
+	if err := Reduce(context.Background(), s); err != nil {
+		t.Fatal(err)
+	}
+	if err := pathcover.Check(s); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -48,25 +51,12 @@ func TestPropagateDropsShortClosing(t *testing.T) {
 	}
 }
 
+// Two triangles joined by the edge 2-3: propagation proves there is no cycle.
 func TestReductionsProveNone(t *testing.T) {
-	tests := []struct {
-		name  string
-		n     uint32
-		edges [][2]uint32
-		stage pathcover.Stage
-	}{
-		{"two triangles, by propagation", 6, [][2]uint32{{0, 1}, {1, 2}, {2, 0}, {3, 4}, {4, 5}, {5, 3}, {2, 3}}, Propagate},
-		{"bowtie, by its cut vertex", 5, [][2]uint32{{0, 1}, {1, 2}, {2, 0}, {2, 3}, {3, 4}, {4, 2}}, CutVertex},
-		{"two separate triangles", 6, [][2]uint32{{0, 1}, {1, 2}, {2, 0}, {3, 4}, {4, 5}, {5, 3}}, CutVertex},
-		{"K2,3, by a 2-cut with 3 sides", 5, [][2]uint32{{0, 2}, {2, 1}, {0, 3}, {3, 1}, {0, 4}, {4, 1}}, TwoCut},
-	}
-
-	for _, tt := range tests {
-		s := testgraphs.FreshState(t, tt.n, tt.edges)
-		tt.stage(s)
-		if s.Status != pathcover.ProvenNone {
-			t.Errorf("%s: status %v, want provenNone", tt.name, s.Status)
-		}
+	s := testgraphs.FreshState(t, 6, [][2]uint32{{0, 1}, {1, 2}, {2, 0}, {3, 4}, {4, 5}, {5, 3}, {2, 3}})
+	Propagate(s)
+	if s.Status != pathcover.ProvenNone {
+		t.Errorf("status %v, want provenNone", s.Status)
 	}
 }
 
@@ -81,18 +71,6 @@ func TestReductionsLeavePetersen(t *testing.T) {
 		if s.Degree(v) != 3 {
 			t.Errorf("vertex %d lost an edge", v)
 		}
-	}
-}
-
-func TestTwoCutRemovesEdgeBetweenCutVertices(t *testing.T) {
-	// {0, 1} cuts {2, 3} from {4, 5}; the edge 0-1 can't be on a cycle.
-	edges := [][2]uint32{{0, 2}, {2, 3}, {3, 1}, {0, 3}, {1, 4}, {4, 5}, {5, 0}, {1, 5}, {0, 1}}
-	s := testgraphs.FreshState(t, 6, edges)
-	if !TwoCut(s) {
-		t.Fatal("twoCut changed nothing")
-	}
-	if s.HasEdge(0, 1) || s.Status != pathcover.NotFound {
-		t.Errorf("edge 0-1 kept: %v, status %v", s.HasEdge(0, 1), s.Status)
 	}
 }
 

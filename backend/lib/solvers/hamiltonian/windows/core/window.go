@@ -8,14 +8,15 @@ import (
 // Window repairs the line where the cheaper stages got stuck. For each piece it builds a window: the piece, the line
 // stretch around where it attaches, and other pieces touching that stretch. An exact search then looks for a path
 // through all of them between the stretch's ends; a line end of the stretch may move. Each piece gets a window of
-// MaxDfsWindow vertices first, which backtracking settles cheaply, then one of MaxHeldKarpWindow. The first path found
-// replaces the stretch, so the line grows by every piece the window held.
+// MaxHeldKarpWindow vertices. The first path found replaces the stretch, so the line grows by every piece the window
+// held.
 func Window(s *pathcover.State) bool {
 	for p := range s.Pieces {
 		if s.Stopped() {
 			return false
 		}
-		if placePiece(s, p, MaxDfsWindow, false) || placePiece(s, p, MaxHeldKarpWindow, false) {
+		if placePiece(s, p, MaxHeldKarpWindow) {
+			s.Moved("window")
 			return true
 		}
 	}
@@ -24,8 +25,8 @@ func Window(s *pathcover.State) bool {
 }
 
 // placePiece builds the window of piece p, at most size vertices, searches it and, on success, splices the path into
-// the line. With reach, the window also takes in pieces touching the pieces already in it, not only the stretch.
-func placePiece(s *pathcover.State, p, size int, reach bool) bool {
+// the line.
+func placePiece(s *pathcover.State, p, size int) bool {
 	last := len(s.Line) - 1
 	piece := s.Pieces[p]
 	room := size - len(piece)
@@ -50,8 +51,8 @@ func placePiece(s *pathcover.State, p, size int, reach bool) bool {
 		return false
 	}
 
-	// 2. The window: half the room goes to the line stretch at first, other pieces touching it fill what they can
-	// (with reach, then pieces touching those), and the stretch then grows over the rest.
+	// 2. The window: half the room goes to the line stretch at first, other pieces touching it fill what they can, and
+	// the stretch then grows over the rest.
 	offLine := slices.Clone(piece)
 	lo, hi := centredStretch(len(s.Line), at, max(2, room/2))
 	taken := []int32{int32(p)}
@@ -67,15 +68,6 @@ func placePiece(s *pathcover.State, p, size int, reach bool) bool {
 	}
 	for k := lo; k <= hi; k++ {
 		takeTouching(s.Line[k])
-	}
-	if reach {
-		before := len(taken)
-		for i := 0; i < len(offLine); i++ {
-			takeTouching(offLine[i])
-		}
-		if len(taken) == before {
-			return false
-		}
 	}
 	lo, hi = centredStretch(len(s.Line), at, size-len(offLine))
 

@@ -11,7 +11,7 @@ func TestWindowTakesPiece(t *testing.T) {
 	// 5 touches 1 and 3 only, never two line neighbours, so take can't place it; the window reorders 1..4 around it.
 	edges := [][2]uint32{{0, 1}, {1, 2}, {2, 3}, {3, 4}, {1, 5}, {5, 3}, {2, 4}}
 	s := testgraphs.StateWith(t, 6, edges, []uint32{0, 1, 2, 3, 4}, [][]uint32{{5}})
-	if pathcover.Take(s) || pathcover.Give(s) {
+	if pathcover.Take(s) {
 		t.Fatal("a cheaper stage placed 5; the test needs a new graph")
 	}
 
@@ -58,25 +58,6 @@ func TestWindowKeepsInnerEnds(t *testing.T) {
 		if s.Line[i] != uint32(i-1) {
 			t.Errorf("line %v: vertex %d moved", s.Line, i-1)
 		}
-	}
-}
-
-func TestWindowReach(t *testing.T) {
-	// 8 touches only the pieces 7 and 9, so no plain window holds it; reaching through 7 gives 0, 1, 2, 7, 8, 9, 3..6.
-	edges := [][2]uint32{{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 5}, {5, 6}, {2, 7}, {7, 8}, {8, 9}, {9, 3}}
-	s := testgraphs.StateWith(t, 10, edges, []uint32{0, 1, 2, 3, 4, 5, 6}, [][]uint32{{7}, {8}, {9}})
-
-	if Window(s) {
-		t.Fatalf("a plain window placed a piece: line %v, pieces %v", s.Line, s.Pieces)
-	}
-	if !WindowReach(s) {
-		t.Fatal("windowReach found nothing")
-	}
-	if len(s.Line) != 10 || len(s.Pieces) != 0 {
-		t.Errorf("line %v, pieces %v: want every vertex on the line", s.Line, s.Pieces)
-	}
-	if err := pathcover.Check(s); err != nil {
-		t.Error(err)
 	}
 }
 

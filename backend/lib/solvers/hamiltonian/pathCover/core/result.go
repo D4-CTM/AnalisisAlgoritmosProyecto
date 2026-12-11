@@ -61,3 +61,24 @@ func WithOutcome(solve func(context.Context, graph.Graph) (Outcome, error)) solv
 		return result.Status == Found, nil
 	}
 }
+
+// WithRestarts is WithOutcome for a solver that starts over from new roots: after the graph.Graph and the *Outcome, it
+// takes an optional int, how many restarts the solver may make. Missing, it is `restarts`; a nil *Outcome may be passed
+// to give only the count.
+//
+// Function created by claude
+func WithRestarts(solve func(context.Context, graph.Graph, int) (Outcome, error), restarts int) solvers.SolverFunc {
+	return func(ctx context.Context, args ...any) (bool, error) {
+		if len(args) > 2 {
+			n, err := solvers.Arg[int](args, 2)
+			if err != nil {
+				return false, err
+			}
+			restarts, args = n, args[:2]
+		}
+
+		return WithOutcome(func(ctx context.Context, g graph.Graph) (Outcome, error) {
+			return solve(ctx, g, restarts)
+		})(ctx, args...)
+	}
+}
