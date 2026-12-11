@@ -58,7 +58,7 @@ backend/
     │   ├── graphs/graph/           Graph interface; matrix, list, bitmap
     │   ├── graphs/creator/         graph generators (random, hamiltonian)
     │   ├── graphs/drawer/          mermaid / dot output
-    │   └── bfs/                    BFS tree used by branchPruner
+    │   └── bfs/                    BFS tree the path cover's starting line is built from
     └── optional/
 docs/                               algorithm write-ups (some in Spanish)
 ```
@@ -78,7 +78,7 @@ Copy what's already there. In particular:
   - No comments that narrate the code.
 - **Crediting.** Decide who a function belongs to:
   1. **The user's:** the main idea, or a large part of the body, came from the user. Add no credit line, even if an agent typed it.
-  2. **The agent's:** the idea came from the agent and the user had no heavy say in it ("vibe coded"). End the doc comment with `// Function created by <agent>`, naming the agent that wrote it (e.g. `// Function created by claude`), as in `branchPruner`.
+  2. **The agent's:** the idea came from the agent and the user had no heavy say in it ("vibe coded"). End the doc comment with `// Function created by <agent>`, naming the agent that wrote it (e.g. `// Function created by claude`), as in `pathCover/core/stats.go`.
 
   Keep existing credit lines as they are. When an agent rewrites a user's function, it stays the user's unless the idea itself changed.
 - **Minimal code.**
@@ -106,10 +106,10 @@ func OptArg[T any](args []any, i int) (T, error) // optional: missing or nil giv
 - **Timing lives only in `ExecuteSolver`.** Solvers never call `time.Now()`.
 - **Solvers must honor `ctx`.** Every loop that can run long checks `ctx.Err()` and returns it.
   - A hot loop checks every 2^16 iterations through a counter, as in `bruteForce/v2.go` and `heldKarp/v1.go`.
-  - A cheaper or coarser loop checks on every pass, as in `branchPruner`.
+  - A cheaper or coarser loop checks on every pass, as in `branchingSolver`'s `build`.
   - This is what makes `-timeout-on` and HTTP client disconnects work. A solver that ignores `ctx` hangs the benchmark.
 - **Solvers keep typed signatures,** e.g. `SolverV2(ctx context.Context, g graph.Graph) (bool, error)`. The dispatcher adapts them to `SolverFunc`, unpacking `args` with `solvers.Arg`. Each dispatcher documents what args its versions take.
-- **`bool` is the answer to the decision problem.** For a heuristic (`branchPruner`), `false` means "not found", not "none exists".
+- **`bool` is the answer to the decision problem.** For a heuristic (`branchingSolver`), `false` means "not found", not "none exists".
 - **The degree ≤ 1 error is intended.** It is an early stop shared by the Hamiltonian solvers, so don't turn it into `false`. If a richer result is ever needed, the agreed alternative is a `uint8` status enum, and that is a discussion to have before coding it.
 
 ### Returning more than a bool
@@ -194,4 +194,4 @@ What must not break:
 ## Docs
 
 - **`README.md`**: user-facing documentation (how to run, endpoints, CLI flags, formats). Update it in the same change as the behavior it describes.
-- **`docs/`**: algorithm write-ups. The branch & prune design belongs to the user; don't change its documented rules without them.
+- **`docs/`**: algorithm write-ups. The docs describe the code as it is; what was removed goes to `docs/HamiltonianCycleAproaches/changeLog.md`. The branching solver's design belongs to the user; don't change its documented rules without them.

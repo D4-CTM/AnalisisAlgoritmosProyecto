@@ -285,9 +285,9 @@ graph_id,graph_type,solver_type,solver_time_ns,is_hamiltonian
 0,hamiltonian,brute,990,true
 0,hamiltonian,branchingSolver,24468,true
 ```
-- `solver_type`: `heldKarp`, `brute`, `branchingSolver` or `posa`.
+- `solver_type`: `heldKarp`, `brute`, `branchingSolver`, `branchingDebug`, `branchingDfs`, `branchingNoTree`, `posa`, `reductions`, `pathCover`, `pathCoverRestarts` or `windows`.
 - `solver_time_ns`: nanoseconds, for the whole solver call.
-- `is_hamiltonian`: for `branchingSolver` and `posa`, `false` means no cycle was found, not that none exists (the solver can also prove "none", but this CSV only holds the bool).
+- `is_hamiltonian`: for every solver but `heldKarp` and `brute`, `false` means no cycle was found, not that none exists (the solver can also prove "none", but this CSV only holds the bool).
 
 Runs that fail get no row and are logged instead: a timeout, or Held–Karp on a graph with more than 28 vertices.
 
@@ -315,6 +315,14 @@ tools/fhcpMeta.sh                      # backend/benchmark/data/fhcp -> backend/
 tools/fhcpMeta.sh path/to/fhcp out.csv
 duckdb -c "select min_degree, max_degree, count(*), sum(is_hamiltonian::int) as found
            from 'backend/benchmark/runs/step6-fhcpfull.csv' join 'backend/benchmark/data/fhcp-meta.csv' using (graph_id) group by all"
+```
+
+### `tools/runFinal.sh`
+The final comparison: every Hamiltonian solver on the default and sparse datasets (10 s) and on the whole FHCP set (30 s), one process per solver, in parallel. Results, stats lines and logs go to `backend/benchmark/runs/final-<date>/`.
+
+```bash
+tools/runFinal.sh                      # 1000 restarts
+RESTARTS=100 tools/runFinal.sh         # another count
 ```
 
 ### `tools/testBranching.sh`
