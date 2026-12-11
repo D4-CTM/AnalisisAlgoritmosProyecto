@@ -11,7 +11,7 @@ import (
 
 func TestDispatcher(t *testing.T) {
 	g := testgraphs.FromEdges(t, graph.BIT_MAP, 4, testgraphs.Complete(4))
-	for _, version := range []string{"", "v1", "compact"} {
+	for _, version := range []string{"", "v1", "v2", "compact"} {
 		solve, err := GetSolver(version)
 		if err != nil {
 			t.Fatal(err)
@@ -41,7 +41,7 @@ func TestCancelled(t *testing.T) {
 	cancel()
 
 	g := testgraphs.FromEdges(t, graph.LIST, 6, testgraphs.Complete(6))
-	for _, version := range []string{"v1", "compact"} {
+	for _, version := range []string{"v1", "v2", "compact"} {
 		solve, _ := GetSolver(version)
 		if _, err := solve(ctx, g); !errors.Is(err, context.Canceled) {
 			t.Errorf("version %q: got %v, want context.Canceled", version, err)

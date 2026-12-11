@@ -31,7 +31,7 @@ func Solve(ctx context.Context, g graph.Graph, restarts int) (Outcome, error) {
 	}
 
 	s.SetContext(ctx)
-	if err := Build(ctx, s, Stages(), restarts); err != nil {
+	if err := Build(ctx, s, Stages(), restarts, false); err != nil {
 		return Outcome{}, err
 	}
 	return s.Outcome(), nil
@@ -41,8 +41,21 @@ func Solve(ctx context.Context, g graph.Graph, restarts int) (Outcome, error) {
 // restarts more times: the starting line decides most of what the stages can do. Each new root is drawn from s.Rand,
 // so the seed fixes the whole run. Whatever the stages keep in s beyond the line and pieces, such as removed edges or
 // failed windows, carries over.
-func Build(ctx context.Context, s *State, stages []NamedStage, restarts int) error {
+//
+// With `hubsLast`, every try first builds without the hubs' edges (BuildWithoutHubs), then goes on with them; a graph
+// without hubs builds as if it were off.
+func Build(ctx context.Context, s *State, stages []NamedStage, restarts int, hubsLast bool) error {
+	var hubs Bitset
+	if hubsLast {
+		hubs = Hubs(s)
+	}
+
 	for try := 0; ; try++ {
+		if hubs != nil {
+			if err := BuildWithoutHubs(ctx, s, stages, hubs); err != nil {
+				return err
+			}
+		}
 		if err := Repeat(ctx, s, stages); err != nil || s.Status != NotFound || try >= restarts {
 			return err
 		}

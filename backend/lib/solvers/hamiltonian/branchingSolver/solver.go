@@ -60,7 +60,7 @@ func solve(ctx context.Context, s *pathcover.State, cfg Config) error {
 	}
 
 	// 3. Build, restarting from other roots when it gets stuck.
-	return pathcover.Build(ctx, s, cfg.Build, cfg.Restarts)
+	return pathcover.Build(ctx, s, cfg.Build, cfg.Restarts, cfg.HubsLast)
 }
 
 // Config chooses what Solve runs. Leaving a stage out of either list switches it off.
@@ -78,6 +78,9 @@ type Config struct {
 	// Restarts is how many more times the build starts over after it gets stuck, each time from a root drawn from
 	// the seeded random generator.
 	Restarts int
+	// HubsLast builds each try without the edges of the hubs (vertices of far more than the median degree) first,
+	// and lets the hubs in once that build is stuck.
+	HubsLast bool
 }
 
 // DefaultConfig runs every stage, in this order, from the highest-degree vertex with seed 0, and restarts a stuck build

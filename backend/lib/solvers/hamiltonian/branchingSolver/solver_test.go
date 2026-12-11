@@ -16,17 +16,20 @@ func TestKnownGraphs(t *testing.T) {
 	for _, kg := range testgraphs.Known {
 		for _, kind := range testgraphs.Kinds {
 			g := testgraphs.FromEdges(t, kind, kg.N, kg.Edges)
-			what := fmt.Sprintf("%s (kind %d)", kg.Name, kind)
+			for _, hubsLast := range []bool{false, true} {
+				what := fmt.Sprintf("%s (kind %d, hubs last %v)", kg.Name, kind, hubsLast)
 
-			cfg := DefaultConfig()
-			cfg.Reduce, cfg.Build = testgraphs.Checked(t, cfg.Reduce), testgraphs.Checked(t, cfg.Build)
-			out, err := Solve(context.Background(), g, cfg)
-			if err != nil {
-				t.Fatalf("%s: %v", what, err)
-			}
-			testgraphs.CheckOutcome(t, g, out, kg.Hamiltonian, what)
-			if kg.MustFind && out.Status != pathcover.Found {
-				t.Errorf("%s: got %v, want found", what, out.Status)
+				cfg := DefaultConfig()
+				cfg.Reduce, cfg.Build = testgraphs.Checked(t, cfg.Reduce), testgraphs.Checked(t, cfg.Build)
+				cfg.HubsLast = hubsLast
+				out, err := Solve(context.Background(), g, cfg)
+				if err != nil {
+					t.Fatalf("%s: %v", what, err)
+				}
+				testgraphs.CheckOutcome(t, g, out, kg.Hamiltonian, what)
+				if kg.MustFind && out.Status != pathcover.Found {
+					t.Errorf("%s: got %v, want found", what, out.Status)
+				}
 			}
 		}
 	}
@@ -61,15 +64,18 @@ func crossCheck(t *testing.T, g graph.Graph, seed uint64, what string) {
 		t.Fatalf("%s: brute force: %v", what, err)
 	}
 
-	cfg := DefaultConfig()
-	cfg.Reduce, cfg.Build = testgraphs.Checked(t, cfg.Reduce), testgraphs.Checked(t, cfg.Build)
-	cfg.Seed = seed
-	cfg.Root = int(seed % uint64(g.Vertices()))
-	out, err := Solve(context.Background(), g, cfg)
-	if err != nil {
-		t.Fatalf("%s: %v", what, err)
+	for _, hubsLast := range []bool{false, true} {
+		cfg := DefaultConfig()
+		cfg.Reduce, cfg.Build = testgraphs.Checked(t, cfg.Reduce), testgraphs.Checked(t, cfg.Build)
+		cfg.Seed = seed
+		cfg.Root = int(seed % uint64(g.Vertices()))
+		cfg.HubsLast = hubsLast
+		out, err := Solve(context.Background(), g, cfg)
+		if err != nil {
+			t.Fatalf("%s (hubs last %v): %v", what, hubsLast, err)
+		}
+		testgraphs.CheckOutcome(t, g, out, hamiltonian, fmt.Sprintf("%s (hubs last %v)", what, hubsLast))
 	}
-	testgraphs.CheckOutcome(t, g, out, hamiltonian, what)
 }
 
 func TestLowDegreeFails(t *testing.T) {
