@@ -4,8 +4,10 @@ package hamiltonian
 
 import (
 	"backend/lib/solvers"
+	bs "backend/lib/solvers/hamiltonian/branchingSolver"
 	bf "backend/lib/solvers/hamiltonian/bruteForce"
 	hk "backend/lib/solvers/hamiltonian/heldKarp"
+	"backend/lib/solvers/hamiltonian/posa"
 	"backend/lib/structures/graphs/creator"
 	"backend/lib/structures/graphs/decoders"
 	"backend/lib/structures/graphs/graph"
@@ -38,8 +40,10 @@ var solverTable = map[string]struct {
 	extra   []any
 	version string
 }{
-	"brute":  {"brute", bf.GetSolver, nil, ""},
-	"held":   {"heldKarp", hk.GetSolver, nil, ""},
+	"brute":     {"brute", bf.GetSolver, nil, ""},
+	"held":      {"heldKarp", hk.GetSolver, nil, ""},
+	"branching": {"branchingSolver", bs.GetSolver, nil, ""},
+	"posa":      {"posa", posa.GetSolver, nil, ""},
 }
 
 type Benchmark struct {
@@ -48,6 +52,7 @@ type Benchmark struct {
 	Solvers          []string      // keys of solverTable
 	Timeout          time.Duration // per solver run. 0 means no limit
 	Seed             uint64        // seeds the dataset's generator. 0 means unseeded
+	MaxVertices      uint32        // graphs with more vertices are skipped. 0 means no limit
 }
 
 // One line of the dataset. `data` is the graph's BitMap, as returned by `/api/graph/...?type=bitmap`.
@@ -276,8 +281,13 @@ func (b *Benchmark) Benchmark(output, samplePath string) error {
 		return err
 	}
 
-	graphs, failed := 0, 0
+	graphs, failed, skipped := 0, 0, 0
 	visit := func(id, kind string, g graph.Graph) error {
+		if b.MaxVertices > 0 && g.Vertices() > b.MaxVertices {
+			skipped++
+			return nil
+		}
+
 		for i, name := range b.Solvers {
 			s := solverTable[name]
 			ok, dur, err := b.run(solveFuncs[i], append([]any{g}, s.extra...))
@@ -324,6 +334,6 @@ func (b *Benchmark) Benchmark(output, samplePath string) error {
 		}
 	}
 
-	log.Printf("Done: %d graphs, %d failed runs", graphs, failed)
+	log.Printf("Done: %d graphs, %d failed runs, %d skipped over -max-vertices", graphs, failed, skipped)
 	return out.Close()
 }

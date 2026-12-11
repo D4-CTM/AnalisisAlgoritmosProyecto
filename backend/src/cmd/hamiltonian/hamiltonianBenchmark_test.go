@@ -14,7 +14,7 @@ func TestDatasetRoundTrip(t *testing.T) {
 	dir := t.TempDir()
 	dataset, report := filepath.Join(dir, "data/graphs.jsonl"), filepath.Join(dir, "out/report.csv")
 
-	b := &Benchmark{VertMin: 8, VertMax: 10, DensMin: 0.1, DensMax: 0.6, Solvers: []string{"held", "brute", "branch"}, Timeout: time.Minute}
+	b := &Benchmark{VertMin: 8, VertMax: 10, DensMin: 0.1, DensMax: 0.6, Solvers: []string{"held", "brute", "branching"}, Timeout: time.Minute}
 	if err := b.GenerateDataset(dataset, 20); err != nil {
 		t.Fatal(err)
 	}
@@ -45,7 +45,7 @@ func TestDatasetRoundTrip(t *testing.T) {
 		}
 		answers[id][solver] = ham
 
-		if kind == "hamiltonian" && solver != "branch" && ham != "true" {
+		if kind == "hamiltonian" && solver != "branchingSolver" && ham != "true" {
 			t.Errorf("graph %s is Hamiltonian by construction but %s reported %s", id, solver, ham)
 		}
 	}

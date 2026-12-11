@@ -26,7 +26,7 @@ make build cmd               # -> bin/cmd
 
 Without `make`, use `go run ./src/web` or `go run ./src/cmd <flags>` from `backend/`.
 
-By default the API runs on `http://localhost:5461`.
+By default the API runs on `http://localhost:5461`. Stop it with `ctrl + c`.
 
 ## Endpoints
 
@@ -37,7 +37,7 @@ By default the API runs on `http://localhost:5461`.
 | `PUT` | `/api/graph/:graphType/hamiltonian[/:version]` | Check whether a graph has a Hamiltonian cycle and how long it took. |
 | `PUT` | `/api/graph/:graphType/drawer/:format` | Draw a graph: `mermaid` or `dot`. |
 | `PUT` | `/api/graph/:graphType/bfs/drawer/:format` | Draw the graph's BFS tree: `mermaid` or `dot`. |
-| `GET` | `/api/alg/2`, `/api/alg/3` | Placeholders. |
+| `GET` | `/api/alg/2`, `/api/alg/3` | Placeholders: answer `501 Not Implemented`. |
 
 Invalid input returns `400` with `{"error": "..."}`.
 
@@ -91,7 +91,7 @@ Response:
 
 > [!WARNING]
 > Bitmap words go up to `2^64 - 1`, which JavaScript's `JSON.parse` can't represent exactly (it rounds anything above `2^53`).
-> Handle bitmaps with tools that keep 64-bit integers, such as Go, Python, `curl` or `jq >= 1.7`.
+> Handle bitmaps with tools that keep 64-bit integers, such as Go or Python.
 
 Example:
 ```bash
@@ -225,7 +225,7 @@ Generates a dataset of graphs, runs the selected solvers on each one and writes 
 
 ```bash
 cd backend
-make run cmd ARGS="-vert-range 8-16 -density 0.1-0.4 -graphs 500 -solvers held,brute,branch -timeout-on 10s"
+make run cmd ARGS="-vert-range 8-16 -density 0.1-0.4 -graphs 500 -solvers held,brute,branching -timeout-on 10s"
 make run cmd ARGS="-h"   # every flag of the selected problem
 ```
 
@@ -246,9 +246,10 @@ Shared by every problem:
 | --- | --- | --- |
 | `-vert-range` | `8-14` | Vertices per graph, as `min-max` or `[min-max]`. At least 3. |
 | `-density` | `0.1-0.5` | Edge density range within `(0, 1]`. A graph never gets fewer edges than vertices, so very low densities are raised to that. |
-| `-solvers` | `held,brute,branch` | Comma separated: `held` (Held–Karp), `brute` (brute force v2), `branch` (branch & prune v1, rooted at vertex 0), `branchDebug` (the same solver with its statistics and trace, see below), `shift` (branch shift v1, a DFS line from vertex 0), `shiftDebug` (the same solver with its statistics, see below), `shift2` (branch shift v2: v1 plus window repair), `shift2Debug` (the same solver with its statistics), `shift3` (branch shift v3: v2 that first splits the graph at its 2-vertex cuts), `shift3Debug` (the same solver with its statistics), `shift4` (branch shift v4: v3 on a Warnsdorff DFS tree, whose line starts longer), `shift4Debug` (the same solver with its statistics), `shift5` (branch shift v5: the tree's branches merged as free lines), `shift5Debug` (the same solver with its statistics), `shift6` (branch shift v6: v5 after deleting the edges no cycle can use), `shift6Debug` (the same solver with its statistics), `shift8` (branch shift v8, the simplified one: propagation, cuts and free lines, with no exact search), `shift8Debug` (the same solver with its statistics). |
+| `-solvers` | `held,brute,branching` | Comma separated: `held` (Held–Karp), `brute` (brute force v2), `branching` (the branching solver: reductions, a line built from a BFS tree and exact window repairs), `posa` (Pósa's rotation-extension with random choices, the community baseline the branching solver is compared against). |
 | `-timeout-on` | `1m` | Limit per solver run, e.g. `30s` or `2m`. `0` disables it. |
 | `-seed` | `0` | Seeds the generated dataset: the same seed and flags give the same graphs. `0` is unseeded. |
+| `-max-vertices` | `0` | Skips graphs with more vertices than this (no row, counted in the final log line). `0` means no limit. On FHCP, `2000` keeps 338 graphs and `3000` keeps 513. |
 
 Paths are relative to `backend/`. `backend/benchmark/` is ignored by git.
 
@@ -266,10 +267,12 @@ With `-graphs 0`, `-graph-output` can also point to graphs from community datase
 | `.hcp` | TSPLIB HCP with an `EDGE_LIST` section (TSPLIB `alb*.hcp`, the FHCP Challenge Set) | 1, id `0` | `hcp` |
 | `.g6` | graph6, one graph per line (House of Graphs, nauty) | one per non-blank line, ids from `0` | `graph6` |
 
+The FHCP Challenge Set can be downloaded with [`tools/downloadFhcp.sh`](#toolsdownloadfhcpsh).
+
 A directory is walked recursively, and only its `.jsonl`, `.hcp` and `.g6` files are benchmarked. Each `graph_id` is then prefixed with the file's path relative to the directory, e.g. `fhcp/graph1.hcp:0` or `gen.jsonl:3`, so ids stay unique. A file that fails to decode stops the run.
 
 ```bash
-make run cmd ARGS="-graphs 0 -graph-output benchmark/data/fhcp -solvers branch -timeout-on 30s"
+make run cmd ARGS="-graphs 0 -graph-output benchmark/data/fhcp -solvers branching -timeout-on 30s"
 ```
 
 Held–Karp rejects graphs over 28 vertices and brute force won't finish on large ones, so pick `-solvers` to match the graph sizes. Generating (`-graphs` above 0) into a `.hcp` or `.g6` file or a directory is refused, so downloads are never overwritten.
@@ -279,61 +282,45 @@ Held–Karp rejects graphs over 28 vertices and brute force won't finish on larg
 graph_id,graph_type,solver_type,solver_time_ns,is_hamiltonian
 0,hamiltonian,heldKarp,6839,true
 0,hamiltonian,brute,990,true
-0,hamiltonian,branch,24468,true
+0,hamiltonian,branchingSolver,24468,true
 ```
-- `solver_type`: `heldKarp`, `brute`, `branch`, `branchDebug`, `branchShift` or `branchShiftDebug`.
+- `solver_type`: `heldKarp`, `brute`, `branchingSolver` or `posa`.
 - `solver_time_ns`: nanoseconds, for the whole solver call.
-- `is_hamiltonian`: for `branch`, `branchDebug`, `branchShift` and `branchShiftDebug`, `false` means no cycle was found, not that none exists.
+- `is_hamiltonian`: for `branchingSolver` and `posa`, `false` means no cycle was found, not that none exists (the solver can also prove "none", but this CSV only holds the bool).
 
 Runs that fail get no row and are logged instead: a timeout, or Held–Karp on a graph with more than 28 vertices.
 
-The CSV can be queried directly with [duckdb](https://duckdb.org/):
+Any CSV tool can read the report. We recommend [duckdb](https://duckdb.org/), which queries the files directly:
 ```bash
 duckdb -c "select solver_type, graph_type, count(*), avg(solver_time_ns)/1e6 as avg_ms from 'benchmark/hamiltonian-*.csv' group by all"
 ```
 
-### `branchDebug` statistics
-`branch` runs the dispatcher's default version, `v1` (`FinalV1`), which never counts nor traces. `branchDebug` runs `debug_v1` (`DebugV1`): the same search, with the same answers, plus the statistics and trace below. `tools/scripts/branchStats.sh` uses it.
-
-With the `BRANCH_PRUNE_STATS` environment variable set, every `branchDebug` run also prints one JSON line to stderr: where it stopped (`prune`, `repair` or `done`), the line and the pieces `prune` left, and how much `repair` did (lines reached, tries planned and started, shapes seen, and `seen_resets`: how often its set of shapes filled up and was emptied). It also holds totals of what repeats (copies, rotations tried, lines dropped for their pair of ends or their shape), how much the forced edges fixed (`forced`, `dropped`), and three logs: `pass_log` (each pass of the walk), `search_log` (each line search outside `repair`'s moves, with its depth) and `move_log` (each move `repair` applied, with the searches it led to and the depth they closed at). The fields are documented in `backend/lib/solvers/hamiltonian/branchPruner/stats.go`. It's for the CLI only: the counters are shared, so concurrent runs (the web server) would mix them.
-
-```bash
-BRANCH_PRUNE_STATS=1 ./bin/cmd -graphs 0 -graph-output benchmark/data/fhcp/graph19.hcp -solvers branchDebug -timeout-on 5s 2>&1 | grep '^{' | jq
-```
-
-With `BRANCH_PRUNE_TRACE` set, it also logs to stderr each step as it reaches it (the passes of `prune`, the end of `prune`, each line `repair` tries moves on, the progress of long line searches), together with the heap in use. Unlike the JSON line, the trace is there even when the run is killed mid-way.
-
-### `shiftDebug` statistics
-`shift` runs `branchShift`'s `v1`; `shiftDebug` runs `debug_v1` (`DebugV1`): the same walk, with the same answers. `shift2`/`shift2Debug`, `shift3`/`shift3Debug`, `shift4`/`shift4Debug` `shift5`/`shift5Debug` `shift6`/`shift6Debug` and `shift8`/`shift8Debug` are the same pairs for `v2` to `v6` and `v8` (there is no `v7`). With the `BRANCH_SHIFT_STATS` environment variable set, every `shiftDebug`, `shift2Debug`, `shift3Debug`, `shift4Debug`, `shift5Debug`, `shift6Debug` or `shift8Debug` run prints one JSON line to stderr: why it stopped (`closed`, `stuck`, `open` (v5: one line whose ends don't meet), `forced` (v6: the forced edges meet a contradiction, so no cycle), `disconnected`, `cut`, `tough` or `error`), `line_len` (the vertices on the line when it stopped: equal to `vertices` means the line was complete and only the closing failed), and how many passes, takes, hangs, rotations, repairs, closes (v2 to v4) and splits (v3 and v4) it made, the line's length on the fresh DFS (`start_len`), and, from v2 on, why the last repair placed nothing (`untouched`, `too_wide`, `no_path`). v5 adds its lines: how many it started with, had after the P stage and at the end, the merges it made, whether the exact try at the seam closed it and the searches that ran, the sizes of the lines left, and `rotation_closes` (1 when the search over both ends' rotations closed the line). v6 adds `forced_edges` and `removed_edges`: the edges its propagation forced and deleted, over every piece. The fields are documented in `backend/lib/solvers/hamiltonian/branchShift/stats.go`. Like `branchDebug`, it's for the CLI only.
-
-```bash
-BRANCH_SHIFT_STATS=1 ./bin/cmd -graphs 0 -graph-output ../docs/benchmark/v1Sparse.jsonl -solvers shiftDebug 2>&1 >/dev/null | grep '^{' > shift-stats.jsonl
-duckdb -c "select stop, line_len = vertices as complete, count(*) from 'shift-stats.jsonl' group by all"
-```
-
 ## Scripts
-Run them from the project root with the server running. They need [hurl](https://hurl.dev/), `jq >= 1.7` and Graphviz (`dot`).
+Run them from the project root.
 
-### `scripts/generateGraphs.sh`
-Generates graphs into `graphs/<n>/` (`graph.json`, `graph_data.json`, `graph.dot` and `graph.png`), with 3 to 102 vertices each.
-
-```bash
-./scripts/generateGraphs.sh <count> [random|hamiltonian] [matrix|list|bitmap]
-
-./scripts/generateGraphs.sh 10                     # 10 random graphs, matrix or list picked by dfm
-./scripts/generateGraphs.sh 10 hamiltonian bitmap  # 10 Hamiltonian bitmaps
-```
-
-### `scripts/check.sh`
-Runs the Hamiltonian solver on a generated graph.
+### `tools/downloadFhcp.sh`
+Downloads the [FHCP Challenge Set](https://sites.flinders.edu.au/flinders-hamiltonian-cycle-project/fhcp-challenge-set/) (1001 `.hcp` graphs, all Hamiltonian) and its solutions. Needs `curl` and `7z`.
 
 ```bash
-./scripts/check.sh graphs/1/graph.json
+tools/downloadFhcp.sh                  # -> backend/benchmark/data/fhcp, solutions in backend/benchmark/data/fhcp-solutions
+tools/downloadFhcp.sh path/to/folder   # somewhere else; solutions in path/to/folder-solutions
 ```
 
-### Placeholders
-These are not implemented yet and return `501 Not Implemented`:
-- `GET /api/alg/2`
-- `GET /api/alg/3`
+### `tools/fhcpMeta.sh`
+Writes one row per FHCP graph (`graph_id,vertices,edges,min_degree,max_degree`, with `graph_id` spelled as in the benchmark report), so results can be grouped by size or degree.
 
-You can stop the server by pressing `ctrl + c`.
+```bash
+tools/fhcpMeta.sh                      # backend/benchmark/data/fhcp -> backend/benchmark/data/fhcp-meta.csv
+tools/fhcpMeta.sh path/to/fhcp out.csv
+duckdb -c "select min_degree, max_degree, count(*), sum(is_hamiltonian::int) as found
+           from 'backend/benchmark/runs/step6-fhcpfull.csv' join 'backend/benchmark/data/fhcp-meta.csv' using (graph_id) group by all"
+```
+
+### `tools/testBranching.sh`
+Runs `go vet` and the tests of the branching solver, the BFS tree, the drawers and the Hamiltonian benchmark CLI.
+
+```bash
+tools/testBranching.sh                 # -short: small graphs only, 60 s limit
+tools/testBranching.sh --full          # every test, including large graphs and many random trials
+tools/testBranching.sh -run TestValid -v   # extra flags go to go test
+```
