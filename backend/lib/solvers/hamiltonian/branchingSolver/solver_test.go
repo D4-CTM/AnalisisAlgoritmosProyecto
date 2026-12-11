@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"math/rand/v2"
+	"slices"
 	"testing"
 )
 
@@ -106,6 +107,34 @@ func TestEveryRoot(t *testing.T) {
 			if out.Status != pathcover.Found {
 				t.Errorf("%s root %d: got %v, want found", kg.Name, root, out.Status)
 			}
+		}
+	}
+}
+
+// The compact version is v1 written as plain calls: on every known graph and every random cross-check graph it gives
+// the same status and the same cycle.
+func TestCompactMatchesV1(t *testing.T) {
+	var graphs []graph.Graph
+	for _, kg := range testgraphs.Known {
+		graphs = append(graphs, testgraphs.FromEdges(t, graph.BIT_MAP, kg.N, kg.Edges))
+	}
+	r := rand.New(rand.NewPCG(11, 0))
+	for n := uint32(4); n <= 14; n++ {
+		for _, density := range []float64{0.15, 0.3, 0.5} {
+			for _, strategy := range []string{"random", "hamiltonian"} {
+				graphs = append(graphs, testgraphs.Random(t, r, strategy, n, density))
+			}
+		}
+	}
+
+	for i, g := range graphs {
+		want, errV1 := SolverV1(context.Background(), g)
+		got, errCompact := SolverCompact(context.Background(), g)
+		if (errV1 == nil) != (errCompact == nil) {
+			t.Fatalf("graph %d: v1 error %v, compact error %v", i, errV1, errCompact)
+		}
+		if got.Status != want.Status || !slices.Equal(got.Cycle, want.Cycle) {
+			t.Errorf("graph %d: compact (%v, %v), v1 (%v, %v)", i, got.Status, got.Cycle, want.Status, want.Cycle)
 		}
 	}
 }
