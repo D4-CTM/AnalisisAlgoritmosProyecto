@@ -4,6 +4,7 @@ import (
 	bruteforce "backend/lib/solvers/hamiltonian/bruteForce"
 	pathcover "backend/lib/solvers/hamiltonian/pathCover/core"
 	"backend/lib/solvers/hamiltonian/pathCover/core/testgraphs"
+	core "backend/lib/solvers/hamiltonian/posa/core"
 	"backend/lib/structures/graphs/graph"
 	"context"
 	"errors"
@@ -37,7 +38,7 @@ func TestKnownGraphs(t *testing.T) {
 			g := testgraphs.FromEdges(t, kind, kg.N, kg.Edges)
 			what := fmt.Sprintf("%s (kind %d) posa", kg.Name, kind)
 
-			out, err := Solve(context.Background(), g, 1)
+			out, err := core.Solve(context.Background(), g, 1)
 			if err != nil {
 				t.Fatalf("%s: %v", what, err)
 			}
@@ -70,7 +71,7 @@ func TestAgainstBruteForce(t *testing.T) {
 					if err != nil {
 						t.Fatalf("%s: brute force: %v", what, err)
 					}
-					out, err := Solve(context.Background(), g, seed)
+					out, err := core.Solve(context.Background(), g, seed)
 					if err != nil {
 						t.Fatalf("%s: %v", what, err)
 					}
@@ -84,7 +85,7 @@ func TestAgainstBruteForce(t *testing.T) {
 func TestLowDegreeFails(t *testing.T) {
 	// A path 0-1-2: the ends have one edge each.
 	g := testgraphs.FromEdges(t, graph.BIT_MAP, 3, [][2]uint32{{0, 1}, {1, 2}})
-	if _, err := Solve(context.Background(), g, 1); err == nil {
+	if _, err := core.Solve(context.Background(), g, 1); err == nil {
 		t.Error("a vertex with one edge should fail")
 	}
 }
