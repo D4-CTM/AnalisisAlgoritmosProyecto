@@ -1,4 +1,5 @@
-// Package hamiltonian groups the Hamiltonian cycle solvers (bruteForce, heldKarp, branchPruner, branchShift).
+// Package hamiltonian groups the Hamiltonian cycle solvers (bruteForce, heldKarp, branchingSolver, posa); share holds
+// what branchingSolver and posa have in common.
 package hamiltonian
 
 import (
