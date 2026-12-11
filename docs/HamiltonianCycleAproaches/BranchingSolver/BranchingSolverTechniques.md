@@ -15,20 +15,20 @@ In one sentence: it keeps a **path cover** of the graph and grows one main path 
 | Technique | Standard name | File | Kind |
 | --- | --- | --- | --- |
 | Degree-2 forcing, short-cycle removal | Forced-edge propagation (Rubin's rules) | `reductions/core/propagate.go`, `forcing.go` | Exact reduction |
-| Disconnected / cut vertex → "no" | Biconnectivity test (Hopcroft–Tarjan lowpoints) | `reductions/core/cutVertex.go`, `lowpoints.go` | Exact proof |
-| 2-vertex cuts | Separation pairs (type 1) | `reductions/core/twoCut.go` | Exact reduction and proof |
-| Split and stitch | Decomposition at separation pairs | `reductions/core/split.go` | Exact decomposition |
+| Disconnected / cut vertex → "no" (removed) | Biconnectivity test (Hopcroft–Tarjan lowpoints) | removed, see git history | Exact proof |
+| 2-vertex cuts (removed) | Separation pairs (type 1) | removed, see git history | Exact reduction and proof |
+| Split and stitch (removed) | Decomposition at separation pairs | removed, see git history | Exact decomposition |
 | Starting line and pieces | BFS tree + long-path decomposition | `pathCover/core/bfsLine.go`, `bfsChains.go` | Construction |
 | Line + pieces | Path cover | `pathCover/core/state.go` | Representation |
 | `extend` | Pósa extension | `pathCover/core/extend.go` | Improvement move |
 | `rotate` | Pósa rotation | `pathCover/core/rotate.go` | Improvement move |
 | `take` | Segment insertion (Or-opt-like) | `pathCover/core/take.go` | Improvement move |
-| `give` | Path merging | `pathCover/core/give.go` | Improvement move |
-| `window`, `windowReach`, `closeWindow` | Exact local re-optimization (large neighbourhood search) | `windows/core/window.go`, `windowReach.go`, `closeWindow.go` | Bounded exact search |
+| `give` (removed) | Path merging | removed, see git history | Improvement move |
+| `window`, `closeWindow` | Exact local re-optimization (large neighbourhood search) | `windows/core/window.go`, `closeWindow.go` | Bounded exact search |
 | Window search ≤ 12 vertices | Backtracking with degree pruning | `windows/core/pathDfs.go` | Exact, 2^O(k) |
 | Window search 13–20 vertices | Bellman–Held–Karp dynamic programming | `windows/core/heldKarp.go` | Exact, O(2^k·k) |
-| Restarts | Multi-start local search | `pathCover/core/solver.go` | Diversification |
-| Hubs last (v2) | Two-phase construction: path cover of G − H, then insert H | `pathCover/core/hubs.go` | Construction order |
+| Restarts | Multi-start local search | `pathCover/core/state.go` (`Restart`) | Diversification |
+| Hubs last (removed) | Two-phase construction: path cover of G − H, then insert H | removed, see git history | Construction order |
 
 ## Representation
 
@@ -49,11 +49,11 @@ Rules every Hamiltonian cycle obeys, applied with a work queue until nothing cha
 
 Contradictions prove "no": a vertex left with fewer than 2 edges, one with 3 forced edges, or a short forced cycle. Forced edges through every vertex are the cycle itself. Each call rebuilds its bookkeeping (degrees, path ends, sizes) from the matrices, about O(n²/64 + n + m).
 
-### Cut vertex
+### Cut vertex (removed)
 
 A Hamiltonian cycle stays connected after removing any one vertex, so a disconnected graph or a cut vertex proves "no". One DFS with lowpoints (Hopcroft and Tarjan 1973).
 
-### 2-vertex cuts
+### 2-vertex cuts (removed)
 
 If removing {a, b} splits the graph, a Hamiltonian cycle passes a and b once each, so it crosses between at most two sides:
 
@@ -62,7 +62,7 @@ If removing {a, b} splits the graph, a Hamiltonian cycle passes a and b once eac
 
 Only type-1 separation pairs are searched (the pair cuts off a DFS subtree: it reaches above b at exactly one vertex a). Type-2 pairs (a stretch of a tree path) would need the full triconnected-components algorithm (Hopcroft and Tarjan 1973; SPQR trees). Missing some means missing reductions, never a wrong answer.
 
-### Split and stitch
+### Split and stitch (removed)
 
 At the most balanced type-1 pair with at least 2 vertices on each side, each side becomes its own instance: the side, a and b, and a dummy vertex joined only to a and b. The dummy has degree 2, so any cycle in the child uses a–dummy–b, and the rest is an a → b path through the side. The graph has a Hamiltonian cycle exactly when both children do, and the two paths stitch into it. Each child runs the whole solver recursively.
 
@@ -73,6 +73,7 @@ At the most balanced type-1 pair with at least 2 vertices on each side, each sid
 - **Graphs without a cycle:** the reductions prove "no" on most of them in microseconds (median 2.9 µs on default, 6.8 µs on sparse).
 - **FHCP:** the reductions alone took 22 → 33 found. Removing edges leaves the later moves fewer wrong options.
 - **Split:** fired on many FHCP graphs but changed no answer. Before the early stop, it made 27 graphs 1.5× faster or more and 23 graphs 1.5× slower or more.
+- **Removed after the stats** (`branching-debug` on default, sparse and FHCP ≤ 2000): all 450 "no" proofs came from propagation. The cut vertex test never fired, the 2-vertex cut test removed one edge on one graph that was found anyway, and the split proved nothing; it closed 411 small seeded graphs first, which the build is expected to close on its own.
 
 ## Construction: the starting path cover
 
@@ -86,7 +87,7 @@ The build runs these in order of cost. After any one makes progress, it starts a
 
 - **`extend`, Pósa extension.** An end of the line touches a piece: append that piece's longest stretch from the touched vertex. O(deg).
 - **`take`, segment insertion.** Consecutive line vertices L[i] and L[i+1] both touch the same piece: insert the stretch of that piece between them, the longest such stretch over the whole line. This is the insertion step of TSP insertion heuristics (Rosenkrantz, Stearns and Lewis 1977) and of Or-opt (Or 1976), applied to a stretch. For one vertex it is the "absorption" step of the absorbing method (Rödl, Ruciński and Szemerédi 2006). One map of index ranges per gap makes a pass O(m). The first version was O(n²).
-- **`give`, path merging.** The ends of two pieces touch: join them into one piece. Fewer, longer paths in the cover. Karp's patching (1979) does the same for cycles.
+- **`give`, path merging (removed).** The ends of two pieces touch: join them into one piece. Fewer, longer paths in the cover. Karp's patching (1979) does the same for cycles. Removing it found 6 more FHCP ≤ 2000 graphs in 20% less time: it locked pieces together before `extend` and `take` could place them better.
 - **`rotate`, Pósa rotation** (Pósa 1976). The tail touches L[i]: reverse L[i+1 .. end], and L[i+1] becomes the new tail, with the same vertices on the line. It prefers new ends that touch a piece, or the other end when the line is complete, and never returns to an end already seen at the current line length. That rule (tabu-like) is what makes it stop: at most n rotations per length.
 
 **Measured:**
@@ -99,7 +100,6 @@ The build runs these in order of cost. After any one makes progress, it starts a
 When the cheap moves are stuck, a small part of the problem is solved exactly. This is large neighbourhood search (Shaw 1998): destroy a bounded part of the solution and rebuild it optimally.
 
 - **`window`:** for each piece, a window made of the piece, the line stretch around where it attaches, and other pieces touching that stretch. The exact search looks for a path through all of it that keeps the stretch's two inner ends, and the path replaces the stretch. Each piece tries a window of ≤ 12 vertices first, then one of ≤ 20.
-- **`windowReach`:** only once every plain window failed. Windows also take in pieces that touch pieces already in the window.
 - **`closeWindow`:** the line holds every vertex but its ends don't touch. The window is the line's first and last stretches, searched for a path that closes the cycle. A line of ≤ 20 vertices is searched whole, so on small graphs this is an exact cycle search.
 
 The exact searches, on a window of k vertices with one bitmask word per vertex:
@@ -118,7 +118,7 @@ Three things make windows affordable:
 
 - **Accuracy:** windows made the seeded sets nearly exact (100% on default, 99.7–100% on sparse) and took FHCP from 33 to 40 found.
 - **Cost:** they also made FHCP 4× slower (12.9 → 55.9 s). The three cost fixes brought that to 20.4 s and changed no answer.
-- **`windowReach`:** did not fix the two sparse misses it was aimed at. Restarts fixed them later.
+- **`windowReach`** (windows that also took in pieces touching pieces already in them): did not fix the two sparse misses it was aimed at, which restarts fixed later, and never moved on a found FHCP graph in the stats run. Removed.
 
 ## Restarts and the choice of root
 
@@ -164,9 +164,9 @@ Steps 8 and 10 added an exact search: branch on one edge (every cycle uses it, t
 
 **Why it was dropped:** run to the end it is complete, but its cost is exponential in the worst case. For cubic graphs the best known exact algorithms take about 1.26^n steps (Eppstein 2007), around 10^50 at 500 vertices, and only the timeout bounds it. On the FHCP sizes it never finishes a proof of "no"; it only finds cycles when propagation leads almost straight to one. The solver stays polynomial apart from its constant-size windows.
 
-## Tried and kept off by default: hubs last
+## Tried and removed: hubs last
 
-Step 13 (branching `v2`). A hub is a vertex of at least 3× the median degree. Each try first builds with the hubs' unforced edges hidden, from a root that isn't a hub, then restores them and builds on, so the hubs join the pieces left over.
+Step 13 (branching `v2`, removed afterwards since it changed no answer). A hub is a vertex of at least 3× the median degree. Each try first builds with the hubs' unforced edges hidden, from a root that isn't a hub, then restores them and builds on, so the hubs join the pieces left over.
 
 **Measured** (FHCP ≤ 2000): no graph gained or lost; the 77 sparse hub graphs stopped timing out (5 → 0) and took 40% less time.
 
@@ -189,9 +189,9 @@ With n vertices and m edges, w = 64 (bits per word):
 
 | Part | Cost |
 | --- | --- |
-| Reductions, per pass | O(n²/w + m) for propagation; one DFS for each cut check (pairs found by `twoCut` are each checked with one more search) |
+| Reductions | O(n²/w + m) for propagation |
 | Starting line | One BFS: O(n²/w) with bitset adjacency |
-| `extend`, `give` | O(m) per call |
+| `extend` | O(m) per call |
 | `take` | O(m) per call |
 | `rotate` | O(deg + n) per call, at most n calls per line length |
 | A window search | O(2^20 · 20) at most: a constant, about 2·10^7 steps |
