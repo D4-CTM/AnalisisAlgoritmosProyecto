@@ -74,13 +74,13 @@ type Config struct {
 	Seed uint64
 	// Root is the vertex the line starts from; a negative value picks the vertex of highest degree.
 	Root int
-	// Restarts is how many more times the build starts over after it gets stuck, each time from the vertex farthest
-	// from the roots already tried.
+	// Restarts is how many more times the build starts over after it gets stuck, each time from a root drawn from
+	// the seeded random generator.
 	Restarts int
 }
 
 // DefaultConfig runs every stage, in this order, from the highest-degree vertex with seed 0, and restarts a stuck build
-// up to 100 times, each from the vertex farthest from the roots tried before.
+// up to 100 times, each from a root drawn from the seeded random generator.
 func DefaultConfig() Config {
 	return Config{
 		Reduce: reductions.Stages(), // propagate, cutVertex, twoCut

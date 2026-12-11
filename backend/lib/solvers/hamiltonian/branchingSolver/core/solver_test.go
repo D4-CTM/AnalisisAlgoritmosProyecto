@@ -8,7 +8,6 @@ import (
 	"context"
 	"fmt"
 	"math/rand/v2"
-	"slices"
 	"testing"
 )
 
@@ -107,23 +106,5 @@ func TestRestarts(t *testing.T) {
 	}
 	if calls != 4 || out.Status != pathcover.NotFound {
 		t.Errorf("%d tries, status %v; want 4 tries and not found", calls, out.Status)
-	}
-}
-
-// Restarts never build from the same root twice, so with more restarts than vertices the build runs once per vertex.
-func TestRestartsTryEveryRootOnce(t *testing.T) {
-	g := testgraphs.FromEdges(t, graph.BIT_MAP, 10, testgraphs.Petersen)
-	var roots []uint32
-	stuck := pathcover.NamedStage{Name: "stuck", Run: func(s *pathcover.State) bool {
-		roots = append(roots, s.Root)
-		return false
-	}}
-
-	cfg := Config{Build: checked(t, []pathcover.NamedStage{stuck}), Root: -1, Restarts: 100}
-	if _, err := Solve(context.Background(), g, cfg); err != nil {
-		t.Fatal(err)
-	}
-	if sorted := slices.Sorted(slices.Values(roots)); !slices.Equal(sorted, []uint32{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}) {
-		t.Errorf("roots tried %v: want each of the 10 vertices once", roots)
 	}
 }

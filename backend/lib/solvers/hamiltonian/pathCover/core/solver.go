@@ -6,7 +6,6 @@ package core
 import (
 	"backend/lib/structures/graphs/graph"
 	"context"
-	"math"
 )
 
 // Stages returns the path-cover moves in the order they run, cheapest first.
@@ -39,29 +38,17 @@ func Solve(ctx context.Context, g graph.Graph, restarts int) (Outcome, error) {
 }
 
 // Build runs stages on s until the line closes or they are stuck, and then starts over from another root, up to
-// restarts more times: the starting line decides most of what the stages can do. Each new root is the vertex farthest
-// from the roots already tried, so the tries spread over the graph and never repeat. Whatever the stages keep in s
-// beyond the line and pieces, such as removed edges or failed windows, carries over.
+// restarts more times: the starting line decides most of what the stages can do. Each new root is drawn from s.Rand,
+// so the seed fixes the whole run. Whatever the stages keep in s beyond the line and pieces, such as removed edges or
+// failed windows, carries over.
 func Build(ctx context.Context, s *State, stages []NamedStage, restarts int) error {
-	var dist []uint32
 	for try := 0; ; try++ {
 		if err := Repeat(ctx, s, stages); err != nil || s.Status != NotFound || try >= restarts {
 			return err
 		}
 
-		if dist == nil {
-			dist = make([]uint32, s.N)
-			for v := range dist {
-				dist[v] = math.MaxUint32
-			}
-		}
-		next, ok := FarthestRoot(s, dist)
-		if !ok {
-			return ctx.Err()
-		}
-
 		s.Line, s.Pieces, s.RotatedEnds = nil, nil, nil
 		s.Start()
-		s.Root = next
+		s.Root = uint32(s.Rand.IntN(s.N))
 	}
 }
