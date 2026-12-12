@@ -13,9 +13,10 @@ import (
 const MAX_STARTS uint32 = 32
 
 // Heuristic k-clique solver combining:
-//   - Phase 1: cascading (k-1)-core pruning (exact "no" proof when fewer than k vertices survive).
+//   - Phase 1a: cascading (k-1)-core pruning (exact "no" proof when fewer than k vertices survive).
+//   - Phase 1b: greedy bit-parallel graph coloring upper bound (exact "no" proof when < k colors suffice).
 //   - Phase 2: multi-start greedy construction guided by common-neighbor support over BitMapGraph.
-//   - Phase 3: bounded 1-swap local repair with tabu memory when Phase 2 stalls below k.
+//   - Phase 3: bounded 1-swap local repair with tabu memory and aspiration when Phase 2 stalls below k.
 //
 // Returns `true` only when a valid k-clique is constructed (zero false positives).
 // `false` means no k-clique was found (or proven impossible by Phase 1).
@@ -70,7 +71,7 @@ func SolverV1(ctx context.Context, g graph.Graph, k uint32, out *[]uint32) (bool
 		return false, nil
 	}
 
-	// Order surviving core vertices by descending core degree for multi-start seeding.
+	// Order surviving core vertices by descending core degree for multi-start seeding and coloring.
 	seeds := make([]uint32, 0, aliveCount)
 	for w := range words {
 		word := alive[w]
@@ -95,6 +96,20 @@ func SolverV1(ctx context.Context, g graph.Graph, k uint32, out *[]uint32) (bool
 		}
 		return 0
 	})
+
+	// Phase 1b: greedy bit-parallel coloring bound over the surviving core.
+	// By the pigeonhole principle, if the core can be colored with fewer than k colors,
+	// no k-clique can exist (each member of a k-clique needs a distinct color).
+	colorsUsed := greedyColorCount(bmg.BitMap, seeds, words, k)
+	if statsOn {
+		stats.ColorsUsed = colorsUsed
+	}
+	if colorsUsed < k {
+		if statsOn {
+			stats.Phase = "coloring"
+		}
+		return false, nil
+	}
 
 	starts := min(uint32(len(seeds)), MAX_STARTS)
 	cands := make([]uint64, words)
@@ -197,6 +212,45 @@ func peelKCore(rows []uint64, verts, words, minDeg uint32) ([]uint64, []uint32, 
 	}
 
 	return alive, deg, aliveCount
+}
+
+// Greedily colors `order` using bitsets, stopping early as soon as `k` colors are needed
+// (since reaching `k` colors already fails to rule out a k-clique).
+func greedyColorCount(rows []uint64, order []uint32, words, k uint32) uint32 {
+	// Store at most k-1 color classes flatly; once a vertex conflicts with all k-1 classes, return k.
+	colorBits := make([]uint64, uint64(k-1)*uint64(words))
+	var colorsUsed uint32
+
+	for _, v := range order {
+		vBase := uint64(v) * uint64(words)
+		placed := false
+		for c := range colorsUsed {
+			cBase := uint64(c) * uint64(words)
+			conflict := false
+			for w := range words {
+				if colorBits[cBase+uint64(w)]&rows[vBase+uint64(w)] != 0 {
+					conflict = true
+					break
+				}
+			}
+			if !conflict {
+				colorBits[cBase+uint64(v/64)] |= uint64(1) << (v % 64)
+				placed = true
+				break
+			}
+		}
+
+		if !placed {
+			if colorsUsed == k-1 {
+				return k
+			}
+			cBase := uint64(colorsUsed) * uint64(words)
+			colorBits[cBase+uint64(v/64)] |= uint64(1) << (v % 64)
+			colorsUsed++
+		}
+	}
+
+	return colorsUsed
 }
 
 // Greedily grows a clique starting from `seed`, repeatedly selecting the candidate `v`
