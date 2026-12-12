@@ -10,7 +10,7 @@ The Hamiltonian cycle problem is NP-complete, so no known algorithm decides it i
 - **Its answers never lie.** `Found` comes with a cycle that the tests check edge by edge, and `ProvenNone` comes from a real proof. When neither applies, the answer is `NotFound`, which says nothing about the graph.
 - **It is reproducible.** Its only randomness is the order of the restart roots, drawn from a generator with a fixed seed, so the same graph and seed always give the same run.
 
-In one sentence: it keeps a **path cover** of the graph and grows one main path through it by **Pósa rotation–extension** and **segment insertion**, repairs that path with **exact search on bounded windows**, and **restarts** from other roots when it gets stuck, after **forced-edge propagation** has reduced the graph.
+In one sentence: it keeps a **path cover** of the graph and grows one main path through it by **Pósa rotation–extension** and **segment insertion**, closes it with a **breadth-first search over its Pósa rotations**, repairs that path with **exact search on bounded windows**, and **restarts** from other roots when it gets stuck, after **forced-edge propagation** has reduced the graph.
 
 | Technique | Standard name | File | Kind |
 | --- | --- | --- | --- |
@@ -19,6 +19,7 @@ In one sentence: it keeps a **path cover** of the graph and grows one main path 
 | Line + pieces | Path cover | `pathCover/core/state.go` | Representation |
 | `extend` | Pósa extension | `pathCover/core/extend.go` | Improvement move |
 | `rotate` | Pósa rotation | `pathCover/core/rotate.go` | Improvement move |
+| `closeRotations` | Pósa rotation closure, searched breadth first | `pathCover/core/closeRotations.go` | Polynomial search, O(n³) |
 | `take` | Segment insertion (Or-opt-like) | `pathCover/core/take.go` | Improvement move |
 | `window`, `closeWindow` | Exact local re-optimization (large neighbourhood search) | `windows/core/window.go`, `closeWindow.go` | Bounded exact search |
 | Window search ≤ 12 vertices | Backtracking with degree pruning | `windows/core/pathDfs.go` | Exact, 2^O(k) |
@@ -66,8 +67,14 @@ The build runs these in order of cost. After any one makes progress, it starts a
 - **`take`, segment insertion.** Consecutive line vertices L[i] and L[i+1] both touch the same piece: insert the stretch of that piece between them, the longest such stretch over the whole line. This is the insertion step of TSP insertion heuristics (Rosenkrantz, Stearns and Lewis 1977) and of Or-opt (Or 1976), applied to a stretch. For one vertex it is the "absorption" step of the absorbing method (Rödl, Ruciński and Szemerédi 2006). One map of index ranges per gap makes a pass O(m). The first version was O(n²).
 - **`rotate`, Pósa rotation** (Pósa 1976). The tail touches L[i]: reverse L[i+1 .. end], and L[i+1] becomes the new tail, with the same vertices on the line. It prefers new ends that touch a piece, or the other end when the line is complete, and never returns to an end already seen at the current line length. That rule (tabu-like) is what makes it stop: at most n rotations per length.
 
+- **`closeRotations`, the rotation closure.** For a line that holds every vertex but whose ends don't touch, once `rotate` has run out. Every line that rotations at either end reach is visited breadth first, one per pair of ends (an n² bitset marks the pairs seen), until one has touching ends. This is the set of ends Pósa's lemma (Pósa 1976) reasons about, searched in full instead of followed along one path: at most n²/2 lines, each O(n) to build and scan, so O(n³). The project's first solver, branch & prune, had the same search (`closeLine`) and that is where most of its FHCP wins came from.
+
 **Measured:**
 
+- **`closeRotations`:** FHCP ≤ 2000 141 → 240 found, the same order of gain as restarts. Degrees 3–4: 91 → 179; cubic: 39 → 50. Before it, every one of the 101 cubic and degree 3–4 misses had a line through every vertex that `rotate` and `closeWindow` couldn't close; after it, none is given up on (the 5 not found run out of time). It closes 205 of the 240.
+  - Rotating only one end, then only the other (Pósa's two levels), found 147: the closings need rotations at both ends in any order.
+  - Capping the search at 4·n lines, so the solver restarts sooner, found 148: the closings lie deep in the search, and other roots don't replace that.
+  - The price is time on large graphs: up to about 20 s for one search near 2,000 vertices.
 - **Against a plain Pósa solver** (random extension and rotation, the `posa` baseline): choosing which end and which stretch to use already beats it (97.9% against 94.7% on default random graphs, step 2).
 - **`take`:** adds about a point on small graphs. It matters on large graphs only once the BFS starting line gives it long pieces.
 - **Path merging** (joining two pieces whose ends touch) was removed: it locked pieces together before `extend` and `take` could place them better, and without it FHCP ≤ 2000 found 6 more graphs in 20% less time.
@@ -110,7 +117,9 @@ When the build is stuck, the line and pieces are cleared and the build starts ag
 | Hubs and other | 93 | 0 | 0 |
 | **All** | **338** | **40** | **139** |
 
-The seeded sets also reached 100% of their Hamiltonian graphs. The whole FHCP ≤ 2000 run took 20.6 minutes. 1,000 restarts instead of 100 lost nothing and found 18 more graphs (median 1.2 s each), but every miss then runs to the timeout.
+The seeded sets also reached 100% of their Hamiltonian graphs. The whole FHCP ≤ 2000 run took 20.6 minutes. 1,000 restarts instead of 100 lost nothing and found 18 more graphs (median 1.2 s each), but every miss then runs to the timeout, so the count stayed at 100.
+
+Once `closeRotations` closes complete lines, restarts matter less: 164 of the 240 graphs it finds close on the first try, 58 need 1–9 restarts and 18 need 10–53.
 
 **Which roots, and why it matters:**
 
@@ -130,29 +139,72 @@ The seeded sets also reached 100% of their Hamiltonian graphs. The whole FHCP �
 
 ## Main findings
 
-1. **Which root the line starts from matters more than any single move.** Restarts from other roots raised FHCP ≤ 2000 from 40 to 139 found.
+1. **Which root the line starts from matters as much as any single move.** Restarts from other roots raised FHCP ≤ 2000 from 40 to 139 found; only the full rotation search added as much (141 → 240).
 2. **Variety in the starting roots matters more than how good each start looks.** Ranking roots by their starting line, or spreading them by distance, both did worse than a seeded pseudo-random order.
 3. **Long starting pieces are what make insertion work** (BFS long-path decomposition: FHCP 0 → 22), and they have to sit next to their neighbours on the line: starting from a DFS tree instead finds 21 graphs where BFS finds 138.
 4. **Exact reductions are cheap and prove most "no" answers** in microseconds; they also helped FHCP (22 → 33).
 5. **Exact search on small windows makes small graphs nearly exact,** at a cost that has to be managed: remembering failed windows made the solver 3× faster with no answer changed.
 6. **Local techniques reach a wall on the sparse hub graphs,** 529 of the 1,001: a cubic mesh plus k hubs, where the cycle must split the mesh into exactly k hub-to-hub paths. Neither restarts nor building without the hubs first found any; only forced-edge backtracking did, and its exponential cost was not accepted (see [the change log](../changeLog.md)).
 7. **The techniques work in combination, not alone.** On FHCP ≤ 1000, each technique's solver alone finds 0 (windows), 1 (Pósa), 10 (reductions), 14 (path cover) or 66 (path cover with restarts); together they find 80.
-8. **The answers never lie.** Across every step and dataset, no run claimed a cycle that isn't there or proved "no" on a graph that has one.
+8. **Closing a complete line needs a full search, not a walk.** A line through every vertex was there on every cubic and degree 3–4 miss; following one path of rotations rarely closed it, searching all of them breadth first did (FHCP ≤ 2000 141 → 240).
+9. **The answers never lie.** Across every step and dataset, no run claimed a cycle that isn't there or proved "no" on a graph that has one.
 
 ## Complexity
 
-With n vertices and m edges, w = 64 (bits per word):
+n vertices, m edges, Δ the largest degree, w = 64 bits per word, P the number of pieces (P < n), R = `restarts`, and C = 2^20 · 20 ≈ 2·10^7, the steps of one Held–Karp search on the largest window. Going through a vertex's neighbours in its bitset costs O(n/w + deg).
 
-| Part | Cost |
-| --- | --- |
-| Reductions | O(n²/w + m) for propagation |
-| Starting line | One BFS: O(n²/w) with bitset adjacency |
-| `extend` | O(m) per call |
-| `take` | O(m) per call |
-| `rotate` | O(deg + n) per call, at most n calls per line length |
-| A window search | O(2^20 · 20) at most: a constant, about 2·10^7 steps |
-| A build | Polynomial: the line grows at most n times, each length allows at most n rotations, and each pass is polynomial |
-| The whole run | At most `restarts` + 1 builds; every loop also stops at the time limit |
+### Each stage
+
+| Group | Stage | One call | Calls |
+| --- | --- | --- | --- |
+| Reductions | `propagate` | O((n + m) · (n/w + Δ)): a vertex is queued again only when one of its edges is forced or removed, which happens at most once per edge | Once per run |
+| Path cover | `bfsLine` | O(n²/w + m), one BFS over the bitsets | Once per try |
+| | `extend` | O(n/w + Δ): the neighbours of the two ends | Each success adds a vertex: at most n |
+| | `take` | O(n²/w + m): the neighbours of every line vertex | Each success adds a vertex: at most n |
+| Pósa rotations | `rotate` | O(n/w + Δ + n): the end's neighbours, then reversing a stretch | At most n per line length, so n² per try |
+| | `closeRotations` | O(n³): at most n²/2 lines, each O(n) to copy and O(n) to scan; O(n²/w) memory for the pairs seen, plus its queue | At most once per try: it closes the cycle, or no stage can move the line and the try ends |
+| Windows | `window` | Up to P window searches, each at most C, plus building them: O(P · (C + n/w)) | Each success adds a vertex: at most n |
+| | `closeWindow` | One search of at most C | Only on a complete line: at most n, one per rotation at full length |
+
+A failed window is never searched again (`FailedWindows`), so in practice most window calls cost far less than C.
+
+### How the parts add up
+
+```
+T = T_propagate + (R + 1) · T_try
+```
+
+`propagate` is outside the restarts: the reduced graph carries over to every try. A try is `bfsLine` once and then **passes**: a pass runs the stages from the cheapest and starts over after the first one that makes progress. So a stage's cost is not paid once per success of its own, but once per pass that reaches it:
+
+- **Number of passes:** at most one per success, that is n (growth) + n² (rotations) + 1 (the closing), so O(n²).
+- **`extend` and `take`** run on every pass: O(n²) · O(n²/w + m).
+- **`rotate`:** O(n²) rotations of O(n) each: O(n³).
+- **`closeRotations`:** O(n³), once.
+- **`window`** runs only on passes where `rotate` ran out, at most once per line length: O(n) · O(P · C). **`closeWindow`:** O(n · C).
+
+```
+T_try = O(n² · (n²/w + m))   path cover, re-run on every pass
+      + O(n³)                Pósa rotations: rotate and closeRotations
+      + O(n · P · C)         windows
+```
+
+On sparse graphs (m = O(n), as in FHCP) that is O(n⁴/w + n² · C) per try, and the whole run is O(n² · (n/w + Δ)) + (R + 1) · T_try. Every term is polynomial; C is a constant, large because the windows are exact.
+
+### Bound and practice
+
+These are worst cases. The stats (`BRANCHING_STATS`) count every success per stage, which is the number of passes a try actually made: on FHCP ≤ 2000 a try makes thousands of passes, not the n² the bound allows (for example, 9 rotations on a 1,990-vertex graph found on its first try). The measured time per try (about 19 ms at the median of the misses, total time / 101 tries) and how it grows with n show how far below the bound the real runs are.
+
+### The other solvers
+
+| Solver | Time | Memory | Exact |
+| --- | --- | --- | --- |
+| `bruteForce` v2 | O(n!) worst case: backtracking over paths from a fixed vertex, with pruning | O(n²/w) | Yes |
+| `heldKarp` | O(2^n · n), one word of path ends per subset | O(2^n) words; at most 28 vertices | Yes |
+| `posa` (baseline) | At most 10 · n² random steps of O(n): O(n³) | O(n²/w) | No |
+| `reductions` | `propagate` alone | O(n²/w) | Proves "no" only |
+| `pathcover`, `pathcover-restarts` | The path cover and `rotate`, without `closeRotations`: (R + 1) · (O(n² · (n²/w + m)) + O(n³)) | O(n²/w) | No |
+| `windows` | `bfsLine`, then the windows: O(n · P · C) | O(n²/w) + 4 MB | No |
+| `branchingSolver` | All of the above, as derived here | O(n²/w) + the rotation search | No |
 
 ## References
 

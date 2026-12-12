@@ -9,9 +9,10 @@
 set -uo pipefail
 cd "$(dirname "$0")/../backend"
 
-# Restarts for the branching versions and pathcover-restarts. 1000 found 18 more FHCP <= 2000 graphs than 100 and lost
-# none, at the cost of running every miss to the timeout. Override with RESTARTS=100 tools/runFinal.sh.
-RESTARTS=${RESTARTS:-1000}
+# Restarts for the branching versions and pathcover-restarts. 1000 found 18 more FHCP <= 2000 graphs than 100 (measured
+# before closeRotations) at the cost of running every miss to the timeout, so 100 it is. Override with
+# RESTARTS=1000 tools/runFinal.sh.
+RESTARTS=${RESTARTS:-100}
 RUN_ID="$(date +%F_%H%M%S)"
 OUT="benchmark/runs/final-$RUN_ID"
 mkdir -p "$OUT"

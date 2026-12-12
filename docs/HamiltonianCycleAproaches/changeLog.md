@@ -149,3 +149,37 @@ graph with the unpatched code where both runs finished. Default and sparse: ever
 
 The variant patches and their runner were removed once the round was applied; `tools/runFinal.sh` runs the final
 comparison.
+
+## 6. Rotation closure (2026-12-11)
+
+Why did branch & prune find 230 FHCP ≤ 2000 graphs and the branching solver 141? The stats answered it. Every one of
+the branching solver's 101 cubic and degree 3–4 misses had a line through every vertex that never closed, while branch
+& prune's misses never reached a complete line. Branch & prune closed its lines with `closeLine`: a breadth-first
+search over every Pósa rotation of both ends, up to n² pairs of ends. The branching solver only had `rotate`, one
+greedy path of at most n rotations per line length, and `closeWindow`, which reorders the first and last 20 vertices.
+
+`closeRotations` (`pathCover/core/closeRotations.go`) brings the search back as one stage. FHCP ≤ 2000, 100 restarts,
+30 s, compared graph by graph with the code before it:
+
+| Variant | Degrees 3–4 (181) | Cubic (53) | Found | Time | Outcome |
+| --- | --- | --- | --- | --- | --- |
+| Before (`rotate` and `closeWindow` only) | 91 | 39 | 141 | 14.5 min | |
+| Pósa's two levels: the tail's rotations, then the head's from each | 94 | 42 | 147 | 21.4 min | Replaced |
+| Both ends in any order, before `rotate` | 178 | 51 | 240 | 26.0 min | Moved after `rotate` |
+| **Both ends in any order, after `rotate`** | **179** | **50** | **240** | 27.6 min | **Kept** |
+| Same, capped at 4·n lines per search | 95 | 42 | 148 | 22.5 min | Reverted |
+
+- **Both ends, in any order:** the closings need rotations of either end after the other has moved; the two-level
+  search reached few of them.
+- **After `rotate`:** the same graphs, and simpler code. The search runs only once the greedy walk has run out, and when
+  it fails no stage can move a complete line, so the try ends without any guard.
+- **No cap:** a capped search gives up and restarts sooner, and lost 95 graphs. The closings lie deep in the search, and
+  other roots don't replace it.
+- **The cost:** on the 139 graphs found both before and after, 93 s → 494 s. A large graph that a few cheap restarts
+  used to close in under 0.5 s now closes in one search of up to about 20 s on its first try. Peak memory: 120 MB per
+  process on FHCP ≤ 2000, 560 MB at about 8,000 vertices.
+- **Restarts:** 164 of the 240 close on the first try. 2 cubic graphs found before now time out (graph201, graph270).
+- **Default and sparse:** unchanged, every Hamiltonian graph found and no false claims.
+
+The two biggest gains of the project are now restarts (40 → 139) and the full rotation search (141 → 240). What is
+left is the hub graphs (0 of 93 at ≤ 2000 vertices) and time on the largest graphs.
