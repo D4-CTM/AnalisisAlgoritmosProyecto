@@ -85,12 +85,12 @@ func repairClique(
 				u := w*64 + b
 				word &= word - 1
 
-				if tabuUntil[u] > step {
+				blockerIdx, ok := findSingleBlocker(rows, words, u, clique)
+				if !ok {
 					continue
 				}
 
-				blockerIdx, ok := findSingleBlocker(rows, words, u, clique)
-				if !ok {
+				if tabuUntil[u] > step && !swapUnlocksCompletion(rows, alive, inClique, words, u, blockerIdx, clique, k) {
 					continue
 				}
 
@@ -196,4 +196,40 @@ func findSingleBlocker(rows []uint64, words, u uint32, clique []uint32) (int, bo
 	}
 
 	return blockerIdx, missing == 1
+}
+
+// Aspiration criterion: reports whether replacing `clique[blockerIdx]` with `u` leaves a clique
+// of size `k-1` that can immediately extend to size `k` using a common neighbor in `alive \ inClique`.
+func swapUnlocksCompletion(
+	rows, alive, inClique []uint64,
+	words, u uint32,
+	blockerIdx int,
+	clique []uint32,
+	k uint32,
+) bool {
+	if uint32(len(clique)) != k-1 {
+		return false
+	}
+
+	uBase := uint64(u) * uint64(words)
+	uBit := uint64(1) << (u % 64)
+	for w := range words {
+		cand := alive[w] &^ inClique[w] & rows[uBase+uint64(w)]
+		if w == u/64 {
+			cand &^= uBit
+		}
+		if cand == 0 {
+			continue
+		}
+		for idx, m := range clique {
+			if idx == blockerIdx {
+				continue
+			}
+			cand &= rows[uint64(m)*uint64(words)+uint64(w)]
+		}
+		if cand != 0 {
+			return true
+		}
+	}
+	return false
 }

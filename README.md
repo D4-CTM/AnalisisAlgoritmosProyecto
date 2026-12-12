@@ -32,12 +32,15 @@ By default the API runs on `http://localhost:5461`. Stop it with `ctrl + c`.
 
 | Method | Path | Description |
 | --- | --- | --- |
+| `POST` | `/api/graph/clique` | Generate a graph guaranteed to contain a `k`-clique. |
 | `POST` | `/api/graph/:creationStrategy` | Generate a graph: `random` or `hamiltonian`. |
 | `PUT` | `/api/graph/decode/:format` | Decode a downloaded graph: `hcp` or `graph6`. |
 | `PUT` | `/api/graph/:graphType/hamiltonian[/:version]` | Check whether a graph has a Hamiltonian cycle and how long it took. |
+| `PUT` | `/api/graph/:graphType/clique[/:solver]` | Check whether a graph has a `k`-clique (`?k=5` default) and return the vertices found. |
+| `GET` | `/api/clique/casino` | Run the Casino VIP Collusion Detector scenario (`?solver=coreSwap\|bk\|bk2`). |
 | `PUT` | `/api/graph/:graphType/drawer/:format` | Draw a graph: `mermaid` or `dot`. |
 | `PUT` | `/api/graph/:graphType/bfs/drawer/:format` | Draw the graph's BFS tree: `mermaid` or `dot`. |
-| `GET` | `/api/alg/2`, `/api/alg/3` | Placeholders: answer `501 Not Implemented`. |
+| `GET` | `/api/alg/3` | Placeholder. |
 
 Invalid input returns `400` with `{"error": "..."}`.
 
@@ -184,6 +187,28 @@ curl -X PUT http://localhost:5461/api/graph/2/hamiltonian/v1 \
   -H "Content-Type: application/json" \
   -d '[6, 5, 3]'
 ```
+
+### `PUT /api/graph/:graphType/clique[/:solver]`
+Checks whether the graph contains a clique of size `k` (`?k=5` by default, must be `>= 1`).
+`:solver` (optional) picks the solver: `coreSwap` (default), `bk` (Bron–Kerbosch v1) or `bk2` (Bron–Kerbosch v2 with degeneracy ordering).
+
+Response:
+```json
+{
+  "hasClique": true,
+  "k": 5,
+  "clique": [0, 1, 2, 3, 4],
+  "solver": "coreSwap",
+  "duration": {
+    "nanoseconds": 4200,
+    "microseconds": 4,
+    "milliseconds": 0
+  }
+}
+```
+
+### `GET /api/clique/casino`
+Runs the **Casino VIP Collusion Detector** scenario (18 VIP players, target syndicate size `k = 5`, with a hidden 5-player collusion ring and 4-player decoys) using `?solver=coreSwap|bk|bk2` (default `coreSwap`), returning the full player list, edges, detected suspect syndicate and solver duration.
 
 ### `PUT /api/graph/:graphType/drawer/:format`
 Draws the graph. `:format` picks the output; anything else returns `400`.
