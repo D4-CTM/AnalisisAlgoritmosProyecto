@@ -259,7 +259,7 @@ Shared by every problem:
 
 | Flag | Default | Description |
 | --- | --- | --- |
-| `-problem` | `hamiltonian` | NP problem to benchmark. Only `hamiltonian` exists for now. |
+| `-problem` | `hamiltonian` | NP problem to benchmark: `hamiltonian`, `clique` or `pairBetting` (see [Pair betting](#pair-betting)). |
 | `-graphs` | `100` | Graphs to generate. `0` skips generation and benchmarks the existing `-graph-output`. |
 | `-graph-output` | `benchmark/data/graphs.jsonl` | Dataset the graphs are written to and read from. With `-graphs 0` it can also be a downloaded `.hcp` or `.g6` file, or a directory: see [Downloaded graphs](#downloaded-graphs). |
 | `-csv-output` | `benchmark/<problem>-<YYYYMMDD-HHMMSS>.csv` | CSV report. The timestamp keeps runs from overwriting each other. |
@@ -341,6 +341,44 @@ tools/fhcpMeta.sh path/to/fhcp out.csv
 duckdb -c "select min_degree, max_degree, count(*), sum(is_hamiltonian::int) as found
            from 'backend/benchmark/runs/step6-fhcpfull.csv' join 'backend/benchmark/data/fhcp-meta.csv' using (graph_id) group by all"
 ```
+
+### Pair betting
+`-problem pairBetting` benchmarks the pair betting auctioneer problem: is there a subset of orders whose revenue covers the payout in every finishing order of the candidates and leaves a profit of at least the target? The shared flags keep their names: `-graphs` is the number of instances and `-graph-output` their dataset.
+
+```bash
+make run cmd ARGS="-problem pairBetting -candidates 3-6 -orders 6-14 -target 1 -graphs 200 -timeout-on 30s"
+```
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `-candidates` | `3-6` | Candidates per instance, as `min-max` or `[min-max]`. At least 2. |
+| `-orders` | `6-12` | Orders per instance, as `min-max` or `[min-max]`. At least 2. |
+| `-target` | `1` | Minimum risk-free profit, within `(0, 10]`. Stored in every generated record. |
+| `-solvers` | `bf,greedy` | Comma separated: `bf` (brute force v1), `greedy` (cycle greedy v1: takes disjoint cycles of 2 and 3 bets, most profitable first, until they reach the target). |
+| `-timeout-on` | `1m` | Limit per solver run, e.g. `30s` or `2m`. `0` disables it. |
+| `-seed` | `0` | Seeds the generated dataset: the same seed and flags give the same instances. `0` is unseeded. |
+
+Each instance draws its candidate and order counts from the ranges, and is `random` or `profitable` (a cycle of bets planted so that a profit of at least the target exists) with a 50/50 chance. Prices are in cents and quantities in `[1, 10]`. One JSON object per line:
+```json
+{"id":0,"type":"profitable","target":1,"instance":{"candidates":3,"orders":[{"first":2,"second":0,"price":0.74,"quantity":5}]}}
+```
+With `-graphs 0`, `-graph-output` can also be a directory, whose `.jsonl` files are benchmarked with ids prefixed by their relative path. Every instance is solved with the `target` in its record, not the `-target` flag.
+
+```csv
+instance_id,instance_type,candidates,orders,target,solver_type,solver_time_ns,has_profit
+2,profitable,4,11,1,bruteForce,160682,true
+2,profitable,4,11,1,cycleGreedy,3617,false
+```
+- `solver_type`: `bruteForce` or `cycleGreedy`.
+- `has_profit`: for `cycleGreedy`, `false` means no profitable set of cycles was found, not that none exists. It never says `true` when brute force says `false`.
+
+Brute force rejects instances with more than 20 candidates or 63 orders, and enumerates n! orders times 2^m subsets, so keep both small. Rejected and timed-out runs get no row and are logged instead.
+
+## Scripts
+Run them from the project root with the server running. They need [hurl](https://hurl.dev/), `jq >= 1.7` and Graphviz (`dot`).
+
+### `scripts/generateGraphs.sh`
+Generates graphs into `graphs/<n>/` (`graph.json`, `graph_data.json`, `graph.dot` and `graph.png`), with 3 to 102 vertices each.
 
 ### `tools/runFinal.sh`
 The final comparison: every Hamiltonian solver on the default and sparse datasets (10 s) and on the whole FHCP set (30 s), one process per solver, in parallel. Results, stats lines and logs go to `backend/benchmark/runs/final-<date>/`.

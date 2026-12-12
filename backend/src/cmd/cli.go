@@ -3,6 +3,7 @@ package main
 import (
 	"backend/src/cmd/clique"
 	"backend/src/cmd/hamiltonian"
+	pairbetting "backend/src/cmd/pairBetting"
 	"flag"
 )
 
@@ -17,4 +18,5 @@ type Benchmarker interface {
 var problems = map[string]func(fs *flag.FlagSet) Benchmarker{
 	"clique":      func(fs *flag.FlagSet) Benchmarker { return clique.New(fs) },
 	"hamiltonian": func(fs *flag.FlagSet) Benchmarker { return hamiltonian.New(fs) },
+	"pairBetting": func(fs *flag.FlagSet) Benchmarker { return pairbetting.New(fs) },
 }
