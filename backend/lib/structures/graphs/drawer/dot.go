@@ -55,7 +55,7 @@ func BfsDot(bt *bfs.BfsTree) (string, error) {
 	var b strings.Builder
 	b.WriteString("digraph BFS {\n    rankdir=TB;\n    node [shape=circle];\n")
 
-	for depth, level := range bt.Level {
+	for depth, level := range bt.Levels() {
 		fmt.Fprintf(&b, "    // Level %d\n    { rank=same;", depth)
 		for _, v := range level {
 			fmt.Fprintf(&b, " n%d;", v)

@@ -28,7 +28,6 @@
 
 **/*.png
 **/*.jp[e]g
-scripts/
 
 # Benchmark CLI output (datasets and CSV reports)
 **/benchmark/

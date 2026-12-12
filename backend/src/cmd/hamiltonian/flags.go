@@ -14,8 +14,9 @@ func New(fs *flag.FlagSet) *Benchmark {
 	b := &Benchmark{
 		VertMin: 8, VertMax: 14,
 		DensMin: 0.1, DensMax: 0.5,
-		Solvers: []string{"held", "brute", "branch"},
-		Timeout: time.Minute,
+		Solvers:  []string{"held", "brute", "branching"},
+		Timeout:  time.Minute,
+		Restarts: 100,
 	}
 
 	fs.Func("vert-range", "vertices per graph as min-max or [min-max], at least 3 (default 8-14)", func(s string) error {
@@ -47,11 +48,11 @@ func New(fs *flag.FlagSet) *Benchmark {
 		return nil
 	})
 
-	fs.Func("solvers", "comma separated solvers: held, brute, branch, branchDebug, shift, shiftDebug, shift2, shift2Debug, shift3, shift3Debug, shift4, shift4Debug, shift5, shift5Debug, shift6, shift6Debug, shift8, shift8Debug (default held,brute,branch)", func(s string) error {
+	fs.Func("solvers", "comma separated solvers: held, brute, branching, branching-debug, branching-dfs, branching-notree, posa, reductions, pathcover, pathcover-restarts, windows (default held,brute,branching)", func(s string) error {
 		names := strings.Split(s, ",")
 		for _, name := range names {
 			if _, ok := solverTable[name]; !ok {
-				return fmt.Errorf("unknown solver %q. Expected: held, brute, branch, branchDebug, shift, shiftDebug, shift2, shift2Debug, shift3, shift3Debug, shift4, shift4Debug, shift5, shift5Debug, shift6, shift6Debug, shift8 or shift8Debug", name)
+				return fmt.Errorf("unknown solver %q. Expected: held, brute, branching, branching-debug, branching-dfs, branching-notree, posa, reductions, pathcover, pathcover-restarts or windows", name)
 			}
 		}
 
@@ -60,6 +61,24 @@ func New(fs *flag.FlagSet) *Benchmark {
 	})
 
 	fs.DurationVar(&b.Timeout, "timeout-on", b.Timeout, "per solver run limit, e.g. 30s or 2m. 0 disables it")
+	fs.Func("max-vertices", "skip graphs with more vertices than this, e.g. 2000 for the FHCP subset. 0 means no limit (default 0)", func(s string) error {
+		n, err := strconv.ParseUint(s, 10, 32)
+		if err != nil {
+			return err
+		}
+
+		b.MaxVertices = uint32(n)
+		return nil
+	})
+	fs.Func("restarts", "how many times branching, its variants and pathcover-restarts may start over from a new root (default 100)", func(s string) error {
+		n, err := strconv.ParseUint(s, 10, 31)
+		if err != nil {
+			return err
+		}
+
+		b.Restarts = int(n)
+		return nil
+	})
 	fs.Uint64Var(&b.Seed, "seed", 0, "seeds the generated dataset, so the same seed and flags give the same graphs. 0 is unseeded")
 
 	return b

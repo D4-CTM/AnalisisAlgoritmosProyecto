@@ -4,10 +4,13 @@ package hamiltonian
 
 import (
 	"backend/lib/solvers"
-	bp "backend/lib/solvers/hamiltonian/branchPruner"
-	bs "backend/lib/solvers/hamiltonian/branchShift"
+	bs "backend/lib/solvers/hamiltonian/branchingSolver"
 	bf "backend/lib/solvers/hamiltonian/bruteForce"
 	hk "backend/lib/solvers/hamiltonian/heldKarp"
+	pc "backend/lib/solvers/hamiltonian/pathCover"
+	"backend/lib/solvers/hamiltonian/posa"
+	rd "backend/lib/solvers/hamiltonian/reductions"
+	wd "backend/lib/solvers/hamiltonian/windows"
 	"backend/lib/structures/graphs/creator"
 	"backend/lib/structures/graphs/decoders"
 	"backend/lib/structures/graphs/graph"
@@ -32,46 +35,26 @@ import (
 
 var CSV_HEADER = []string{"graph_id", "graph_type", "solver_type", "solver_time_ns", "is_hamiltonian"}
 
-// Each `-solvers` name: its name in the CSV, its dispatcher, the args it takes after the graph and the version it runs
-// ("" for the dispatcher's DEFAULT_VERSION).
+// Each `-solvers` name: its name in the CSV, its dispatcher, the args it takes after the graph, the version it runs
+// ("" for the dispatcher's DEFAULT_VERSION) and whether it takes `-restarts` (after a nil *Outcome).
 var solverTable = map[string]struct {
-	csv     string
-	get     func(version string) (solvers.SolverFunc, error)
-	extra   []any
-	version string
+	csv      string
+	get      func(version string) (solvers.SolverFunc, error)
+	extra    []any
+	version  string
+	restarts bool
 }{
-	"brute":  {"brute", bf.GetSolver, nil, ""},
-	"held":   {"heldKarp", hk.GetSolver, nil, ""},
-	"branch": {"branch", bp.GetSolver, []any{uint32(0), true}, ""}, // root 0, error on disconnected graphs
-	// branch with the stats and trace of BRANCH_PRUNE_STATS and BRANCH_PRUNE_TRACE, for tools/scripts/branchStats.sh
-	"branchDebug": {"branchDebug", bp.GetSolver, []any{uint32(0), true}, "debug_v1"},
-	"shift":       {"branchShift", bs.GetSolver, nil, ""},
-	// shift with the stats of BRANCH_SHIFT_STATS
-	"shiftDebug": {"branchShiftDebug", bs.GetSolver, nil, "debug_v1"},
-	// shift with window repair
-	"shift2": {"branchShiftV2", bs.GetSolver, nil, "v2"},
-	// shift2 with the stats of BRANCH_SHIFT_STATS
-	"shift2Debug": {"branchShiftV2Debug", bs.GetSolver, nil, "debug_v2"},
-	// shift2 that first splits the graph at its 2-vertex cuts
-	"shift3": {"branchShiftV3", bs.GetSolver, nil, "v3"},
-	// shift3 with the stats of BRANCH_SHIFT_STATS
-	"shift3Debug": {"branchShiftV3Debug", bs.GetSolver, nil, "debug_v3"},
-	// shift3 on a Warnsdorff DFS tree
-	"shift4": {"branchShiftV4", bs.GetSolver, nil, "v4"},
-	// shift4 with the stats of BRANCH_SHIFT_STATS
-	"shift4Debug": {"branchShiftV4Debug", bs.GetSolver, nil, "debug_v4"},
-	// branch shift with the tree's branches merged as free lines
-	"shift5": {"branchShiftV5", bs.GetSolver, nil, "v5"},
-	// shift5 with the stats of BRANCH_SHIFT_STATS
-	"shift5Debug": {"branchShiftV5Debug", bs.GetSolver, nil, "debug_v5"},
-	// shift5 on the graph left after deleting the edges no cycle can use
-	"shift6": {"branchShiftV6", bs.GetSolver, nil, "v6"},
-	// shift6 with the stats of BRANCH_SHIFT_STATS
-	"shift6Debug": {"branchShiftV6Debug", bs.GetSolver, nil, "debug_v6"},
-	// the simplified branch shift: shift6 with no exact search, all polynomial
-	"shift8": {"branchShiftV8", bs.GetSolver, nil, "v8"},
-	// shift8 with the stats of BRANCH_SHIFT_STATS
-	"shift8Debug": {"branchShiftV8Debug", bs.GetSolver, nil, "debug_v8"},
+	"brute":              {"brute", bf.GetSolver, nil, "", false},
+	"held":               {"heldKarp", hk.GetSolver, nil, "", false},
+	"branching":          {"branchingSolver", bs.GetSolver, nil, "", true},
+	"branching-debug":    {"branchingDebug", bs.GetSolver, nil, "debug_v1", true},
+	"branching-dfs":      {"branchingDfs", bs.GetSolver, nil, "dfs", true},
+	"branching-notree":   {"branchingNoTree", bs.GetSolver, nil, "notree", true},
+	"posa":               {"posa", posa.GetSolver, nil, "", false},
+	"reductions":         {"reductions", rd.GetSolver, nil, "", false},
+	"pathcover":          {"pathCover", pc.GetSolver, nil, "v1", false},
+	"pathcover-restarts": {"pathCoverRestarts", pc.GetSolver, nil, "v2", true},
+	"windows":            {"windows", wd.GetSolver, nil, "", false},
 }
 
 type Benchmark struct {
@@ -80,6 +63,8 @@ type Benchmark struct {
 	Solvers          []string      // keys of solverTable
 	Timeout          time.Duration // per solver run. 0 means no limit
 	Seed             uint64        // seeds the dataset's generator. 0 means unseeded
+	Restarts         int           // restarts for the solvers that take them
+	MaxVertices      uint32        // graphs with more vertices are skipped. 0 means no limit
 }
 
 // One line of the dataset. `data` is the graph's BitMap, as returned by `/api/graph/...?type=bitmap`.
@@ -308,11 +293,20 @@ func (b *Benchmark) Benchmark(output, samplePath string) error {
 		return err
 	}
 
-	graphs, failed := 0, 0
+	graphs, failed, skipped := 0, 0, 0
 	visit := func(id, kind string, g graph.Graph) error {
+		if b.MaxVertices > 0 && g.Vertices() > b.MaxVertices {
+			skipped++
+			return nil
+		}
+
 		for i, name := range b.Solvers {
 			s := solverTable[name]
-			ok, dur, err := b.run(solveFuncs[i], append([]any{g}, s.extra...))
+			args := append([]any{g}, s.extra...)
+			if s.restarts {
+				args = append(args, nil, b.Restarts)
+			}
+			ok, dur, err := b.run(solveFuncs[i], args)
 			if errors.Is(err, context.DeadlineExceeded) {
 				err = fmt.Errorf("timed out after %v", b.Timeout)
 			}
@@ -356,6 +350,6 @@ func (b *Benchmark) Benchmark(output, samplePath string) error {
 		}
 	}
 
-	log.Printf("Done: %d graphs, %d failed runs", graphs, failed)
+	log.Printf("Done: %d graphs, %d failed runs, %d skipped over -max-vertices", graphs, failed, skipped)
 	return out.Close()
 }

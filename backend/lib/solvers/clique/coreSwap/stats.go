@@ -18,6 +18,7 @@ type runStats struct {
 	Edges        uint32 `json:"edges"`
 	K            uint32 `json:"k"`
 	CoreAlive    uint32 `json:"core_alive"`
+	ColorsUsed   uint32 `json:"colors_used"`
 	SeedsTried   uint32 `json:"seeds_tried"`
 	BestGreedy   uint32 `json:"best_greedy"`
 	RepairSteps  int    `json:"repair_steps"`
