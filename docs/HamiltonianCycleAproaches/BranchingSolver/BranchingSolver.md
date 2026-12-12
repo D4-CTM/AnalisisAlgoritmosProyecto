@@ -208,26 +208,65 @@ The parts don't simply add: a stage that makes progress starts the pass over, so
 
 ## Results
 
-The current code, measured on 2026-12-11 with 100 restarts (several runs in parallel on one machine, so times are rough). The final numbers come from `tools/runFinal.sh`.
+The final run: `tools/runFinal.sh` on 2026-12-12 with 100 restarts, every solver in its own process and all of them in parallel, so times are rough (`backend/benchmark/runs/final-2026-12-12_021246/`). `branching` here is `branching-debug`, the same code with stats.
 
-- **default and sparse:** every Hamiltonian graph found (2,816 and 1,718), no false claims.
-- **FHCP ≤ 2000:** 240 of 338 in 27.6 min, 14 timeouts. Before `closeRotations` the same code found 141 in 14.5 min.
-- **Restarts:** 164 of the 240 closed on the first try, 58 needed 1–9 restarts and 18 needed 10–53. 1,000 restarts instead of 100 (measured before `closeRotations`) found 18 more graphs, and every miss then ran to the timeout, so the count stays at 100.
+**Seeded sets** (ground truth: brute force). No solver claimed a cycle that isn't there, on any dataset.
 
-| FHCP ≤ 2000 | Graphs | Found | Timeouts |
+| Solver | default: found of 2,816 | sparse: found of 1,718 | sparse: total time |
 | --- | --- | --- | --- |
-| Dense (average degree > 10) | 11 | 11 | 0 |
-| Degrees 3 and 4 | 181 | 179 | 2 |
-| Cubic | 53 | 50 | 3 |
-| Min degree 2 with hubs, or min degree 4 | 93 | 0 | 9 |
+| `brute` | 2,816 | 1,718 | 11.8 s |
+| `held` | 2,816 | 1,718 | 1,571 s (median 73 ms) |
+| `branching`, `branching-dfs`, `branching-notree` | 2,816 | 1,718 | 3.6–4.1 s |
+| `pathcover-restarts` | 2,816 | 1,717 | 1.3 s |
+| `windows` | 2,781 | 1,419 | 8.5 s |
+| `pathcover` | 2,720 | 1,519 | 0.06 s |
+| `posa` | 2,631 | 1,395 | 0.4 s |
+| `reductions` | 1,387 | 1,130 | 0.03 s |
 
-The kinds come from `tools/fhcpMeta.sh`, which writes each graph's size and min/max degree to `benchmark/data/fhcp-meta.csv` for joining with a run.
+Held–Karp is about 130× slower than brute force on sparse: its O(2^n · n) doesn't depend on the edges, while brute force only branches over neighbours (about 2^n at degree 3).
+
+**FHCP** (1,001 graphs, every one Hamiltonian; 30 s per graph):
+
+| Solver | Found | ≤ 2000 vertices (338) | > 2000 vertices (663) | Timeouts | Largest found |
+| --- | --- | --- | --- | --- | --- |
+| `branching` | **274** | **239** | 35 | 322 | 7,042 |
+| `pathcover-restarts` | 171 | 127 | 44 | 268 | 6,598 |
+| `branching-dfs` | 73 | 71 | 2 | 477 | 2,576 |
+| `branching-notree` | 49 | 47 | 2 | 227 | 2,096 |
+| `pathcover` | 27 | 20 | 7 | 0 | 4,654 |
+| `reductions` | 11 | 11 | 0 | 0 | 1,123 |
+| `posa` | 1 | 1 | 0 | 608 | 416 |
+| `windows` | 0 | 0 | 0 | 0 | — |
+
+- **More than the sum of its parts:** on FHCP ≤ 2000 the five part solvers together find 139 graphs; `branching` finds 239, 102 of them found by no part. The 2 the parts find and it doesn't are timeouts. Over 2000 vertices it's the other way round: see [Large graphs](#large-graphs-over-2000-vertices).
+- **The BFS tree:** BFS line 274, DFS line 73, no tree 49. DFS and no tree find 4 graphs each that BFS doesn't.
+- **How graphs close:** `closeRotations` 230, `rotate` 22, `propagate` 11, `closeWindow` 11.
+- **Restarts:** 195 of the 274 closed on the first try, 63 needed 1–10 restarts and 16 needed 11–53. 1,000 restarts instead of 100 (measured before `closeRotations`) found 18 more graphs, and every miss then ran to the timeout, so the count stays at 100.
+- **Run to run:** a dedicated FHCP ≤ 2000 run the day before (fewer processes in parallel) found 240 with 14 timeouts, against 239 and 15 here. Before `closeRotations` the same code found 141.
+
+| FHCP, by kind | ≤ 2000: graphs | Found | Gave up | Timeouts | > 2000: graphs | Found | Gave up | Timeouts |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Dense (average degree > 10) | 11 | 11 | 0 | 0 | 0 | | | |
+| Degrees 3 and 4 | 181 | 178 | 0 | 3 | 133 | 35 | 0 | 98 |
+| Cubic | 53 | 50 | 0 | 3 | 35 | 0 | 0 | 35 |
+| Min degree 2 with hubs, or min degree 4 | 93 | 0 | 84 | 9 | 495 | 0 | 321 | 174 |
+
+"Gave up" is all 100 restarts used without a cycle; a timeout is the 30 s running out first. The kinds come from `tools/fhcpMeta.sh`, which writes each graph's size and min/max degree to `benchmark/data/fhcp-meta.csv` for joining with a run.
 
 ### Misses
 
 - **Sparse hub graphs** (529 of the 1,001 FHCP graphs): most are a 3-regular mesh where every vertex also has one edge to a hub. A cycle passes each of the k hubs once, so the mesh must be covered by exactly k hub-to-hub paths: the cubic problem again, with the extra demand that every path ends at the right hubs. Building one long line aims at the wrong shape, and re-rooting doesn't change that. 421 of them have more than 20 hubs, too many to glue k paths exactly. Of the 84 FHCP ≤ 2000 hub graphs the solver gave up on, only 8 ever had a complete line.
-- **Cubic and degree 3–4 graphs:** none is given up on any more; the 5 not found ran out of time (1,200–1,950 vertices). Before `closeRotations`, every one of their 101 misses had a complete line that never closed.
+- **Cubic and degree 3–4 graphs:** none is given up on any more; every miss ran out of time with a complete line. Before `closeRotations`, every one of their 101 misses on FHCP ≤ 2000 had a complete line that never closed.
 - **Speed against brute force:** on the small seeded graphs brute force is 10–25× faster at the median. The solver pays off where brute force blows up.
+
+### Large graphs (over 2000 vertices)
+
+`branching` finds 35 of the 663, against 239 of the 338 smaller ones. The misses fall into two groups, one per kind of graph, and neither is the other's cause:
+
+1. **Hub graphs: the structure** (495 of the 663, none found). 321 gave up after all 100 restarts, in 8.7 s at the median: every try is cheap and every try stalls, the longest line reaching about 39% of the vertices (median) and never all of them. The other 174 timed out with lines of about 54%. This is the hub-graph wall above at a larger size: more time or more restarts don't change it.
+2. **Cubic and degree 3–4: the cost** (168 graphs, 35 found). None is given up on; all 133 misses timed out, **every one with a complete line, on its first try** (median 0 restarts). The line was built and the time ran out while closing it. Once the line is complete, the only expensive stage left is `closeRotations` (the stats count a stage only when it succeeds, so they can't show this directly), and it may build up to n²/2 lines of n vertices each: O(n³), about 2.7·10¹⁰ steps at 3,000 vertices. The 35 found also barely fit: median 20 s of the 30, none after more than one restart.
+
+So on large graphs the restarts, the solver's biggest gain, never get used: the hub graphs use them all and still fail, and the others get one try. That is also why `pathcover-restarts` finds more of them (44, all cubic or degree 3–4): without `closeRotations` or windows its tries are cheap, so it tries many roots in 30 s and sometimes one closes with `rotate` alone. Every one of the 23 large graphs it finds and `branching` misses is a `branching` timeout.
 
 ### Costs
 
@@ -239,5 +278,5 @@ The kinds come from `tools/fhcpMeta.sh`, which writes each graph's size and min/
 ## What can be improved
 
 1. **Hub graphs, few hubs.** The real wall now. For the 108 sparse hub graphs with at most 20 hubs, build the mesh into about k paths and choose exactly (Held–Karp over paths and hubs) which hub joins which pair of path ends. It only works when the mesh comes out in the right number of paths.
-2. **Large graphs.** The deep rotation search is what closes them, and also what runs out of time on the largest ones (up to n²/2 lines of n vertices each).
+2. **Large cubic and degree 3–4 graphs.** The deep rotation search is what closes them, and also what runs out of time: all 133 such misses over 2000 vertices had a complete line on the first try. A cheaper closing (a rotation search that copies a stretch instead of the whole line, or a cap that grows with the restarts) would give them more tries; a flat cap at 4·n lost 95 smaller graphs. A longer timeout helps mainly these: the hub graphs that time out are far from a complete line.
 3. **Bitmap graph on `Bitset`.** `graph.BitMap` could wrap the same bitset type, so `NewState` copies words instead of reading neighbours one by one.

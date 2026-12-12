@@ -4,6 +4,7 @@
 #   - is the branching solver more than the sum of its parts? (branching against posa, reductions, pathcover,
 #     pathcover-restarts and windows, graph by graph)
 #   - does the BFS tree help? (branching-debug = BFS line, branching-dfs = DFS line, branching-notree = no tree)
+# The exact solvers (brute force and Held-Karp) run on the seeded sets only, as the ground truth and to compare them.
 # Output in backend/benchmark/runs/final-<run id>/: <solver>-<dataset>.csv, the branching versions' stats lines in
 # <solver>-<dataset>-stats.jsonl, and anything else they printed in <solver>-<dataset>.log.
 set -uo pipefail
@@ -29,19 +30,20 @@ run() {
     rm "$OUT/$solver-$ds.stderr"
 }
 
-# every dataset for one solver; brute force only gets the seeded sets, FHCP is far beyond it
+# every dataset for one solver; the exact solvers only get the seeded sets: FHCP is far beyond brute force, and
+# Held-Karp rejects graphs over 28 vertices
 per_solver() {
     local solver=$1
     run "$solver" default benchmark/data/default.jsonl 10s
     run "$solver" sparse benchmark/data/sparse.jsonl 10s
-    if [[ $solver != brute ]]; then
+    if [[ $solver != brute && $solver != held ]]; then
         run "$solver" fhcp benchmark/data/fhcp 30s
     fi
     echo "$(date +%T) $solver done"
 }
 
 echo "$(date +%T) final run into $OUT, $RESTARTS restarts"
-for solver in brute branching-debug branching-dfs branching-notree posa reductions pathcover pathcover-restarts windows; do
+for solver in brute held branching-debug branching-dfs branching-notree posa reductions pathcover pathcover-restarts windows; do
     per_solver "$solver" &
 done
 wait
