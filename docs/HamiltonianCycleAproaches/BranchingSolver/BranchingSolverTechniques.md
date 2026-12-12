@@ -145,9 +145,10 @@ Once `closeRotations` closes complete lines, restarts matter less: 164 of the 24
 4. **Exact reductions are cheap and prove most "no" answers** in microseconds; they also helped FHCP (22 → 33).
 5. **Exact search on small windows makes small graphs nearly exact,** at a cost that has to be managed: remembering failed windows made the solver 3× faster with no answer changed.
 6. **Local techniques reach a wall on the sparse hub graphs,** 529 of the 1,001: a cubic mesh plus k hubs, where the cycle must split the mesh into exactly k hub-to-hub paths. Neither restarts nor building without the hubs first found any; only forced-edge backtracking did, and its exponential cost was not accepted (see [the change log](../changeLog.md)).
-7. **The techniques work in combination, not alone.** On FHCP ≤ 1000, each technique's solver alone finds 0 (windows), 1 (Pósa), 10 (reductions), 14 (path cover) or 66 (path cover with restarts); together they find 80.
+7. **The techniques work in combination, not alone.** On FHCP ≤ 2000 in the final run, each technique's solver alone finds 0 (windows), 1 (Pósa), 11 (reductions), 20 (path cover) or 127 (path cover with restarts), 139 between them; together they find 239, 102 of which no part finds alone.
 8. **Closing a complete line needs a full search, not a walk.** A line through every vertex was there on every cubic and degree 3–4 miss; following one path of rotations rarely closed it, searching all of them breadth first did (FHCP ≤ 2000 141 → 240).
-9. **The answers never lie.** Across every step and dataset, no run claimed a cycle that isn't there or proved "no" on a graph that has one.
+9. **Over 2000 vertices the solver hits both walls at once.** It finds 35 of the 663 FHCP graphs that size. The 495 hub graphs fail by structure: 321 use all 100 restarts in seconds, with a best line of about 40% of the vertices at the median and never a complete one. The 168 cubic and degree 3–4 graphs fail by cost: every miss built a complete line on its first try and ran out of time closing it, since the full rotation search is O(n³). Path cover with restarts, cheaper per try, finds 44 of them (see [Results](BranchingSolver.md#large-graphs-over-2000-vertices)).
+10. **The answers never lie.** Across every step and dataset, no run claimed a cycle that isn't there or proved "no" on a graph that has one.
 
 ## Complexity
 
@@ -193,6 +194,8 @@ On sparse graphs (m = O(n), as in FHCP) that is O(n⁴/w + n² · C) per try, an
 ### Bound and practice
 
 These are worst cases. The stats (`BRANCHING_STATS`) count every success per stage, which is the number of passes a try actually made: on FHCP ≤ 2000 a try makes thousands of passes, not the n² the bound allows (for example, 9 rotations on a 1,990-vertex graph found on its first try). The measured time per try (about 19 ms at the median of the misses, total time / 101 tries) and how it grows with n show how far below the bound the real runs are.
+
+The O(n³) of `closeRotations` is the one term that does reach the time limit. On FHCP graphs over 2000 vertices, every cubic and degree 3–4 miss timed out on its first try with a complete line: at n = 3,000, n³ is about 2.7·10¹⁰ steps, and one try no longer fits in 30 s.
 
 ### The other solvers
 

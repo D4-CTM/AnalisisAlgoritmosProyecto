@@ -110,4 +110,6 @@ Lo que sí se puede mejorar es el caso práctico: cuántos grafos se resuelven s
 - Fuerza bruta se usa por HTTP en `PUT /api/graph/:graphType/hamiltonian[/:version]`. Todos se comparan con la herramienta de benchmarks (`-solvers held,brute,branching,...`).
 - Todos menos Held–Karp se detienen con un error si algún vértice tiene 1 arista o menos.
 
+Cada solver, función por función y en orden de lectura hasta el branching solver: [Solvers/](HamiltonianCycleAproaches/Solvers/README.md).
+
 Branching solver: el diseño en [BranchingSolver.md](HamiltonianCycleAproaches/BranchingSolver/BranchingSolver.md), las técnicas en [BranchingSolverTechniques.md](HamiltonianCycleAproaches/BranchingSolver/BranchingSolverTechniques.md), y cómo se llegó a él (incluidos branch & prune y branch shift, los solvers anteriores) en el [registro de cambios](HamiltonianCycleAproaches/changeLog.md).
