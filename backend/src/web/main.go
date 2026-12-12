@@ -22,6 +22,7 @@ func main() {
 
 	log.Println("Starting server...")
 	// Graph creators
+	r.POST("/api/graph/clique", routes.CreateCliqueGraph)
 	r.POST("/api/graph/:creationStrategy", routes.CreateGraph)
 
 	// Graph decoders
@@ -31,12 +32,16 @@ func main() {
 	r.PUT("/api/graph/:graphType/hamiltonian", routes.BruteForceSolver)
 	r.PUT("/api/graph/:graphType/hamiltonian/:version", routes.BruteForceSolver)
 
+	// Clique Solvers
+	r.PUT("/api/graph/:graphType/clique", routes.CliqueSolver)
+	r.PUT("/api/graph/:graphType/clique/:solver", routes.CliqueSolver)
+	r.GET("/api/clique/casino", routes.CasinoDemo)
+
 	// To graphic representation
 	r.PUT("/api/graph/:graphType/drawer/:format", routes.DrawGraph)
 	r.PUT("/api/graph/:graphType/bfs/drawer/:format", routes.DrawBfsTree)
 
 	// Placeholders
-	r.GET("/api/alg/2", routes.Algorithm_2)
 	r.GET("/api/alg/3", routes.Algorithm_3)
 
 	go func() {
