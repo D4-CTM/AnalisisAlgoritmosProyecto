@@ -13,15 +13,17 @@
 
 Verificar una solución propuesta es sencillo: dada una lista de $k$ vértices, basta comprobar en $O(k^2)$ que no haya repetidos y que existan las $\binom{k}{2} = \frac{k(k-1)}{2}$ aristas entre ellos. Por eso $k$-Clique pertenece a $\mathcal{NP}$.
 
-## Caso de aplicación del proyecto (Composición de Escuadrones en Valorant)
+## Caso de aplicación del proyecto (Cazador de Colusión en el Casino VIP)
 
-Para aterrizar el problema en un dominio concreto, modelamos la selección de un equipo competitivo de **Valorant**:
+Para conectar el problema con la temática de **Casino** del equipo, modelamos la detección de bandas de colusión en un salón VIP:
 
-- Cada **vértice** representa un agente seleccionable (p. ej. Jett, Raze, Fade, Sova, Omen, Killjoy, Cypher, Viper).
-- Existe una **arista no dirigida** entre dos agentes cuando su sinergia de habilidades o tasa de victoria conjunta supera un umbral mínimo.
-- Buscar una **$5$-Clique** equivale a encontrar una alineación completa de 5 agentes donde **cada par de agentes** tiene sinergia comprobada entre sí ($\binom{5}{2} = 10$ pares sinérgicos activos).
+- Cada **vértice** representa un jugador VIP en las mesas (p. ej. *Ace*, *BluffBella*, *RoyalRex*, *MartingaleMia*, *QueenQuinn*, *StackSam*).
+- Existe una **arista no dirigida** entre dos jugadores cuando comparten mesas con frecuencia, se cubren apuestas o intercambian señas.
+- Buscar una **$k$-Clique** (por defecto $k = 5$) equivale a detectar un **sindicato de $k$ tramposos** donde absolutamente **todos están coludidos entre sí** ($\binom{5}{2} = 10$ vínculos mutuos activos).
 
-Los solvers implementados en Go son completamente generales (funcionan para cualquier grafo no dirigido y cualquier $k \ge 1$), y se evalúan tanto sobre datasets sintéticos/estándar como sobre el grafo temático de Valorant.
+Los solvers implementados en Go (`bronKerbosch` y `coreSwap`) son completamente generales para cualquier grafo no dirigido y cualquier $k \ge 1$, y además alimentan el endpoint `GET /api/clique/casino` (`backend/lib/solvers/clique/casino.go`) para la demostración visual.
+
+> Documentación detallada de la heurística propia, derivación línea por línea de $T(n)$ en Go, resultados experimentales y guion de exposición: [CoreSwap.es.md](CoreSwap.es.md).
 
 ## Historia breve y revisión de literatura
 
@@ -97,4 +99,10 @@ $$T_{\text{BK-v2}}(n) = O\!\left(n \cdot w + d \cdot n \cdot w \cdot 3^{d/3}\rig
 | --- | --- | --- | --- | --- |
 | Bron–Kerbosch v1 (pivote Tomita) | `bronKerbosch` | Exacto (*community accepted*) | Implementado | $O(n \cdot \lceil n/64 \rceil \cdot 3^{n/3})$ |
 | Bron–Kerbosch v2 (degeneración + $k$-core) | `bronKerbosch` | Exacto optimizado | Implementado | $O(d \cdot n \cdot \lceil n/64 \rceil \cdot 3^{d/3})$ |
-| CoreSwap v1 ($(k-1)$-core + voraz + reparación `1-swap`) | `coreSwap` | Heurístico propio | Implementado (Fases 1–3 + `debug_v1`) | Polinomial $O(n \cdot w + S \cdot k \cdot n \cdot w + R \cdot k \cdot n)$ |
+| CoreSwap v1 ($(k-1)$-core + coloración + voraz + `1-swap` tabú) | `coreSwap` | Heurístico propio | Implementado (`v1` + `debug_v1`) | Polinomial $O(n \log n + (S + R) \cdot k \cdot n \cdot \lceil n/64 \rceil)$ |
+
+### Integración con el proyecto
+
+- **Generador de grafos:** `creator.Clique` / `creator.CliqueWith` (`backend/lib/structures/graphs/creator/clique.go`).
+- **Benchmark CLI:** `-problem clique` (`backend/src/cmd/clique/`), con reportes reproducibles en `docs/benchmark/`.
+- **API HTTP:** `POST /api/graph/clique`, `PUT /api/graph/:graphType/clique[/:solver]` y `GET /api/clique/casino` (`backend/src/web/routes/clique.go`).
