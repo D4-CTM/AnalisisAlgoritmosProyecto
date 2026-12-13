@@ -1,0 +1,5 @@
+ds,solver,graphs,found,total_s,median_ms,p99_ms,max_ms
+default,brute,3000,2816,0.01,0.0006,0.04,2.7
+default,held,3000,2816,0.37,0.0398,0.69,7.4
+sparse,brute,2000,1718,11.78,0.0028,59.24,3705.8
+sparse,held,2000,1718,1571.17,73.4925,5674.29,6099.4

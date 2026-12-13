@@ -1,0 +1,16 @@
+solver,size,graphs,found,median_found_s
+branching-debug,1: <=500,84,79,0.15
+branching-debug,2: 501-1000,87,67,1.55
+branching-debug,3: 1001-2000,167,93,8.27
+branching-debug,4: 2001-5000,489,34,20.57
+branching-debug,5: >5000,174,1,4.8
+branching-dfs,1: <=500,84,38,0.06
+branching-dfs,2: 501-1000,87,21,1.28
+branching-dfs,3: 1001-2000,167,12,7.2
+branching-dfs,4: 2001-5000,489,2,19.63
+branching-dfs,5: >5000,174,0,
+branching-notree,1: <=500,84,28,0.04
+branching-notree,2: 501-1000,87,12,0.31
+branching-notree,3: 1001-2000,167,7,6.04
+branching-notree,4: 2001-5000,489,2,19.86
+branching-notree,5: >5000,174,0,

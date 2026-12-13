@@ -1,0 +1,10 @@
+solver,restarts,found,max_restarts
+branching-debug,0,195,0
+branching-debug,1-10,63,10
+branching-debug,11+,16,53
+branching-dfs,0,31,0
+branching-dfs,1-10,25,8
+branching-dfs,11+,17,82
+branching-notree,0,26,0
+branching-notree,1-10,18,10
+branching-notree,11+,5,59

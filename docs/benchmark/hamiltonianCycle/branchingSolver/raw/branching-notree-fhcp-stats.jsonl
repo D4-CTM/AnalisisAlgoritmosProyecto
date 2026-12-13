@@ -1,0 +1,1001 @@
+{"vertices":66,"edges":99,"status":"found","closed_by":"closeRotations","best_line":66,"moves":{"closeRotations":1,"extend":66,"rotate":55}}
+{"vertices":118,"edges":178,"status":"found","closed_by":"closeRotations","best_line":118,"moves":{"closeRotations":1,"extend":999,"hkFound":6,"memoSkip":11,"restart":8,"rotate":666,"take":5,"window":6}}
+{"vertices":558,"edges":837,"status":"notFound","best_line":510,"moves":{"extend":46108,"hkFound":519,"memoSkip":21875,"restart":100,"rotate":23538,"window":519}}
+{"vertices":9058,"edges":13077,"status":"notFound","error":"context deadline exceeded","best_line":2548,"moves":{"extend":124920,"hkFound":779,"memoSkip":242751,"propagate":1,"restart":95,"rotate":14631,"window":779}}
+{"vertices":9528,"edges":13968,"status":"notFound","error":"context deadline exceeded","best_line":2677,"moves":{"extend":78612,"hkFound":632,"memoSkip":101130,"propagate":1,"restart":69,"rotate":20468,"window":632}}
+{"vertices":564,"edges":847,"status":"notFound","best_line":328,"moves":{"extend":14205,"hkFound":3,"memoSkip":603,"restart":100,"rotate":5348,"take":13,"window":3}}
+{"vertices":570,"edges":855,"status":"notFound","best_line":534,"moves":{"extend":45859,"hkFound":656,"memoSkip":20189,"restart":100,"rotate":26637,"window":656}}
+{"vertices":574,"edges":862,"status":"notFound","best_line":537,"moves":{"extend":47531,"hkFound":922,"memoSkip":29576,"restart":100,"rotate":30015,"take":47,"window":922}}
+{"vertices":576,"edges":865,"status":"found","closed_by":"closeRotations","best_line":576,"moves":{"closeRotations":1,"extend":575,"rotate":1500,"take":1}}
+{"vertices":582,"edges":873,"status":"notFound","best_line":537,"moves":{"extend":47844,"hkFound":519,"memoSkip":14414,"restart":100,"rotate":25004,"window":519}}
+{"vertices":588,"edges":883,"status":"notFound","best_line":288,"moves":{"extend":12858,"hkFound":19,"memoSkip":664,"restart":100,"rotate":5820,"take":13,"window":19}}
+{"vertices":594,"edges":891,"status":"notFound","best_line":536,"moves":{"extend":47567,"hkFound":426,"memoSkip":23517,"restart":100,"rotate":19604,"window":426}}
+{"vertices":598,"edges":898,"status":"notFound","best_line":571,"moves":{"extend":49160,"hkFound":886,"memoSkip":25744,"restart":100,"rotate":29196,"take":42,"window":886}}
+{"vertices":606,"edges":933,"status":"notFound","best_line":393,"moves":{"extend":24145,"hkFound":98,"memoSkip":11748,"propagate":1,"restart":100,"rotate":2430,"window":98}}
+{"vertices":126,"edges":189,"status":"found","closed_by":"closeRotations","best_line":126,"moves":{"closeRotations":1,"extend":3581,"hkFound":49,"memoSkip":274,"restart":30,"rotate":2362,"window":49}}
+{"vertices":606,"edges":925,"status":"notFound","best_line":331,"moves":{"extend":16442,"hkFound":20,"memoSkip":6221,"propagate":1,"restart":100,"rotate":1375,"window":20}}
+{"vertices":606,"edges":909,"status":"notFound","best_line":560,"moves":{"extend":47214,"hkFound":875,"memoSkip":36549,"restart":100,"rotate":26896,"window":875}}
+{"vertices":612,"edges":919,"status":"notFound","best_line":554,"moves":{"extend":25240,"hkFound":61,"memoSkip":1223,"restart":100,"rotate":10120,"take":6,"window":61}}
+{"vertices":618,"edges":927,"status":"notFound","best_line":560,"moves":{"extend":50229,"hkFound":714,"memoSkip":30147,"restart":100,"rotate":20767,"window":714}}
+{"vertices":622,"edges":934,"status":"notFound","best_line":554,"moves":{"extend":51990,"hkFound":455,"memoSkip":23101,"restart":100,"rotate":20875,"take":2,"window":455}}
+{"vertices":623,"edges":1541,"status":"notFound","best_line":623,"moves":{"extend":43711,"hkFound":809,"memoSkip":9656,"propagate":1,"restart":100,"rotate":137462,"take":6422,"window":809}}
+{"vertices":630,"edges":945,"status":"notFound","best_line":588,"moves":{"extend":51231,"hkFound":751,"memoSkip":28468,"restart":100,"rotate":25843,"window":751}}
+{"vertices":631,"edges":1561,"status":"notFound","best_line":631,"moves":{"extend":40179,"hkFound":652,"memoSkip":9538,"propagate":1,"restart":100,"rotate":67950,"take":8652,"window":652}}
+{"vertices":636,"edges":955,"status":"notFound","best_line":302,"moves":{"extend":14915,"hkFound":18,"memoSkip":662,"restart":100,"rotate":6507,"take":6,"window":18}}
+{"vertices":642,"edges":963,"status":"notFound","best_line":577,"moves":{"extend":52722,"hkFound":697,"memoSkip":26121,"restart":100,"rotate":24140,"window":697}}
+{"vertices":132,"edges":199,"status":"found","closed_by":"closeRotations","best_line":132,"moves":{"closeRotations":1,"extend":132,"rotate":84}}
+{"vertices":646,"edges":970,"status":"notFound","best_line":596,"moves":{"extend":51893,"hkFound":671,"memoSkip":22081,"restart":100,"rotate":28350,"window":671}}
+{"vertices":654,"edges":981,"status":"notFound","best_line":603,"moves":{"extend":50766,"hkFound":807,"memoSkip":23204,"restart":100,"rotate":36248,"window":807}}
+{"vertices":656,"edges":985,"status":"found","closed_by":"closeRotations","best_line":656,"moves":{"closeRotations":1,"extend":656,"rotate":1634}}
+{"vertices":659,"edges":1631,"status":"notFound","best_line":659,"moves":{"extend":47252,"hkFound":751,"memoSkip":7453,"propagate":1,"restart":100,"rotate":77657,"take":9784,"window":751}}
+{"vertices":660,"edges":991,"status":"notFound","best_line":356,"moves":{"extend":17722,"hkFound":38,"memoSkip":910,"restart":100,"rotate":7813,"take":2,"window":38}}
+{"vertices":670,"edges":1006,"status":"notFound","best_line":646,"moves":{"extend":56769,"hkFound":1163,"memoSkip":28235,"restart":100,"rotate":39698,"take":22,"window":1163}}
+{"vertices":671,"edges":1661,"status":"notFound","best_line":668,"moves":{"extend":43027,"hkFound":970,"memoSkip":18580,"propagate":1,"restart":100,"rotate":75591,"take":9598,"window":970}}
+{"vertices":676,"edges":1552,"status":"notFound","best_line":492,"moves":{"extend":22282,"hkFound":296,"memoSkip":1784,"restart":100,"rotate":15084,"take":8105,"window":296}}
+{"vertices":677,"edges":114583,"status":"found","closed_by":"propagate","best_line":0,"moves":{"propagate":1}}
+{"vertices":684,"edges":1027,"status":"notFound","best_line":394,"moves":{"extend":20696,"hkFound":14,"memoSkip":599,"restart":100,"rotate":7727,"take":12,"window":14}}
+{"vertices":138,"edges":207,"status":"found","closed_by":"closeRotations","best_line":138,"moves":{"closeRotations":1,"extend":771,"hkFound":2,"memoSkip":7,"restart":5,"rotate":467,"window":2}}
+{"vertices":690,"edges":979,"status":"notFound","best_line":538,"moves":{"extend":34099,"hkFound":46,"memoSkip":10497,"propagate":1,"restart":100,"rotate":1860,"window":46}}
+{"vertices":694,"edges":1042,"status":"notFound","best_line":650,"moves":{"extend":56995,"hkFound":1060,"memoSkip":31128,"restart":100,"rotate":34122,"window":1060}}
+{"vertices":708,"edges":1063,"status":"notFound","best_line":282,"moves":{"extend":17035,"hkFound":24,"memoSkip":806,"restart":100,"rotate":7030,"take":13,"window":24}}
+{"vertices":718,"edges":1078,"status":"notFound","best_line":706,"moves":{"extend":62453,"hkFound":1110,"memoSkip":23423,"restart":100,"rotate":41980,"take":28,"window":1110}}
+{"vertices":724,"edges":131045,"status":"found","closed_by":"propagate","best_line":0,"moves":{"propagate":1}}
+{"vertices":731,"edges":1678,"status":"notFound","best_line":627,"moves":{"extend":25702,"hkFound":361,"memoSkip":3510,"restart":100,"rotate":14476,"take":7133,"window":361}}
+{"vertices":732,"edges":1099,"status":"notFound","best_line":248,"moves":{"extend":13698,"hkFound":17,"memoSkip":668,"restart":100,"rotate":6136,"window":17}}
+{"vertices":736,"edges":1105,"status":"found","closed_by":"closeRotations","best_line":736,"moves":{"closeRotations":1,"extend":1460,"hkFound":2,"memoSkip":55,"restart":1,"rotate":4819,"take":4,"window":2}}
+{"vertices":742,"edges":1114,"status":"notFound","best_line":713,"moves":{"extend":63836,"hkFound":815,"memoSkip":29602,"restart":100,"rotate":30610,"take":27,"window":815}}
+{"vertices":747,"edges":1851,"status":"notFound","best_line":747,"moves":{"extend":46544,"hkFound":418,"memoSkip":11575,"propagate":1,"restart":100,"rotate":69233,"take":10347,"window":418}}
+{"vertices":142,"edges":214,"status":"found","closed_by":"closeRotations","best_line":142,"moves":{"closeRotations":1,"extend":255,"hkFound":5,"memoSkip":8,"restart":1,"rotate":233,"window":5}}
+{"vertices":756,"edges":1135,"status":"notFound","best_line":270,"moves":{"extend":15393,"hkFound":55,"memoSkip":871,"restart":100,"rotate":7472,"take":1,"window":55}}
+{"vertices":766,"edges":1150,"status":"notFound","best_line":698,"moves":{"extend":60733,"hkFound":1335,"memoSkip":59577,"restart":100,"rotate":45432,"take":38,"window":1335}}
+{"vertices":780,"edges":1171,"status":"notFound","best_line":532,"moves":{"extend":21210,"hkFound":14,"memoSkip":917,"restart":100,"rotate":7721,"take":3,"window":14}}
+{"vertices":790,"edges":1186,"status":"notFound","best_line":756,"moves":{"extend":63513,"hkFound":1270,"memoSkip":47925,"restart":100,"rotate":46706,"take":48,"window":1270}}
+{"vertices":804,"edges":1256,"status":"notFound","best_line":340,"moves":{"extend":20302,"hkFound":57,"memoSkip":14080,"propagate":1,"restart":100,"rotate":1972,"window":57}}
+{"vertices":804,"edges":1252,"status":"notFound","best_line":418,"moves":{"extend":27924,"hkFound":18,"memoSkip":11052,"propagate":1,"restart":100,"rotate":2524,"window":18}}
+{"vertices":804,"edges":1207,"status":"notFound","best_line":438,"moves":{"extend":17721,"hkFound":37,"memoSkip":1142,"restart":100,"rotate":7035,"take":39,"window":37}}
+{"vertices":814,"edges":1222,"status":"notFound","best_line":756,"moves":{"extend":67437,"hkFound":1515,"memoSkip":54265,"restart":100,"rotate":42816,"take":98,"window":1515}}
+{"vertices":816,"edges":1225,"status":"found","closed_by":"closeRotations","best_line":816,"moves":{"closeRotations":1,"extend":6515,"hkFound":2,"memoSkip":1816,"restart":7,"rotate":20121,"take":7,"window":2}}
+{"vertices":819,"edges":1278,"status":"notFound","best_line":549,"moves":{"extend":31857,"hkFound":15,"memoSkip":8851,"propagate":1,"restart":100,"rotate":2102,"window":15}}
+{"vertices":150,"edges":225,"status":"notFound","best_line":150,"moves":{"extend":13763,"hkFound":139,"memoSkip":1313,"restart":100,"rotate":10559,"window":139}}
+{"vertices":823,"edges":169333,"status":"found","closed_by":"propagate","best_line":0,"moves":{"propagate":1}}
+{"vertices":828,"edges":1243,"status":"notFound","best_line":486,"moves":{"extend":19081,"hkFound":68,"memoSkip":1107,"restart":100,"rotate":8397,"take":15,"window":68}}
+{"vertices":838,"edges":1258,"status":"notFound","best_line":754,"moves":{"extend":66536,"hkFound":1310,"memoSkip":64369,"restart":100,"rotate":39977,"take":100,"window":1310}}
+{"vertices":845,"edges":1940,"status":"notFound","best_line":384,"moves":{"extend":16217,"hkFound":201,"memoSkip":967,"restart":100,"rotate":9811,"take":5729,"window":201}}
+{"vertices":851,"edges":2111,"status":"notFound","best_line":851,"moves":{"extend":61100,"hkFound":1059,"memoSkip":10517,"propagate":1,"restart":100,"rotate":102156,"take":12998,"window":1059}}
+{"vertices":852,"edges":1279,"status":"notFound","best_line":316,"moves":{"extend":18144,"hkFound":29,"memoSkip":842,"restart":100,"rotate":7859,"take":8,"window":29}}
+{"vertices":856,"edges":2801,"status":"notFound","best_line":676,"moves":{"extend":19137,"hkFound":136,"memoSkip":3073,"propagate":1,"restart":100,"rotate":12755,"take":13609,"window":136}}
+{"vertices":862,"edges":1294,"status":"notFound","best_line":787,"moves":{"extend":70789,"hkFound":1194,"memoSkip":54022,"restart":100,"rotate":37814,"window":1194}}
+{"vertices":876,"edges":1315,"status":"notFound","best_line":278,"moves":{"extend":14720,"hkFound":7,"memoSkip":624,"restart":100,"rotate":6140,"window":7}}
+{"vertices":886,"edges":1330,"status":"notFound","best_line":799,"moves":{"extend":69655,"hkFound":1391,"memoSkip":69037,"restart":100,"rotate":46789,"take":2,"window":1391}}
+{"vertices":156,"edges":235,"status":"found","closed_by":"closeRotations","best_line":156,"moves":{"closeRotations":1,"extend":730,"hkFound":8,"memoSkip":8,"restart":4,"rotate":590,"window":8}}
+{"vertices":896,"edges":1345,"status":"found","closed_by":"closeRotations","best_line":896,"moves":{"closeRotations":1,"extend":891,"hkFound":1,"rotate":3554,"take":1,"window":1}}
+{"vertices":900,"edges":1351,"status":"notFound","best_line":366,"moves":{"extend":16742,"hkFound":5,"memoSkip":631,"restart":100,"rotate":6193,"take":1,"window":5}}
+{"vertices":909,"edges":206571,"status":"found","closed_by":"propagate","best_line":0,"moves":{"propagate":1}}
+{"vertices":910,"edges":1366,"status":"notFound","best_line":844,"moves":{"extend":72298,"hkFound":1474,"memoSkip":61493,"restart":100,"rotate":48493,"take":20,"window":1474}}
+{"vertices":924,"edges":1387,"status":"notFound","best_line":324,"moves":{"extend":16012,"hkFound":13,"memoSkip":510,"restart":100,"rotate":6193,"take":1,"window":13}}
+{"vertices":934,"edges":1402,"status":"notFound","best_line":853,"moves":{"extend":72261,"hkFound":1539,"memoSkip":81119,"restart":100,"rotate":53880,"window":1539}}
+{"vertices":948,"edges":1423,"status":"notFound","best_line":330,"moves":{"extend":13982,"hkFound":12,"memoSkip":465,"restart":100,"rotate":6441,"take":4,"window":12}}
+{"vertices":958,"edges":1438,"status":"notFound","best_line":885,"moves":{"extend":72399,"hkFound":937,"memoSkip":48086,"restart":100,"rotate":40877,"window":937}}
+{"vertices":972,"edges":1459,"status":"notFound","best_line":364,"moves":{"extend":17446,"hkFound":34,"memoSkip":494,"restart":100,"rotate":7511,"take":9,"window":34}}
+{"vertices":976,"edges":1465,"status":"found","closed_by":"closeRotations","best_line":976,"moves":{"closeRotations":1,"extend":976,"rotate":2443}}
+{"vertices":162,"edges":243,"status":"notFound","best_line":162,"moves":{"extend":13935,"hkFound":62,"memoSkip":1328,"restart":100,"rotate":5446,"window":62}}
+{"vertices":982,"edges":1474,"status":"notFound","best_line":880,"moves":{"extend":76508,"hkFound":1368,"memoSkip":69440,"restart":100,"rotate":34101,"take":97,"window":1368}}
+{"vertices":996,"edges":1495,"status":"notFound","best_line":320,"moves":{"extend":15554,"hkFound":5,"memoSkip":568,"restart":100,"rotate":5999,"take":22,"window":5}}
+{"vertices":1002,"edges":1575,"status":"notFound","best_line":472,"moves":{"extend":25088,"hkFound":179,"memoSkip":21257,"propagate":1,"restart":100,"rotate":1927,"window":179}}
+{"vertices":1002,"edges":1579,"status":"notFound","best_line":562,"moves":{"extend":32231,"hkFound":84,"memoSkip":21412,"propagate":1,"restart":100,"rotate":2183,"window":84}}
+{"vertices":1006,"edges":1510,"status":"notFound","best_line":914,"moves":{"extend":81679,"hkFound":1218,"memoSkip":63073,"restart":100,"rotate":44354,"window":1218}}
+{"vertices":1014,"edges":2328,"status":"notFound","best_line":503,"moves":{"extend":18503,"hkFound":272,"memoSkip":2598,"restart":100,"rotate":12037,"take":7306,"window":272}}
+{"vertices":1020,"edges":1531,"status":"notFound","best_line":334,"moves":{"extend":13732,"hkFound":34,"memoSkip":499,"restart":100,"rotate":7056,"window":34}}
+{"vertices":1030,"edges":1546,"status":"notFound","best_line":953,"moves":{"extend":86816,"hkFound":917,"memoSkip":47968,"restart":100,"rotate":43299,"take":98,"window":917}}
+{"vertices":1044,"edges":1567,"status":"notFound","best_line":342,"moves":{"extend":16701,"hkFound":27,"memoSkip":735,"restart":100,"rotate":6838,"take":6,"window":27}}
+{"vertices":1044,"edges":1517,"status":"notFound","best_line":666,"moves":{"extend":42832,"hkFound":45,"memoSkip":15255,"propagate":1,"restart":100,"rotate":2744,"window":45}}
+{"vertices":166,"edges":250,"status":"notFound","best_line":165,"moves":{"extend":14325,"hkFound":224,"memoSkip":1422,"restart":100,"rotate":9648,"take":64,"window":224}}
+{"vertices":1054,"edges":2420,"status":"notFound","best_line":928,"moves":{"extend":33671,"hkFound":495,"memoSkip":6406,"restart":100,"rotate":18516,"take":11845,"window":495}}
+{"vertices":1054,"edges":1582,"status":"notFound","best_line":970,"moves":{"extend":85772,"hkFound":1527,"memoSkip":70966,"restart":100,"rotate":53027,"window":1527}}
+{"vertices":1056,"edges":1585,"status":"found","closed_by":"closeRotations","best_line":1056,"moves":{"closeRotations":1,"extend":1055,"rotate":4528,"take":1}}
+{"vertices":1068,"edges":1603,"status":"notFound","best_line":396,"moves":{"extend":15658,"hkFound":40,"memoSkip":791,"restart":100,"rotate":6736,"take":14,"window":40}}
+{"vertices":1078,"edges":1618,"status":"notFound","best_line":951,"moves":{"extend":80648,"hkFound":1523,"memoSkip":102893,"restart":100,"rotate":65815,"take":20,"window":1523}}
+{"vertices":1092,"edges":1639,"status":"notFound","best_line":334,"moves":{"extend":15056,"hkFound":9,"memoSkip":528,"restart":100,"rotate":6057,"window":9}}
+{"vertices":1102,"edges":1654,"status":"notFound","best_line":984,"moves":{"extend":88689,"hkFound":1188,"memoSkip":80098,"restart":100,"rotate":45071,"take":61,"window":1188}}
+{"vertices":1116,"edges":1675,"status":"notFound","best_line":332,"moves":{"extend":15678,"hkFound":1,"memoSkip":606,"restart":100,"rotate":6394,"window":1}}
+{"vertices":1123,"edges":315283,"status":"found","closed_by":"propagate","best_line":0,"moves":{"propagate":1}}
+{"vertices":1126,"edges":1690,"status":"notFound","best_line":988,"moves":{"extend":89746,"hkFound":1144,"memoSkip":87753,"restart":100,"rotate":45440,"window":1144}}
+{"vertices":170,"edges":390,"status":"notFound","best_line":169,"moves":{"extend":9867,"hkFound":94,"memoSkip":796,"propagate":1,"restart":100,"rotate":6865,"take":4635,"window":94}}
+{"vertices":1136,"edges":1705,"status":"found","closed_by":"closeRotations","best_line":1136,"moves":{"closeRotations":1,"extend":1132,"hkFound":1,"rotate":7568,"window":1}}
+{"vertices":1140,"edges":1711,"status":"notFound","best_line":400,"moves":{"extend":18009,"hkFound":19,"memoSkip":633,"restart":100,"rotate":7327,"take":11,"window":19}}
+{"vertices":1146,"edges":1841,"status":"notFound","best_line":736,"moves":{"extend":41837,"hkFound":32,"memoSkip":15333,"propagate":1,"restart":100,"rotate":2010,"window":32}}
+{"vertices":1150,"edges":1726,"status":"notFound","best_line":1085,"moves":{"extend":93084,"hkFound":1389,"memoSkip":82915,"restart":100,"rotate":49063,"take":73,"window":1389}}
+{"vertices":1164,"edges":1747,"status":"notFound","best_line":322,"moves":{"extend":16317,"hkFound":22,"memoSkip":730,"restart":100,"rotate":6278,"take":7,"window":22}}
+{"vertices":1174,"edges":1762,"status":"notFound","best_line":1070,"moves":{"extend":93545,"hkFound":1927,"memoSkip":132567,"restart":100,"rotate":58603,"window":1927}}
+{"vertices":1183,"edges":2716,"status":"notFound","best_line":451,"moves":{"extend":16561,"hkFound":237,"memoSkip":1203,"restart":100,"rotate":11816,"take":5800,"window":237}}
+{"vertices":1188,"edges":1783,"status":"notFound","best_line":424,"moves":{"extend":19398,"hkFound":47,"memoSkip":656,"restart":100,"rotate":8755,"window":47}}
+{"vertices":1198,"edges":1798,"status":"notFound","best_line":1064,"moves":{"extend":99500,"hkFound":1433,"memoSkip":85198,"restart":100,"rotate":58318,"take":46,"window":1433}}
+{"vertices":1200,"edges":1902,"status":"notFound","best_line":513,"moves":{"extend":31735,"hkFound":28,"memoSkip":18147,"propagate":1,"restart":100,"rotate":2185,"window":28}}
+{"vertices":70,"edges":106,"status":"found","closed_by":"closeRotations","best_line":70,"moves":{"closeRotations":1,"extend":70,"rotate":58}}
+{"vertices":174,"edges":261,"status":"notFound","best_line":174,"moves":{"extend":16153,"hkFound":131,"memoSkip":1084,"restart":100,"rotate":8874,"window":131}}
+{"vertices":1200,"edges":1902,"status":"notFound","best_line":454,"moves":{"extend":26079,"hkFound":8,"memoSkip":14215,"propagate":1,"restart":100,"rotate":1745,"window":8}}
+{"vertices":1206,"edges":1809,"status":"notFound","best_line":1072,"moves":{"extend":95864,"hkFound":2169,"memoSkip":156653,"restart":100,"rotate":64764,"window":2169}}
+{"vertices":1212,"edges":1819,"status":"notFound","best_line":326,"moves":{"extend":17181,"hkFound":10,"memoSkip":693,"restart":100,"rotate":6174,"take":5,"window":10}}
+{"vertices":1216,"edges":1825,"status":"found","closed_by":"closeRotations","best_line":1216,"moves":{"closeRotations":1,"extend":10803,"hkFound":27,"memoSkip":38,"restart":8,"rotate":37801,"take":17,"window":27}}
+{"vertices":1222,"edges":1834,"status":"notFound","best_line":1067,"moves":{"extend":96707,"hkFound":1376,"memoSkip":110141,"restart":100,"rotate":53866,"take":50,"window":1376}}
+{"vertices":1236,"edges":1855,"status":"notFound","best_line":408,"moves":{"extend":16490,"hkFound":29,"memoSkip":603,"restart":100,"rotate":7677,"take":10,"window":29}}
+{"vertices":1246,"edges":1870,"status":"notFound","best_line":1099,"moves":{"extend":99451,"hkFound":1559,"memoSkip":114352,"restart":100,"rotate":43602,"take":78,"window":1559}}
+{"vertices":1260,"edges":1891,"status":"notFound","best_line":330,"moves":{"extend":15075,"hkFound":22,"memoSkip":607,"restart":100,"rotate":6853,"take":3,"window":22}}
+{"vertices":1270,"edges":1906,"status":"notFound","best_line":1090,"moves":{"extend":96439,"hkFound":1396,"memoSkip":126096,"restart":100,"rotate":43518,"take":92,"window":1396}}
+{"vertices":1284,"edges":1927,"status":"notFound","best_line":314,"moves":{"extend":15236,"hkFound":16,"memoSkip":504,"restart":100,"rotate":6241,"window":16}}
+{"vertices":180,"edges":271,"status":"found","closed_by":"closeRotations","best_line":180,"moves":{"closeRotations":1,"extend":444,"hkFound":1,"restart":3,"rotate":257,"window":1}}
+{"vertices":1294,"edges":1942,"status":"notFound","best_line":1172,"moves":{"extend":107553,"hkFound":1259,"memoSkip":84766,"restart":100,"rotate":54181,"window":1259}}
+{"vertices":1296,"edges":1945,"status":"found","closed_by":"closeRotations","best_line":1296,"moves":{"closeRotations":1,"extend":1290,"hkFound":1,"rotate":7914,"window":1}}
+{"vertices":1308,"edges":1963,"status":"notFound","best_line":520,"moves":{"extend":19416,"hkFound":29,"memoSkip":621,"restart":100,"rotate":8670,"window":29}}
+{"vertices":1318,"edges":1978,"status":"notFound","best_line":1228,"moves":{"extend":107086,"hkFound":1356,"memoSkip":96392,"restart":100,"rotate":59220,"take":45,"window":1356}}
+{"vertices":1332,"edges":1999,"status":"notFound","best_line":362,"moves":{"extend":19423,"hkFound":14,"memoSkip":691,"restart":100,"rotate":7920,"take":3,"window":14}}
+{"vertices":1342,"edges":2014,"status":"notFound","best_line":1235,"moves":{"extend":103842,"hkFound":1610,"memoSkip":106336,"restart":100,"rotate":45087,"window":1610}}
+{"vertices":1352,"edges":3104,"status":"notFound","best_line":467,"moves":{"extend":18789,"hkFound":176,"memoSkip":1289,"restart":100,"rotate":9985,"take":6676,"window":176}}
+{"vertices":1356,"edges":2035,"status":"notFound","best_line":400,"moves":{"extend":15398,"hkFound":50,"memoSkip":502,"restart":100,"rotate":7985,"window":50}}
+{"vertices":1366,"edges":2050,"status":"notFound","best_line":1239,"moves":{"extend":110753,"hkFound":1789,"memoSkip":128829,"restart":100,"rotate":68048,"take":51,"window":1789}}
+{"vertices":1376,"edges":2065,"status":"notFound","error":"context deadline exceeded","best_line":1376,"moves":{"extend":9595,"hkFound":13,"memoSkip":2333,"restart":6,"rotate":46841,"take":7,"window":13}}
+{"vertices":186,"edges":279,"status":"notFound","best_line":186,"moves":{"extend":16937,"hkFound":283,"memoSkip":1190,"restart":100,"rotate":11285,"window":283}}
+{"vertices":1377,"edges":3162,"status":"notFound","best_line":1163,"moves":{"extend":29266,"hkFound":311,"memoSkip":3756,"restart":100,"rotate":15406,"take":13540,"window":311}}
+{"vertices":1380,"edges":2071,"status":"notFound","best_line":400,"moves":{"extend":17362,"hkFound":13,"memoSkip":578,"restart":100,"rotate":7211,"take":8,"window":13}}
+{"vertices":1381,"edges":4731,"status":"notFound","best_line":1262,"moves":{"extend":45756,"hkFound":614,"memoSkip":17374,"propagate":1,"restart":100,"rotate":69564,"take":16141,"window":614}}
+{"vertices":1386,"edges":2268,"status":"notFound","best_line":885,"moves":{"extend":49188,"memoSkip":19317,"propagate":1,"restart":100,"rotate":2164}}
+{"vertices":1386,"edges":2268,"status":"notFound","best_line":825,"moves":{"extend":49845,"hkFound":7,"memoSkip":16786,"propagate":1,"restart":100,"rotate":2060,"window":7}}
+{"vertices":1390,"edges":2086,"status":"notFound","best_line":1266,"moves":{"extend":107352,"hkFound":1623,"memoSkip":119099,"restart":100,"rotate":53058,"take":21,"window":1623}}
+{"vertices":1398,"edges":2225,"status":"notFound","best_line":689,"moves":{"extend":37906,"hkFound":66,"memoSkip":17973,"propagate":1,"restart":100,"rotate":2858,"window":66}}
+{"vertices":1398,"edges":2237,"status":"notFound","best_line":556,"moves":{"extend":20664,"hkFound":2,"memoSkip":11264,"propagate":1,"restart":100,"rotate":1244,"window":2}}
+{"vertices":1404,"edges":2107,"status":"notFound","best_line":300,"moves":{"extend":14738,"hkFound":11,"memoSkip":437,"restart":100,"rotate":6178,"take":2,"window":11}}
+{"vertices":1414,"edges":2122,"status":"notFound","best_line":1265,"moves":{"extend":111751,"hkFound":1373,"memoSkip":117146,"restart":100,"rotate":49917,"window":1373}}
+{"vertices":190,"edges":286,"status":"found","closed_by":"closeRotations","best_line":190,"moves":{"closeRotations":1,"extend":910,"hkFound":9,"memoSkip":4,"restart":4,"rotate":539,"window":9}}
+{"vertices":1428,"edges":2143,"status":"notFound","best_line":442,"moves":{"extend":19064,"hkFound":16,"memoSkip":676,"restart":100,"rotate":6559,"take":4,"window":16}}
+{"vertices":1438,"edges":2158,"status":"notFound","best_line":1284,"moves":{"extend":119229,"hkFound":1406,"memoSkip":109963,"restart":100,"rotate":51222,"take":73,"window":1406}}
+{"vertices":1452,"edges":2179,"status":"notFound","best_line":418,"moves":{"extend":18094,"hkFound":25,"memoSkip":600,"restart":100,"rotate":7253,"take":14,"window":25}}
+{"vertices":1456,"edges":2185,"status":"notFound","error":"context deadline exceeded","best_line":1456,"moves":{"extend":10167,"hkFound":3,"memoSkip":3318,"restart":6,"rotate":57770,"take":5,"window":3}}
+{"vertices":1461,"edges":5011,"status":"notFound","best_line":1428,"moves":{"extend":36240,"hkFound":226,"memoSkip":5436,"propagate":1,"restart":100,"rotate":39683,"take":15424,"window":226}}
+{"vertices":1462,"edges":2194,"status":"notFound","best_line":1353,"moves":{"extend":119212,"hkFound":1779,"memoSkip":139789,"restart":100,"rotate":55484,"window":1779}}
+{"vertices":1470,"edges":2183,"status":"notFound","best_line":709,"moves":{"extend":39948,"hkFound":20,"memoSkip":14562,"propagate":1,"restart":100,"rotate":1953,"window":20}}
+{"vertices":1476,"edges":2215,"status":"notFound","best_line":436,"moves":{"extend":17364,"hkFound":23,"memoSkip":547,"restart":100,"rotate":7418,"take":10,"window":23}}
+{"vertices":1486,"edges":2230,"status":"notFound","best_line":1340,"moves":{"extend":119354,"hkFound":1949,"memoSkip":142441,"restart":100,"rotate":63005,"window":1949}}
+{"vertices":1500,"edges":2251,"status":"notFound","best_line":392,"moves":{"extend":15122,"hkFound":33,"memoSkip":511,"restart":100,"rotate":6935,"take":7,"window":33}}
+{"vertices":198,"edges":297,"status":"notFound","best_line":198,"moves":{"extend":16523,"hkFound":146,"memoSkip":2832,"restart":100,"rotate":9182,"window":146}}
+{"vertices":1501,"edges":5151,"status":"notFound","best_line":1459,"moves":{"extend":45188,"hkFound":571,"memoSkip":41385,"propagate":1,"restart":100,"rotate":70040,"take":24828,"window":571}}
+{"vertices":1510,"edges":2266,"status":"notFound","best_line":1375,"moves":{"extend":114535,"hkFound":2083,"memoSkip":158447,"restart":100,"rotate":72266,"take":16,"window":2083}}
+{"vertices":1521,"edges":3492,"status":"notFound","best_line":494,"moves":{"extend":15665,"hkFound":113,"memoSkip":1086,"restart":100,"rotate":7275,"take":5960,"window":113}}
+{"vertices":1524,"edges":2287,"status":"notFound","best_line":412,"moves":{"extend":16270,"hkFound":18,"memoSkip":559,"restart":100,"rotate":7223,"window":18}}
+{"vertices":1527,"edges":2520,"status":"notFound","best_line":861,"moves":{"extend":54672,"hkFound":21,"memoSkip":20633,"propagate":1,"restart":100,"rotate":2876,"window":21}}
+{"vertices":1534,"edges":2302,"status":"notFound","best_line":1354,"moves":{"extend":118304,"hkFound":2668,"memoSkip":226177,"restart":100,"rotate":81273,"take":1,"window":2668}}
+{"vertices":1536,"edges":2305,"status":"found","closed_by":"closeRotations","best_line":1536,"moves":{"closeRotations":1,"extend":1536,"rotate":9252}}
+{"vertices":1541,"edges":5291,"status":"notFound","best_line":1507,"moves":{"extend":54442,"hkFound":462,"memoSkip":26302,"propagate":1,"restart":100,"rotate":75261,"take":19246,"window":462}}
+{"vertices":1548,"edges":2323,"status":"notFound","best_line":384,"moves":{"extend":17871,"hkFound":33,"memoSkip":597,"restart":100,"rotate":7578,"take":9,"window":33}}
+{"vertices":1558,"edges":2338,"status":"notFound","best_line":1372,"moves":{"extend":120069,"hkFound":2196,"memoSkip":191865,"restart":100,"rotate":69792,"window":2196}}
+{"vertices":204,"edges":307,"status":"found","closed_by":"closeRotations","best_line":204,"moves":{"closeRotations":1,"extend":6877,"hkFound":1,"memoSkip":176,"restart":50,"rotate":3074,"take":5,"window":1}}
+{"vertices":1563,"edges":2809,"status":"notFound","best_line":449,"moves":{"extend":25918,"hkFound":3,"memoSkip":20365,"propagate":1,"restart":100,"rotate":1662,"window":3}}
+{"vertices":1566,"edges":2773,"status":"notFound","best_line":646,"moves":{"extend":36224,"hkFound":14,"memoSkip":23507,"propagate":1,"restart":100,"rotate":2085,"window":14}}
+{"vertices":1572,"edges":2359,"status":"notFound","best_line":356,"moves":{"extend":17171,"hkFound":13,"memoSkip":435,"restart":100,"rotate":6676,"take":3,"window":13}}
+{"vertices":1578,"edges":2688,"status":"notFound","best_line":753,"moves":{"extend":46756,"hkFound":7,"memoSkip":20950,"propagate":1,"restart":100,"rotate":1929,"window":7}}
+{"vertices":1582,"edges":2374,"status":"notFound","best_line":1436,"moves":{"extend":133105,"hkFound":2505,"memoSkip":166225,"restart":100,"rotate":65704,"take":88,"window":2505}}
+{"vertices":1584,"edges":2799,"status":"notFound","best_line":627,"moves":{"extend":39337,"hkFound":61,"memoSkip":27493,"propagate":1,"restart":100,"rotate":1821,"window":61}}
+{"vertices":1592,"edges":3653,"status":"notFound","best_line":1007,"moves":{"extend":26350,"hkFound":320,"memoSkip":6010,"propagate":1,"restart":100,"rotate":13633,"take":11277,"window":320}}
+{"vertices":1596,"edges":2564,"status":"notFound","best_line":575,"moves":{"extend":34228,"hkFound":7,"memoSkip":19030,"propagate":1,"restart":100,"rotate":1759,"window":7}}
+{"vertices":1596,"edges":2556,"status":"notFound","best_line":704,"moves":{"extend":31576,"hkFound":39,"memoSkip":20187,"propagate":1,"restart":100,"rotate":2769,"window":39}}
+{"vertices":1596,"edges":2395,"status":"notFound","best_line":302,"moves":{"extend":16308,"hkFound":17,"memoSkip":575,"restart":100,"rotate":6872,"window":17}}
+{"vertices":210,"edges":315,"status":"notFound","best_line":210,"moves":{"extend":18032,"hkFound":156,"memoSkip":1708,"restart":100,"rotate":11359,"window":156}}
+{"vertices":1606,"edges":2410,"status":"notFound","best_line":1441,"moves":{"extend":130275,"hkFound":1840,"memoSkip":141399,"restart":100,"rotate":72350,"take":85,"window":1840}}
+{"vertices":1616,"edges":2425,"status":"notFound","error":"context deadline exceeded","best_line":1616,"moves":{"extend":6385,"hkFound":14,"memoSkip":17,"restart":3,"rotate":36816,"take":4,"window":14}}
+{"vertices":1620,"edges":2431,"status":"notFound","best_line":406,"moves":{"extend":15032,"hkFound":16,"memoSkip":447,"restart":100,"rotate":6348,"take":12,"window":16}}
+{"vertices":1620,"edges":2820,"status":"notFound","best_line":694,"moves":{"extend":34989,"hkFound":5,"memoSkip":17168,"propagate":1,"restart":100,"rotate":1515,"window":5}}
+{"vertices":1626,"edges":2820,"status":"notFound","best_line":817,"moves":{"extend":32243,"hkFound":18,"memoSkip":24648,"propagate":1,"restart":100,"rotate":1043,"window":18}}
+{"vertices":1627,"edges":4051,"status":"notFound","error":"context deadline exceeded","best_line":1620,"moves":{"extend":37005,"hkFound":306,"memoSkip":29325,"propagate":1,"restart":30,"rotate":109937,"take":2987,"window":306}}
+{"vertices":1630,"edges":2446,"status":"notFound","best_line":1478,"moves":{"extend":135727,"hkFound":1881,"memoSkip":153598,"restart":100,"rotate":66681,"take":65,"window":1881}}
+{"vertices":1644,"edges":2467,"status":"notFound","best_line":350,"moves":{"extend":16017,"hkFound":9,"memoSkip":477,"restart":100,"rotate":6425,"take":3,"window":9}}
+{"vertices":1644,"edges":2767,"status":"notFound","best_line":796,"moves":{"extend":52985,"hkFound":27,"memoSkip":33893,"propagate":1,"restart":100,"rotate":2052,"window":27}}
+{"vertices":1654,"edges":2482,"status":"notFound","best_line":1465,"moves":{"extend":127999,"hkFound":1393,"memoSkip":140801,"restart":100,"rotate":55153,"take":51,"window":1393}}
+{"vertices":214,"edges":322,"status":"found","closed_by":"closeRotations","best_line":214,"moves":{"closeRotations":1,"extend":6316,"hkFound":140,"memoSkip":1657,"restart":37,"rotate":5223,"take":2,"window":140}}
+{"vertices":1662,"edges":2493,"status":"notFound","best_line":1489,"moves":{"extend":134228,"hkFound":2104,"memoSkip":176177,"restart":100,"rotate":66369,"window":2104}}
+{"vertices":1662,"edges":2770,"status":"notFound","best_line":725,"moves":{"extend":31605,"hkFound":8,"memoSkip":21586,"propagate":1,"restart":100,"rotate":1399,"window":8}}
+{"vertices":1662,"edges":2863,"status":"notFound","best_line":889,"moves":{"extend":38811,"hkFound":1,"memoSkip":19447,"propagate":1,"restart":100,"rotate":2164,"window":1}}
+{"vertices":1668,"edges":2503,"status":"notFound","best_line":378,"moves":{"extend":14128,"hkFound":16,"memoSkip":348,"restart":100,"rotate":6118,"take":6,"window":16}}
+{"vertices":1678,"edges":2518,"status":"notFound","best_line":1493,"moves":{"extend":135316,"hkFound":2553,"memoSkip":212611,"restart":100,"rotate":77187,"window":2553}}
+{"vertices":1690,"edges":3880,"status":"notFound","best_line":827,"moves":{"extend":18357,"hkFound":265,"memoSkip":2722,"restart":100,"rotate":12059,"take":7362,"window":265}}
+{"vertices":1692,"edges":2539,"status":"notFound","best_line":376,"moves":{"extend":14446,"hkFound":9,"memoSkip":422,"restart":100,"rotate":6081,"window":9}}
+{"vertices":1696,"edges":2545,"status":"notFound","error":"context deadline exceeded","best_line":1696,"moves":{"extend":7587,"hkFound":6,"memoSkip":308,"restart":4,"rotate":57226,"take":1,"window":6}}
+{"vertices":1700,"edges":3904,"status":"notFound","best_line":917,"moves":{"extend":26239,"hkFound":409,"memoSkip":8594,"restart":100,"rotate":14689,"take":11968,"window":409}}
+{"vertices":1702,"edges":2554,"status":"notFound","best_line":1484,"moves":{"extend":130798,"hkFound":1915,"memoSkip":239033,"restart":100,"rotate":59053,"take":101,"window":1915}}
+{"vertices":222,"edges":333,"status":"notFound","best_line":218,"moves":{"extend":18130,"hkFound":204,"memoSkip":4193,"restart":100,"rotate":9234,"window":204}}
+{"vertices":1710,"edges":5598,"status":"notFound","best_line":682,"moves":{"extend":23675,"hkFound":133,"memoSkip":4078,"restart":100,"rotate":13321,"take":16361,"window":133}}
+{"vertices":1716,"edges":2575,"status":"notFound","best_line":362,"moves":{"extend":14958,"hkFound":31,"memoSkip":369,"restart":100,"rotate":6961,"take":4,"window":31}}
+{"vertices":1726,"edges":2590,"status":"notFound","best_line":1494,"moves":{"extend":135262,"hkFound":2448,"memoSkip":264883,"restart":100,"rotate":70040,"take":29,"window":2448}}
+{"vertices":1740,"edges":2611,"status":"notFound","best_line":354,"moves":{"extend":15449,"hkFound":7,"memoSkip":517,"restart":100,"rotate":6291,"take":7,"window":7}}
+{"vertices":1746,"edges":3009,"status":"notFound","best_line":638,"moves":{"extend":29471,"hkFound":5,"memoSkip":20430,"propagate":1,"restart":100,"rotate":1418,"window":5}}
+{"vertices":1750,"edges":2626,"status":"notFound","best_line":1570,"moves":{"extend":141459,"hkFound":1583,"memoSkip":173201,"restart":100,"rotate":61569,"take":99,"window":1583}}
+{"vertices":1758,"edges":3127,"status":"notFound","best_line":691,"moves":{"extend":42342,"hkFound":1,"memoSkip":23781,"propagate":1,"restart":100,"rotate":2010,"window":1}}
+{"vertices":1761,"edges":4041,"status":"notFound","best_line":746,"moves":{"extend":22962,"hkFound":255,"memoSkip":3009,"propagate":1,"restart":100,"rotate":11264,"take":8577,"window":255}}
+{"vertices":1764,"edges":2647,"status":"notFound","best_line":396,"moves":{"extend":14806,"hkFound":19,"memoSkip":418,"restart":100,"rotate":6537,"take":2,"window":19}}
+{"vertices":1770,"edges":3153,"status":"notFound","best_line":741,"moves":{"extend":43365,"hkFound":14,"memoSkip":30165,"propagate":1,"restart":100,"rotate":1744,"window":14}}
+{"vertices":228,"edges":343,"status":"found","closed_by":"closeRotations","best_line":228,"moves":{"closeRotations":1,"extend":1325,"memoSkip":12,"restart":8,"rotate":655,"take":5}}
+{"vertices":1770,"edges":3020,"status":"notFound","best_line":608,"moves":{"extend":35846,"hkFound":10,"memoSkip":22470,"propagate":1,"restart":100,"rotate":1815,"window":10}}
+{"vertices":1774,"edges":2662,"status":"notFound","best_line":1550,"moves":{"extend":140109,"hkFound":2024,"memoSkip":219656,"restart":100,"rotate":71999,"take":1,"window":2024}}
+{"vertices":1776,"edges":2665,"status":"notFound","error":"context deadline exceeded","best_line":1776,"moves":{"extend":5322,"hkFound":1,"memoSkip":1,"restart":2,"rotate":25427,"take":4,"window":1}}
+{"vertices":1788,"edges":2683,"status":"notFound","best_line":282,"moves":{"extend":14175,"hkFound":25,"memoSkip":591,"restart":100,"rotate":6401,"take":9,"window":25}}
+{"vertices":1794,"edges":2899,"status":"notFound","best_line":628,"moves":{"extend":36871,"hkFound":7,"memoSkip":21028,"propagate":1,"restart":100,"rotate":2285,"window":7}}
+{"vertices":1794,"edges":2911,"status":"notFound","best_line":642,"moves":{"extend":38478,"hkFound":22,"memoSkip":20438,"propagate":1,"restart":100,"rotate":2517,"window":22}}
+{"vertices":1798,"edges":2698,"status":"notFound","best_line":1607,"moves":{"extend":144304,"hkFound":2727,"memoSkip":249419,"restart":100,"rotate":64633,"take":98,"window":2727}}
+{"vertices":1806,"edges":3119,"status":"notFound","best_line":871,"moves":{"extend":44625,"hkFound":13,"memoSkip":24298,"propagate":1,"restart":100,"rotate":2164,"window":13}}
+{"vertices":1806,"edges":3071,"status":"notFound","best_line":710,"moves":{"extend":37141,"hkFound":14,"memoSkip":23965,"propagate":1,"restart":100,"rotate":1967,"window":14}}
+{"vertices":1812,"edges":2719,"status":"notFound","best_line":366,"moves":{"extend":15656,"hkFound":20,"memoSkip":392,"restart":100,"rotate":6616,"window":20}}
+{"vertices":78,"edges":117,"status":"found","closed_by":"closeRotations","best_line":78,"moves":{"closeRotations":1,"extend":156,"restart":1,"rotate":42}}
+{"vertices":234,"edges":351,"status":"notFound","best_line":233,"moves":{"extend":20880,"hkFound":160,"memoSkip":2476,"restart":100,"rotate":10924,"window":160}}
+{"vertices":1815,"edges":3177,"status":"notFound","best_line":723,"moves":{"extend":28607,"hkFound":17,"memoSkip":21086,"propagate":1,"restart":100,"rotate":1779,"window":17}}
+{"vertices":1816,"edges":4167,"status":"notFound","best_line":736,"moves":{"extend":24907,"hkFound":287,"memoSkip":4140,"propagate":1,"restart":100,"rotate":12384,"take":10306,"window":287}}
+{"vertices":1822,"edges":2734,"status":"notFound","error":"context deadline exceeded","best_line":1666,"moves":{"extend":124370,"hkFound":2643,"memoSkip":222560,"restart":83,"rotate":82870,"take":84,"window":2643}}
+{"vertices":1835,"edges":4571,"status":"notFound","error":"context deadline exceeded","best_line":1803,"moves":{"extend":20658,"hkFound":689,"memoSkip":67422,"propagate":1,"restart":19,"rotate":96669,"take":1597,"window":689}}
+{"vertices":1836,"edges":2755,"status":"notFound","best_line":398,"moves":{"extend":17438,"hkFound":40,"memoSkip":757,"restart":100,"rotate":7870,"window":40}}
+{"vertices":1846,"edges":2770,"status":"notFound","error":"context deadline exceeded","best_line":1613,"moves":{"extend":116523,"hkFound":2706,"memoSkip":287685,"restart":87,"rotate":76828,"take":61,"window":2706}}
+{"vertices":1856,"edges":2785,"status":"found","closed_by":"closeRotations","best_line":1856,"moves":{"closeRotations":1,"extend":1856,"rotate":8412}}
+{"vertices":1859,"edges":4268,"status":"notFound","best_line":674,"moves":{"extend":22743,"hkFound":267,"memoSkip":1939,"restart":100,"rotate":13125,"take":9414,"window":267}}
+{"vertices":1860,"edges":4269,"status":"notFound","best_line":632,"moves":{"extend":20612,"hkFound":252,"memoSkip":4120,"propagate":1,"restart":100,"rotate":10782,"take":7698,"window":252}}
+{"vertices":1860,"edges":4269,"status":"notFound","best_line":830,"moves":{"extend":24173,"hkFound":354,"memoSkip":2906,"propagate":1,"restart":100,"rotate":15205,"take":9838,"window":354}}
+{"vertices":238,"edges":358,"status":"notFound","best_line":237,"moves":{"extend":20084,"hkFound":544,"memoSkip":5245,"restart":100,"rotate":16728,"take":4,"window":544}}
+{"vertices":1860,"edges":4269,"status":"notFound","best_line":892,"moves":{"extend":24629,"hkFound":537,"memoSkip":7944,"propagate":1,"restart":100,"rotate":15575,"take":10050,"window":537}}
+{"vertices":1860,"edges":2791,"status":"notFound","best_line":328,"moves":{"extend":15058,"hkFound":14,"memoSkip":484,"restart":100,"rotate":5520,"take":4,"window":14}}
+{"vertices":1870,"edges":2806,"status":"notFound","best_line":1635,"moves":{"extend":150494,"hkFound":2426,"memoSkip":238308,"restart":100,"rotate":84872,"take":101,"window":2426}}
+{"vertices":1884,"edges":2827,"status":"notFound","best_line":356,"moves":{"extend":13931,"hkFound":24,"memoSkip":562,"restart":100,"rotate":6117,"take":1,"window":24}}
+{"vertices":1894,"edges":2842,"status":"notFound","error":"context deadline exceeded","best_line":1729,"moves":{"extend":126523,"hkFound":2189,"memoSkip":177101,"restart":82,"rotate":82400,"take":49,"window":2189}}
+{"vertices":1896,"edges":3259,"status":"notFound","best_line":561,"moves":{"extend":30786,"hkFound":16,"memoSkip":19750,"propagate":1,"restart":100,"rotate":1736,"window":16}}
+{"vertices":1901,"edges":6551,"status":"notFound","best_line":1568,"moves":{"extend":50150,"hkFound":419,"memoSkip":26462,"propagate":1,"restart":100,"rotate":72836,"take":18072,"window":419}}
+{"vertices":1908,"edges":2863,"status":"notFound","best_line":362,"moves":{"extend":16453,"hkFound":18,"memoSkip":409,"restart":100,"rotate":6549,"take":9,"window":18}}
+{"vertices":1918,"edges":2878,"status":"notFound","best_line":1740,"moves":{"extend":148116,"hkFound":2705,"memoSkip":326115,"restart":100,"rotate":57138,"window":2705}}
+{"vertices":1921,"edges":6621,"status":"notFound","best_line":1100,"moves":{"extend":43387,"hkFound":756,"memoSkip":22514,"propagate":1,"restart":100,"rotate":75791,"take":17356,"window":756}}
+{"vertices":246,"edges":369,"status":"notFound","best_line":246,"moves":{"extend":22159,"hkFound":364,"memoSkip":3466,"restart":100,"rotate":15417,"window":364}}
+{"vertices":1930,"edges":4429,"status":"notFound","best_line":732,"moves":{"extend":22324,"hkFound":289,"memoSkip":7502,"propagate":1,"restart":100,"rotate":11290,"take":9414,"window":289}}
+{"vertices":1931,"edges":4811,"status":"notFound","error":"context deadline exceeded","best_line":1928,"moves":{"extend":31229,"hkFound":490,"memoSkip":53419,"propagate":1,"restart":26,"rotate":95643,"take":2405,"window":490}}
+{"vertices":1932,"edges":2899,"status":"notFound","best_line":322,"moves":{"extend":16468,"hkFound":23,"memoSkip":482,"restart":100,"rotate":6825,"take":9,"window":23}}
+{"vertices":1935,"edges":3259,"status":"notFound","best_line":731,"moves":{"extend":33820,"hkFound":9,"memoSkip":23668,"propagate":1,"restart":100,"rotate":1578,"window":9}}
+{"vertices":1936,"edges":2905,"status":"notFound","error":"context deadline exceeded","best_line":1936,"moves":{"extend":3867,"hkFound":1,"restart":1,"rotate":20327,"take":1,"window":1}}
+{"vertices":1938,"edges":2907,"status":"notFound","best_line":1716,"moves":{"extend":147734,"hkFound":1545,"memoSkip":189226,"restart":100,"rotate":64629,"window":1545}}
+{"vertices":1942,"edges":2914,"status":"notFound","best_line":1721,"moves":{"extend":150406,"hkFound":2329,"memoSkip":278547,"restart":100,"rotate":71228,"window":2329}}
+{"vertices":1956,"edges":2935,"status":"notFound","best_line":362,"moves":{"extend":13920,"hkFound":23,"memoSkip":380,"restart":100,"rotate":6274,"window":23}}
+{"vertices":1962,"edges":3321,"status":"notFound","best_line":1065,"moves":{"extend":51432,"hkFound":37,"memoSkip":24257,"propagate":1,"restart":100,"rotate":2597,"window":37}}
+{"vertices":1966,"edges":2950,"status":"notFound","best_line":1679,"moves":{"extend":151796,"hkFound":2541,"memoSkip":317243,"restart":100,"rotate":77452,"take":30,"window":2541}}
+{"vertices":252,"edges":379,"status":"found","closed_by":"closeRotations","best_line":252,"moves":{"closeRotations":1,"extend":2154,"hkFound":2,"memoSkip":24,"restart":8,"rotate":763,"take":6,"window":2}}
+{"vertices":1968,"edges":2983,"status":"notFound","best_line":1055,"moves":{"extend":65222,"hkFound":23,"memoSkip":26630,"propagate":1,"restart":100,"rotate":3211,"window":23}}
+{"vertices":1968,"edges":3277,"status":"notFound","best_line":816,"moves":{"extend":53323,"hkFound":19,"memoSkip":31211,"propagate":1,"restart":100,"rotate":2764,"window":19}}
+{"vertices":1980,"edges":2971,"status":"notFound","best_line":354,"moves":{"extend":15242,"hkFound":19,"memoSkip":452,"restart":100,"rotate":6707,"window":19}}
+{"vertices":1986,"edges":6666,"status":"notFound","best_line":982,"moves":{"extend":29048,"hkFound":336,"memoSkip":43919,"propagate":1,"restart":100,"rotate":31442,"take":13250,"window":336}}
+{"vertices":1990,"edges":2986,"status":"notFound","best_line":1742,"moves":{"extend":158130,"hkFound":2372,"memoSkip":244778,"restart":100,"rotate":74273,"take":47,"window":2372}}
+{"vertices":1992,"edges":3250,"status":"notFound","best_line":693,"moves":{"extend":43282,"hkFound":48,"memoSkip":34130,"propagate":1,"restart":100,"rotate":2321,"window":48}}
+{"vertices":1992,"edges":3242,"status":"notFound","best_line":664,"moves":{"extend":28581,"hkFound":16,"memoSkip":18139,"propagate":1,"restart":100,"rotate":1876,"window":16}}
+{"vertices":2000,"edges":4589,"status":"notFound","best_line":504,"moves":{"extend":18586,"hkFound":261,"memoSkip":2388,"propagate":1,"restart":100,"rotate":11438,"take":7049,"window":261}}
+{"vertices":2000,"edges":4589,"status":"notFound","best_line":773,"moves":{"extend":22619,"hkFound":202,"memoSkip":3694,"propagate":1,"restart":100,"rotate":10694,"take":10048,"window":202}}
+{"vertices":2004,"edges":3007,"status":"notFound","best_line":376,"moves":{"extend":17616,"hkFound":8,"memoSkip":587,"restart":100,"rotate":6500,"take":12,"window":8}}
+{"vertices":258,"edges":387,"status":"notFound","best_line":251,"moves":{"extend":21919,"hkFound":306,"memoSkip":4961,"restart":100,"rotate":16334,"window":306}}
+{"vertices":2010,"edges":3488,"status":"notFound","best_line":498,"moves":{"extend":22518,"hkFound":15,"memoSkip":13713,"propagate":1,"restart":100,"rotate":1303,"window":15}}
+{"vertices":2014,"edges":3022,"status":"notFound","error":"context deadline exceeded","best_line":1794,"moves":{"extend":153795,"hkFound":2565,"memoSkip":253820,"restart":94,"rotate":77119,"take":46,"window":2565}}
+{"vertices":2016,"edges":3025,"status":"found","closed_by":"closeRotations","best_line":2016,"moves":{"closeRotations":1,"extend":2010,"hkFound":1,"rotate":8839,"take":2,"window":1}}
+{"vertices":2021,"edges":6971,"status":"notFound","best_line":1522,"moves":{"extend":60784,"hkFound":953,"memoSkip":43663,"propagate":1,"restart":100,"rotate":98784,"take":20411,"window":953}}
+{"vertices":2023,"edges":4646,"status":"notFound","best_line":1436,"moves":{"extend":30466,"hkFound":479,"memoSkip":7782,"restart":100,"rotate":19274,"take":13538,"window":479}}
+{"vertices":2028,"edges":4656,"status":"notFound","best_line":587,"moves":{"extend":18254,"hkFound":209,"memoSkip":1122,"restart":100,"rotate":10551,"take":6437,"window":209}}
+{"vertices":2028,"edges":3043,"status":"notFound","best_line":348,"moves":{"extend":15968,"hkFound":21,"memoSkip":475,"restart":100,"rotate":6836,"window":21}}
+{"vertices":2038,"edges":3058,"status":"notFound","error":"context deadline exceeded","best_line":1811,"moves":{"extend":131202,"hkFound":2895,"memoSkip":274815,"restart":81,"rotate":71989,"take":68,"window":2895}}
+{"vertices":2052,"edges":3079,"status":"notFound","best_line":354,"moves":{"extend":17162,"hkFound":20,"memoSkip":524,"restart":100,"rotate":6309,"window":20}}
+{"vertices":2062,"edges":3094,"status":"notFound","best_line":1747,"moves":{"extend":157183,"hkFound":2347,"memoSkip":306047,"restart":100,"rotate":66475,"take":101,"window":2347}}
+{"vertices":262,"edges":394,"status":"found","closed_by":"closeRotations","best_line":262,"moves":{"closeRotations":1,"extend":12856,"hkFound":340,"memoSkip":3944,"restart":59,"rotate":11157,"window":340}}
+{"vertices":2076,"edges":3115,"status":"notFound","best_line":432,"moves":{"extend":16998,"hkFound":14,"memoSkip":449,"restart":100,"rotate":7226,"take":4,"window":14}}
+{"vertices":2084,"edges":4783,"status":"notFound","best_line":818,"moves":{"extend":29186,"hkFound":372,"memoSkip":5141,"propagate":1,"restart":100,"rotate":14331,"take":11956,"window":372}}
+{"vertices":2086,"edges":3130,"status":"notFound","error":"context deadline exceeded","best_line":1846,"moves":{"extend":160767,"hkFound":2337,"memoSkip":255680,"restart":97,"rotate":83715,"take":95,"window":2337}}
+{"vertices":2096,"edges":3145,"status":"found","closed_by":"closeRotations","best_line":2096,"moves":{"closeRotations":1,"extend":8364,"hkFound":3,"memoSkip":531,"restart":3,"rotate":52104,"take":3,"window":3}}
+{"vertices":2099,"edges":4817,"status":"notFound","best_line":811,"moves":{"extend":23289,"hkFound":315,"memoSkip":3927,"propagate":1,"restart":100,"rotate":13341,"take":9876,"window":315}}
+{"vertices":2100,"edges":3151,"status":"notFound","best_line":280,"moves":{"extend":15691,"hkFound":6,"memoSkip":541,"restart":100,"rotate":6490,"take":1,"window":6}}
+{"vertices":2110,"edges":3166,"status":"notFound","error":"context deadline exceeded","best_line":1831,"moves":{"extend":154445,"hkFound":2534,"memoSkip":335968,"restart":95,"rotate":73826,"take":92,"window":2534}}
+{"vertices":2124,"edges":3187,"status":"notFound","best_line":352,"moves":{"extend":18283,"hkFound":23,"memoSkip":470,"restart":100,"rotate":7123,"take":5,"window":23}}
+{"vertices":2130,"edges":3195,"status":"notFound","error":"context deadline exceeded","best_line":1924,"moves":{"extend":145267,"hkFound":2569,"memoSkip":256236,"restart":83,"rotate":76896,"window":2569}}
+{"vertices":2134,"edges":3202,"status":"notFound","error":"context deadline exceeded","best_line":1932,"moves":{"extend":148039,"hkFound":2877,"memoSkip":323269,"restart":88,"rotate":76555,"take":87,"window":2877}}
+{"vertices":270,"edges":405,"status":"notFound","best_line":257,"moves":{"extend":23923,"hkFound":162,"memoSkip":3348,"restart":100,"rotate":11846,"window":162}}
+{"vertices":2148,"edges":3223,"status":"notFound","best_line":376,"moves":{"extend":16737,"hkFound":34,"memoSkip":551,"restart":100,"rotate":7171,"take":5,"window":34}}
+{"vertices":2151,"edges":3581,"status":"notFound","best_line":987,"moves":{"extend":49339,"hkFound":32,"memoSkip":31793,"propagate":1,"restart":100,"rotate":2681,"window":32}}
+{"vertices":2154,"edges":4943,"status":"notFound","best_line":778,"moves":{"extend":22303,"hkFound":194,"memoSkip":3792,"propagate":1,"restart":100,"rotate":10004,"take":8473,"window":194}}
+{"vertices":2154,"edges":4943,"status":"notFound","best_line":692,"moves":{"extend":27250,"hkFound":417,"memoSkip":5557,"propagate":1,"restart":100,"rotate":15867,"take":11279,"window":417}}
+{"vertices":2154,"edges":3644,"status":"notFound","best_line":856,"moves":{"extend":47593,"hkFound":11,"memoSkip":33577,"propagate":1,"restart":100,"rotate":2070,"window":11}}
+{"vertices":2158,"edges":3238,"status":"notFound","error":"context deadline exceeded","best_line":1841,"moves":{"extend":109732,"hkFound":2562,"memoSkip":369377,"restart":67,"rotate":65141,"window":2562}}
+{"vertices":2172,"edges":3259,"status":"notFound","best_line":338,"moves":{"extend":14449,"hkFound":10,"memoSkip":439,"restart":100,"rotate":5993,"window":10}}
+{"vertices":2176,"edges":3265,"status":"notFound","error":"context deadline exceeded","best_line":2176,"moves":{"extend":4348,"hkFound":1,"restart":1,"rotate":42183,"take":2,"window":1}}
+{"vertices":2182,"edges":3274,"status":"notFound","error":"context deadline exceeded","best_line":1925,"moves":{"extend":136420,"hkFound":2876,"memoSkip":350437,"restart":83,"rotate":65778,"take":79,"window":2876}}
+{"vertices":2190,"edges":3593,"status":"notFound","best_line":565,"moves":{"extend":30152,"hkFound":82,"memoSkip":23572,"propagate":1,"restart":100,"rotate":2142,"window":82}}
+{"vertices":276,"edges":415,"status":"notFound","best_line":222,"moves":{"extend":12714,"hkFound":3,"memoSkip":635,"restart":100,"rotate":4821,"take":20,"window":3}}
+{"vertices":2190,"edges":3605,"status":"notFound","best_line":722,"moves":{"extend":29724,"hkFound":16,"memoSkip":20079,"propagate":1,"restart":100,"rotate":1335,"window":16}}
+{"vertices":2196,"edges":3295,"status":"notFound","best_line":464,"moves":{"extend":16180,"hkFound":17,"memoSkip":426,"restart":100,"rotate":6649,"take":1,"window":17}}
+{"vertices":2197,"edges":5044,"status":"notFound","best_line":563,"moves":{"extend":14169,"hkFound":195,"memoSkip":1076,"restart":100,"rotate":9408,"take":5382,"window":195}}
+{"vertices":2206,"edges":3310,"status":"notFound","best_line":1933,"moves":{"extend":175632,"hkFound":1735,"memoSkip":210626,"restart":100,"rotate":82144,"take":63,"window":1735}}
+{"vertices":2220,"edges":3331,"status":"notFound","best_line":376,"moves":{"extend":16774,"hkFound":31,"memoSkip":659,"restart":100,"rotate":7218,"window":31}}
+{"vertices":2224,"edges":5103,"status":"notFound","best_line":659,"moves":{"extend":23849,"hkFound":244,"memoSkip":2808,"propagate":1,"restart":100,"rotate":12164,"take":9111,"window":244}}
+{"vertices":2224,"edges":5103,"status":"notFound","best_line":1452,"moves":{"extend":29686,"hkFound":459,"memoSkip":6626,"propagate":1,"restart":100,"rotate":16208,"take":9298,"window":459}}
+{"vertices":2224,"edges":5103,"status":"notFound","best_line":749,"moves":{"extend":23853,"hkFound":271,"memoSkip":4526,"propagate":1,"restart":100,"rotate":12498,"take":9370,"window":271}}
+{"vertices":2230,"edges":3346,"status":"notFound","error":"context deadline exceeded","best_line":1966,"moves":{"extend":153614,"hkFound":2408,"memoSkip":252546,"restart":88,"rotate":73316,"window":2408}}
+{"vertices":2231,"edges":5561,"status":"notFound","error":"context deadline exceeded","best_line":2012,"moves":{"extend":26943,"hkFound":528,"memoSkip":63914,"propagate":1,"restart":16,"rotate":81515,"take":1364,"window":528}}
+{"vertices":282,"edges":423,"status":"notFound","best_line":272,"moves":{"extend":24435,"hkFound":280,"memoSkip":4647,"restart":100,"rotate":12021,"window":280}}
+{"vertices":2244,"edges":3367,"status":"notFound","best_line":410,"moves":{"extend":14978,"hkFound":14,"memoSkip":334,"restart":100,"rotate":6440,"window":14}}
+{"vertices":2254,"edges":3382,"status":"notFound","error":"context deadline exceeded","best_line":2012,"moves":{"extend":153457,"hkFound":2189,"memoSkip":225519,"restart":84,"rotate":71668,"window":2189}}
+{"vertices":2256,"edges":3385,"status":"notFound","error":"context deadline exceeded","best_line":2256,"moves":{"extend":9014,"hkFound":2,"memoSkip":1073,"restart":3,"rotate":73928,"take":4,"window":2}}
+{"vertices":2261,"edges":7811,"status":"notFound","best_line":1280,"moves":{"extend":49120,"hkFound":536,"memoSkip":43890,"propagate":1,"restart":100,"rotate":72076,"take":16906,"window":536}}
+{"vertices":2265,"edges":3765,"status":"notFound","best_line":456,"moves":{"extend":26212,"hkFound":12,"memoSkip":27016,"propagate":1,"restart":100,"rotate":1177,"window":12}}
+{"vertices":2268,"edges":5205,"status":"notFound","best_line":756,"moves":{"extend":21453,"hkFound":225,"memoSkip":2782,"propagate":1,"restart":100,"rotate":12052,"take":8603,"window":225}}
+{"vertices":2268,"edges":3403,"status":"notFound","best_line":338,"moves":{"extend":16394,"hkFound":14,"memoSkip":577,"restart":100,"rotate":6410,"take":8,"window":14}}
+{"vertices":2278,"edges":3418,"status":"notFound","error":"context deadline exceeded","best_line":2039,"moves":{"extend":111052,"hkFound":2119,"memoSkip":269338,"restart":62,"rotate":63218,"take":61,"window":2119}}
+{"vertices":2283,"edges":3858,"status":"notFound","best_line":660,"moves":{"extend":34948,"hkFound":1,"memoSkip":16939,"propagate":1,"restart":100,"rotate":1810,"window":1}}
+{"vertices":2292,"edges":3439,"status":"notFound","best_line":510,"moves":{"extend":17935,"hkFound":45,"memoSkip":733,"restart":100,"rotate":8351,"take":4,"window":45}}
+{"vertices":286,"edges":430,"status":"notFound","best_line":267,"moves":{"extend":23734,"hkFound":358,"memoSkip":7460,"restart":100,"rotate":15380,"take":14,"window":358}}
+{"vertices":2302,"edges":3454,"status":"notFound","error":"context deadline exceeded","best_line":2027,"moves":{"extend":113536,"hkFound":1811,"memoSkip":228938,"restart":63,"rotate":64376,"take":31,"window":1811}}
+{"vertices":2308,"edges":5297,"status":"notFound","best_line":893,"moves":{"extend":27901,"hkFound":328,"memoSkip":4868,"propagate":1,"restart":100,"rotate":14464,"take":9770,"window":328}}
+{"vertices":2310,"edges":3780,"status":"notFound","best_line":1474,"moves":{"extend":90264,"hkFound":4,"memoSkip":27495,"propagate":1,"restart":100,"rotate":4422,"window":4}}
+{"vertices":2316,"edges":3475,"status":"notFound","best_line":358,"moves":{"extend":16246,"hkFound":27,"memoSkip":421,"restart":100,"rotate":6639,"window":27}}
+{"vertices":2326,"edges":3490,"status":"notFound","error":"context deadline exceeded","best_line":2116,"moves":{"extend":151759,"hkFound":1992,"memoSkip":200656,"restart":78,"rotate":69885,"window":1992}}
+{"vertices":2336,"edges":3505,"status":"notFound","error":"context deadline exceeded","best_line":2336,"moves":{"extend":4401,"restart":1,"rotate":27453,"take":3}}
+{"vertices":2340,"edges":3511,"status":"notFound","best_line":368,"moves":{"extend":15056,"hkFound":22,"memoSkip":368,"restart":100,"rotate":6281,"take":2,"window":22}}
+{"vertices":2346,"edges":5388,"status":"notFound","best_line":1053,"moves":{"extend":33201,"hkFound":487,"memoSkip":9448,"restart":100,"rotate":19738,"take":11936,"window":487}}
+{"vertices":2350,"edges":3526,"status":"notFound","error":"context deadline exceeded","best_line":2081,"moves":{"extend":159157,"hkFound":2068,"memoSkip":259174,"restart":83,"rotate":65989,"take":83,"window":2068}}
+{"vertices":2364,"edges":3547,"status":"notFound","best_line":290,"moves":{"extend":14238,"hkFound":15,"memoSkip":498,"restart":100,"rotate":5779,"window":15}}
+{"vertices":84,"edges":127,"status":"found","closed_by":"closeRotations","best_line":84,"moves":{"closeRotations":1,"extend":84,"rotate":68}}
+{"vertices":294,"edges":441,"status":"notFound","best_line":292,"moves":{"extend":24189,"hkFound":313,"memoSkip":3125,"restart":100,"rotate":13124,"window":313}}
+{"vertices":2366,"edges":5432,"status":"notFound","best_line":460,"moves":{"extend":18270,"hkFound":275,"memoSkip":1409,"restart":100,"rotate":10638,"take":6187,"window":275}}
+{"vertices":2367,"edges":5433,"status":"notFound","best_line":515,"moves":{"extend":19678,"hkFound":213,"memoSkip":2574,"propagate":1,"restart":100,"rotate":10833,"take":6013,"window":213}}
+{"vertices":2370,"edges":4148,"status":"notFound","best_line":703,"moves":{"extend":35917,"hkFound":2,"memoSkip":23131,"propagate":1,"restart":100,"rotate":1754,"window":2}}
+{"vertices":2371,"edges":5911,"status":"notFound","error":"context deadline exceeded","best_line":2314,"moves":{"extend":11454,"hkFound":1008,"memoSkip":101087,"propagate":1,"restart":6,"rotate":65510,"take":1334,"window":1008}}
+{"vertices":2374,"edges":3562,"status":"notFound","error":"context deadline exceeded","best_line":2145,"moves":{"extend":133094,"hkFound":2108,"memoSkip":230627,"restart":67,"rotate":57794,"take":67,"window":2108}}
+{"vertices":2379,"edges":5931,"status":"notFound","error":"context deadline exceeded","best_line":2099,"moves":{"extend":38983,"hkFound":322,"memoSkip":17890,"propagate":1,"restart":26,"rotate":85718,"take":3384,"window":322}}
+{"vertices":2388,"edges":3952,"status":"notFound","best_line":1079,"moves":{"extend":59712,"hkFound":138,"memoSkip":59947,"propagate":1,"restart":100,"rotate":3468,"window":138}}
+{"vertices":2388,"edges":3944,"status":"notFound","best_line":992,"moves":{"extend":44926,"hkFound":38,"memoSkip":29954,"propagate":1,"restart":100,"rotate":2468,"window":38}}
+{"vertices":2388,"edges":3583,"status":"notFound","best_line":386,"moves":{"extend":17824,"hkFound":42,"memoSkip":586,"restart":100,"rotate":7946,"take":4,"window":42}}
+{"vertices":2394,"edges":3385,"status":"notFound","best_line":1320,"moves":{"extend":78915,"hkFound":557,"memoSkip":79901,"propagate":1,"restart":100,"rotate":9910,"window":557}}
+{"vertices":300,"edges":451,"status":"notFound","best_line":292,"moves":{"extend":17390,"hkFound":8,"memoSkip":692,"restart":100,"rotate":8057,"take":54,"window":8}}
+{"vertices":2398,"edges":3598,"status":"notFound","error":"context deadline exceeded","best_line":2053,"moves":{"extend":151815,"hkFound":1985,"memoSkip":299826,"restart":81,"rotate":62565,"window":1985}}
+{"vertices":2412,"edges":3619,"status":"notFound","best_line":352,"moves":{"extend":17369,"hkFound":13,"memoSkip":516,"restart":100,"rotate":6166,"take":15,"window":13}}
+{"vertices":2412,"edges":4197,"status":"notFound","best_line":737,"moves":{"extend":38180,"hkFound":4,"memoSkip":25651,"propagate":1,"restart":100,"rotate":1702,"window":4}}
+{"vertices":2416,"edges":3625,"status":"notFound","error":"context deadline exceeded","best_line":2416,"moves":{"extend":4829,"restart":1,"rotate":29495,"take":3}}
+{"vertices":2422,"edges":5559,"status":"notFound","best_line":983,"moves":{"extend":31968,"hkFound":402,"memoSkip":6717,"propagate":1,"restart":100,"rotate":16717,"take":12959,"window":402}}
+{"vertices":2422,"edges":3634,"status":"notFound","error":"context deadline exceeded","best_line":2171,"moves":{"extend":124255,"hkFound":1743,"memoSkip":197308,"restart":64,"rotate":62660,"take":62,"window":1743}}
+{"vertices":2424,"edges":4119,"status":"notFound","best_line":618,"moves":{"extend":25210,"hkFound":87,"memoSkip":50436,"propagate":1,"restart":100,"rotate":1262,"window":87}}
+{"vertices":2436,"edges":3655,"status":"notFound","best_line":446,"moves":{"extend":18851,"hkFound":22,"memoSkip":648,"restart":100,"rotate":6682,"take":1,"window":22}}
+{"vertices":2445,"edges":4170,"status":"notFound","best_line":767,"moves":{"extend":45015,"hkFound":24,"memoSkip":36009,"propagate":1,"restart":100,"rotate":2080,"window":24}}
+{"vertices":2446,"edges":4183,"status":"notFound","best_line":1579,"moves":{"extend":72419,"hkFound":457,"memoSkip":106579,"propagate":1,"restart":100,"rotate":9774,"take":1531,"window":457}}
+{"vertices":306,"edges":459,"status":"notFound","best_line":304,"moves":{"extend":26253,"hkFound":415,"memoSkip":5014,"restart":100,"rotate":17637,"window":415}}
+{"vertices":2446,"edges":3670,"status":"notFound","error":"context deadline exceeded","best_line":2161,"moves":{"extend":145876,"hkFound":2380,"memoSkip":335090,"restart":74,"rotate":58626,"take":74,"window":2380}}
+{"vertices":2451,"edges":4250,"status":"notFound","best_line":1093,"moves":{"extend":61896,"hkFound":3,"memoSkip":26566,"propagate":1,"restart":100,"rotate":2358,"window":3}}
+{"vertices":2458,"edges":4140,"status":"notFound","best_line":1183,"moves":{"extend":46395,"hkFound":553,"memoSkip":53280,"propagate":1,"restart":100,"rotate":14850,"take":1161,"window":553}}
+{"vertices":2460,"edges":3691,"status":"notFound","best_line":388,"moves":{"extend":16130,"hkFound":26,"memoSkip":487,"restart":100,"rotate":6545,"window":26}}
+{"vertices":2466,"edges":4240,"status":"notFound","best_line":807,"moves":{"extend":32949,"hkFound":469,"memoSkip":47075,"propagate":1,"restart":100,"rotate":11128,"take":2294,"window":469}}
+{"vertices":2468,"edges":4754,"status":"notFound","best_line":1075,"moves":{"extend":53388,"hkFound":122,"memoSkip":33047,"propagate":1,"restart":100,"rotate":6119,"take":3645,"window":122}}
+{"vertices":2481,"edges":8581,"status":"notFound","error":"context deadline exceeded","best_line":2095,"moves":{"extend":40503,"hkFound":479,"memoSkip":80134,"propagate":1,"restart":65,"rotate":71115,"take":18954,"window":479}}
+{"vertices":2484,"edges":3727,"status":"notFound","best_line":560,"moves":{"extend":20888,"hkFound":61,"memoSkip":950,"restart":100,"rotate":9420,"window":61}}
+{"vertices":2490,"edges":3735,"status":"notFound","error":"context deadline exceeded","best_line":2193,"moves":{"extend":130057,"hkFound":1826,"memoSkip":234864,"restart":65,"rotate":64427,"window":1826}}
+{"vertices":2490,"edges":4367,"status":"notFound","best_line":910,"moves":{"extend":30858,"hkFound":17,"memoSkip":21056,"propagate":1,"restart":100,"rotate":1394,"window":17}}
+{"vertices":310,"edges":466,"status":"notFound","best_line":307,"moves":{"extend":27791,"hkFound":405,"memoSkip":4149,"restart":100,"rotate":18934,"take":46,"window":405}}
+{"vertices":2496,"edges":3745,"status":"notFound","error":"context deadline exceeded","best_line":2494,"moves":{"extend":12400,"hkFound":1,"memoSkip":4,"restart":4,"rotate":101938,"take":5,"window":1}}
+{"vertices":2501,"edges":8651,"status":"notFound","error":"context deadline exceeded","best_line":2399,"moves":{"extend":48717,"hkFound":415,"memoSkip":18728,"propagate":1,"restart":59,"rotate":77610,"take":17176,"window":415}}
+{"vertices":2501,"edges":8651,"status":"notFound","best_line":1247,"moves":{"extend":49427,"hkFound":384,"memoSkip":30941,"propagate":1,"restart":100,"rotate":63247,"take":17228,"window":384}}
+{"vertices":2502,"edges":4349,"status":"notFound","best_line":728,"moves":{"extend":43878,"hkFound":1,"memoSkip":31692,"propagate":1,"restart":100,"rotate":2140,"window":1}}
+{"vertices":2508,"edges":3763,"status":"notFound","best_line":384,"moves":{"extend":16431,"hkFound":26,"memoSkip":531,"restart":100,"rotate":6633,"take":7,"window":26}}
+{"vertices":2523,"edges":4880,"status":"notFound","best_line":1099,"moves":{"extend":44872,"hkFound":141,"memoSkip":14088,"propagate":1,"restart":100,"rotate":7403,"take":4947,"window":141}}
+{"vertices":2526,"edges":4261,"status":"notFound","best_line":938,"moves":{"extend":46157,"hkFound":14,"memoSkip":37593,"propagate":1,"restart":100,"rotate":1817,"window":14}}
+{"vertices":2532,"edges":5811,"status":"notFound","best_line":843,"moves":{"extend":33728,"hkFound":495,"memoSkip":14113,"propagate":1,"restart":100,"rotate":20002,"take":14814,"window":495}}
+{"vertices":2532,"edges":3799,"status":"notFound","best_line":288,"moves":{"extend":14504,"hkFound":24,"memoSkip":336,"restart":100,"rotate":6461,"window":24}}
+{"vertices":2535,"edges":5820,"status":"notFound","best_line":586,"moves":{"extend":19506,"hkFound":236,"memoSkip":1587,"restart":100,"rotate":11255,"take":6711,"window":236}}
+{"vertices":318,"edges":477,"status":"notFound","best_line":312,"moves":{"extend":26412,"hkFound":201,"memoSkip":5946,"restart":100,"rotate":13142,"window":201}}
+{"vertices":2538,"edges":3923,"status":"notFound","best_line":1110,"moves":{"extend":48656,"hkFound":29,"memoSkip":26909,"propagate":1,"restart":100,"rotate":1686,"window":29}}
+{"vertices":2541,"edges":8351,"status":"notFound","best_line":848,"moves":{"extend":26628,"hkFound":168,"memoSkip":23620,"propagate":1,"restart":100,"rotate":15579,"take":15120,"window":168}}
+{"vertices":2541,"edges":8791,"status":"notFound","error":"context deadline exceeded","best_line":1808,"moves":{"extend":39922,"hkFound":684,"memoSkip":36161,"propagate":1,"restart":53,"rotate":87214,"take":13423,"window":684}}
+{"vertices":2547,"edges":5845,"status":"notFound","best_line":1418,"moves":{"extend":27283,"hkFound":362,"memoSkip":5895,"propagate":1,"restart":100,"rotate":15264,"take":11546,"window":362}}
+{"vertices":2547,"edges":6351,"status":"notFound","error":"context deadline exceeded","best_line":2389,"moves":{"extend":26843,"hkFound":407,"memoSkip":38930,"propagate":1,"restart":15,"rotate":76554,"take":1229,"window":407}}
+{"vertices":2556,"edges":3835,"status":"notFound","best_line":306,"moves":{"extend":16092,"hkFound":19,"memoSkip":435,"restart":100,"rotate":6561,"take":3,"window":19}}
+{"vertices":2557,"edges":4368,"status":"notFound","best_line":916,"moves":{"extend":49064,"hkFound":386,"memoSkip":41782,"propagate":1,"restart":100,"rotate":15121,"take":5004,"window":386}}
+{"vertices":2565,"edges":8397,"status":"notFound","best_line":491,"moves":{"extend":17121,"hkFound":108,"memoSkip":2440,"restart":100,"rotate":11481,"take":9534,"window":108}}
+{"vertices":2567,"edges":4982,"status":"notFound","best_line":1011,"moves":{"extend":55830,"hkFound":133,"memoSkip":29826,"propagate":1,"restart":100,"rotate":6375,"take":3329,"window":133}}
+{"vertices":2576,"edges":3865,"status":"notFound","error":"context deadline exceeded","best_line":2576,"moves":{"extend":2572,"hkFound":1,"rotate":22101,"take":2,"window":1}}
+{"vertices":324,"edges":487,"status":"notFound","best_line":318,"moves":{"extend":21798,"hkFound":6,"memoSkip":857,"restart":100,"rotate":8228,"take":76,"window":6}}
+{"vertices":2580,"edges":3871,"status":"notFound","best_line":478,"moves":{"extend":20781,"hkFound":23,"memoSkip":606,"restart":100,"rotate":7971,"window":23}}
+{"vertices":2586,"edges":4303,"status":"notFound","best_line":843,"moves":{"extend":35925,"hkFound":35,"memoSkip":29759,"propagate":1,"restart":100,"rotate":1940,"window":35}}
+{"vertices":2586,"edges":4315,"status":"notFound","best_line":1077,"moves":{"extend":55119,"hkFound":122,"memoSkip":66321,"propagate":1,"restart":100,"rotate":3572,"window":122}}
+{"vertices":2591,"edges":5947,"status":"notFound","best_line":711,"moves":{"extend":25438,"hkFound":382,"memoSkip":5173,"propagate":1,"restart":100,"rotate":15180,"take":9569,"window":382}}
+{"vertices":2602,"edges":3904,"status":"notFound","error":"context deadline exceeded","best_line":2260,"moves":{"extend":158854,"hkFound":2515,"memoSkip":377695,"restart":80,"rotate":62630,"window":2515}}
+{"vertices":2604,"edges":3907,"status":"notFound","best_line":480,"moves":{"extend":17871,"hkFound":9,"memoSkip":421,"restart":100,"rotate":6200,"take":1,"window":9}}
+{"vertices":2625,"edges":4557,"status":"notFound","best_line":649,"moves":{"extend":36264,"hkFound":18,"memoSkip":26356,"propagate":1,"restart":100,"rotate":1382,"window":18}}
+{"vertices":2627,"edges":6551,"status":"notFound","error":"context deadline exceeded","best_line":2467,"moves":{"extend":10857,"hkFound":340,"memoSkip":38006,"propagate":1,"restart":5,"rotate":57228,"take":608,"window":340}}
+{"vertices":2628,"edges":3943,"status":"notFound","best_line":358,"moves":{"extend":16721,"hkFound":19,"memoSkip":462,"restart":100,"rotate":7007,"take":10,"window":19}}
+{"vertices":2641,"edges":9141,"status":"notFound","error":"context deadline exceeded","best_line":2486,"moves":{"extend":53607,"hkFound":519,"memoSkip":21047,"propagate":1,"restart":88,"rotate":91736,"take":18505,"window":519}}
+{"vertices":330,"edges":495,"status":"notFound","best_line":327,"moves":{"extend":28449,"hkFound":461,"memoSkip":7569,"restart":100,"rotate":14438,"window":461}}
+{"vertices":2647,"edges":6601,"status":"notFound","error":"context deadline exceeded","best_line":2201,"moves":{"extend":17427,"hkFound":80,"memoSkip":11713,"propagate":1,"restart":8,"rotate":55252,"take":745,"window":80}}
+{"vertices":2652,"edges":3979,"status":"notFound","best_line":396,"moves":{"extend":16147,"hkFound":12,"memoSkip":336,"restart":100,"rotate":6314,"take":4,"window":12}}
+{"vertices":2656,"edges":3985,"status":"notFound","error":"context deadline exceeded","best_line":2656,"moves":{"extend":2652,"hkFound":2,"rotate":24941,"take":2,"window":2}}
+{"vertices":2669,"edges":6130,"status":"notFound","best_line":768,"moves":{"extend":25816,"hkFound":444,"memoSkip":4772,"restart":100,"rotate":17260,"take":10575,"window":444}}
+{"vertices":2676,"edges":4015,"status":"notFound","best_line":608,"moves":{"extend":17909,"hkFound":44,"memoSkip":590,"restart":100,"rotate":7588,"window":44}}
+{"vertices":2700,"edges":4051,"status":"notFound","best_line":392,"moves":{"extend":14591,"hkFound":23,"memoSkip":474,"restart":100,"rotate":6413,"take":1,"window":23}}
+{"vertices":2704,"edges":6208,"status":"notFound","best_line":440,"moves":{"extend":16443,"hkFound":213,"memoSkip":1444,"restart":100,"rotate":9925,"take":6635,"window":213}}
+{"vertices":2705,"edges":6209,"status":"notFound","best_line":852,"moves":{"extend":24121,"hkFound":292,"memoSkip":2687,"propagate":1,"restart":100,"rotate":12258,"take":8789,"window":292}}
+{"vertices":2724,"edges":4087,"status":"notFound","best_line":346,"moves":{"extend":16594,"hkFound":25,"memoSkip":475,"restart":100,"rotate":6618,"take":4,"window":25}}
+{"vertices":2736,"edges":4105,"status":"notFound","error":"context deadline exceeded","best_line":2734,"moves":{"extend":7526,"hkFound":6,"memoSkip":2,"restart":2,"rotate":77923,"take":4,"window":6}}
+{"vertices":334,"edges":502,"status":"notFound","best_line":326,"moves":{"extend":26835,"hkFound":386,"memoSkip":10872,"restart":100,"rotate":17032,"take":21,"window":386}}
+{"vertices":2740,"edges":4509,"status":"notFound","best_line":1541,"moves":{"extend":66329,"hkFound":830,"memoSkip":60418,"propagate":1,"restart":100,"rotate":24030,"take":2021,"window":830}}
+{"vertices":2741,"edges":9491,"status":"notFound","error":"context deadline exceeded","best_line":2131,"moves":{"extend":40163,"hkFound":592,"memoSkip":82048,"propagate":1,"restart":54,"rotate":77348,"take":12767,"window":592}}
+{"vertices":2748,"edges":4123,"status":"notFound","best_line":464,"moves":{"extend":14714,"hkFound":14,"memoSkip":268,"restart":100,"rotate":6591,"take":2,"window":14}}
+{"vertices":2750,"edges":3931,"status":"notFound","best_line":1371,"moves":{"extend":63424,"hkFound":467,"memoSkip":69424,"propagate":1,"restart":100,"rotate":7523,"window":467}}
+{"vertices":2754,"edges":4131,"status":"notFound","error":"context deadline exceeded","best_line":2359,"moves":{"extend":98121,"hkFound":1917,"memoSkip":299925,"restart":45,"rotate":49956,"window":1917}}
+{"vertices":2760,"edges":6335,"status":"notFound","best_line":1082,"moves":{"extend":35406,"hkFound":473,"memoSkip":6931,"propagate":1,"restart":100,"rotate":19656,"take":12392,"window":473}}
+{"vertices":2769,"edges":4925,"status":"notFound","best_line":1431,"moves":{"extend":61867,"hkFound":272,"memoSkip":32762,"propagate":1,"restart":100,"rotate":10153,"take":2348,"window":272}}
+{"vertices":2770,"edges":4156,"status":"notFound","error":"context deadline exceeded","best_line":2321,"moves":{"extend":129797,"hkFound":1842,"memoSkip":312218,"restart":59,"rotate":51347,"take":45,"window":1842}}
+{"vertices":2772,"edges":4159,"status":"notFound","best_line":380,"moves":{"extend":17338,"hkFound":24,"memoSkip":488,"restart":100,"rotate":6566,"take":6,"window":24}}
+{"vertices":2772,"edges":4536,"status":"notFound","best_line":1499,"moves":{"extend":88010,"memoSkip":31786,"propagate":1,"restart":100,"rotate":3172}}
+{"vertices":338,"edges":776,"status":"notFound","best_line":338,"moves":{"extend":14393,"hkFound":243,"memoSkip":1162,"restart":100,"rotate":9673,"take":3958,"window":243}}
+{"vertices":2772,"edges":4824,"status":"notFound","best_line":910,"moves":{"extend":51362,"hkFound":4,"memoSkip":34285,"propagate":1,"restart":100,"rotate":2428,"window":4}}
+{"vertices":2775,"edges":6921,"status":"notFound","error":"context deadline exceeded","best_line":2041,"moves":{"extend":13832,"hkFound":360,"memoSkip":69836,"propagate":1,"restart":8,"rotate":60035,"take":1109,"window":360}}
+{"vertices":2775,"edges":6921,"status":"notFound","error":"context deadline exceeded","best_line":2540,"moves":{"extend":13309,"hkFound":96,"memoSkip":7627,"propagate":1,"restart":5,"rotate":53998,"take":521,"window":96}}
+{"vertices":2784,"edges":4654,"status":"notFound","best_line":830,"moves":{"extend":41481,"hkFound":26,"memoSkip":29913,"propagate":1,"restart":100,"rotate":2613,"window":26}}
+{"vertices":2784,"edges":4666,"status":"notFound","best_line":568,"moves":{"extend":31065,"hkFound":7,"memoSkip":18886,"propagate":1,"restart":100,"rotate":1610,"window":7}}
+{"vertices":2791,"edges":5496,"status":"notFound","best_line":931,"moves":{"extend":39016,"hkFound":146,"memoSkip":24953,"propagate":1,"restart":100,"rotate":6297,"take":6494,"window":146}}
+{"vertices":2796,"edges":4195,"status":"notFound","best_line":242,"moves":{"extend":13763,"hkFound":16,"memoSkip":340,"restart":100,"rotate":6051,"window":16}}
+{"vertices":2815,"edges":6461,"status":"notFound","best_line":904,"moves":{"extend":33491,"hkFound":383,"memoSkip":7206,"propagate":1,"restart":100,"rotate":16312,"take":13646,"window":383}}
+{"vertices":2816,"edges":4225,"status":"notFound","error":"context deadline exceeded","best_line":2816,"moves":{"extend":4804,"restart":1,"rotate":33040,"take":1}}
+{"vertices":2820,"edges":4231,"status":"notFound","best_line":304,"moves":{"extend":14514,"hkFound":16,"memoSkip":286,"restart":100,"rotate":6336,"window":16}}
+{"vertices":342,"edges":513,"status":"notFound","best_line":329,"moves":{"extend":28405,"hkFound":290,"memoSkip":6344,"restart":100,"rotate":15662,"window":290}}
+{"vertices":2841,"edges":9841,"status":"notFound","error":"context deadline exceeded","best_line":1936,"moves":{"extend":39281,"hkFound":442,"memoSkip":30207,"propagate":1,"restart":44,"rotate":78166,"take":10636,"window":442}}
+{"vertices":2844,"edges":4267,"status":"notFound","best_line":390,"moves":{"extend":17426,"hkFound":36,"memoSkip":589,"restart":100,"rotate":7189,"window":36}}
+{"vertices":2850,"edges":4275,"status":"notFound","error":"context deadline exceeded","best_line":2501,"moves":{"extend":74338,"hkFound":1434,"memoSkip":213954,"restart":33,"rotate":43947,"window":1434}}
+{"vertices":2859,"edges":5142,"status":"notFound","best_line":1097,"moves":{"extend":55353,"hkFound":366,"memoSkip":74403,"propagate":1,"restart":100,"rotate":7906,"take":1885,"window":366}}
+{"vertices":2868,"edges":4303,"status":"notFound","best_line":368,"moves":{"extend":16187,"hkFound":33,"memoSkip":430,"restart":100,"rotate":7171,"take":5,"window":33}}
+{"vertices":2873,"edges":6596,"status":"notFound","best_line":614,"moves":{"extend":18407,"hkFound":199,"memoSkip":2037,"restart":100,"rotate":10247,"take":6398,"window":199}}
+{"vertices":2892,"edges":4339,"status":"notFound","best_line":424,"moves":{"extend":14140,"hkFound":10,"memoSkip":299,"restart":100,"rotate":5674,"window":10}}
+{"vertices":2896,"edges":4345,"status":"notFound","error":"context deadline exceeded","best_line":2896,"moves":{"extend":2896,"rotate":16130}}
+{"vertices":2907,"edges":4994,"status":"notFound","best_line":656,"moves":{"extend":30730,"hkFound":10,"memoSkip":27499,"propagate":1,"restart":100,"rotate":1403,"window":10}}
+{"vertices":2910,"edges":4626,"status":"notFound","best_line":732,"moves":{"extend":29929,"hkFound":122,"memoSkip":11601,"propagate":1,"restart":100,"rotate":4612,"take":3206,"window":122}}
+{"vertices":90,"edges":135,"status":"found","closed_by":"closeRotations","best_line":90,"moves":{"closeRotations":1,"extend":893,"hkFound":7,"memoSkip":75,"restart":10,"rotate":753,"window":7}}
+{"vertices":348,"edges":523,"status":"notFound","best_line":312,"moves":{"extend":16949,"hkFound":10,"memoSkip":645,"restart":100,"rotate":7183,"take":34,"window":10}}
+{"vertices":2915,"edges":7271,"status":"notFound","error":"context deadline exceeded","best_line":2711,"moves":{"extend":20559,"hkFound":100,"memoSkip":15715,"propagate":1,"restart":8,"rotate":48985,"take":830,"window":100}}
+{"vertices":2916,"edges":4375,"status":"notFound","best_line":440,"moves":{"extend":16648,"hkFound":16,"memoSkip":364,"restart":100,"rotate":7506,"take":4,"window":16}}
+{"vertices":2934,"edges":4401,"status":"notFound","error":"context deadline exceeded","best_line":2551,"moves":{"extend":91355,"hkFound":1518,"memoSkip":233892,"restart":40,"rotate":45083,"window":1518}}
+{"vertices":2939,"edges":7331,"status":"notFound","error":"context deadline exceeded","best_line":2933,"moves":{"extend":13757,"hkFound":138,"memoSkip":12938,"propagate":1,"restart":5,"rotate":50914,"take":845,"window":138}}
+{"vertices":2940,"edges":4411,"status":"notFound","best_line":516,"moves":{"extend":20980,"hkFound":20,"memoSkip":588,"restart":100,"rotate":7740,"take":3,"window":20}}
+{"vertices":2961,"edges":10261,"status":"notFound","error":"context deadline exceeded","best_line":2169,"moves":{"extend":65110,"hkFound":560,"memoSkip":30830,"propagate":1,"restart":94,"rotate":94764,"take":17278,"window":560}}
+{"vertices":2964,"edges":4447,"status":"notFound","best_line":618,"moves":{"extend":19250,"hkFound":25,"memoSkip":395,"restart":100,"rotate":7871,"window":25}}
+{"vertices":2976,"edges":4465,"status":"notFound","error":"context deadline exceeded","best_line":2976,"moves":{"extend":2976,"rotate":23241}}
+{"vertices":2982,"edges":5021,"status":"notFound","best_line":609,"moves":{"extend":36357,"hkFound":8,"memoSkip":22272,"propagate":1,"restart":100,"rotate":1730,"window":8}}
+{"vertices":2982,"edges":5013,"status":"notFound","best_line":1046,"moves":{"extend":58334,"hkFound":32,"memoSkip":44425,"propagate":1,"restart":100,"rotate":2614,"window":32}}
+{"vertices":354,"edges":531,"status":"notFound","best_line":351,"moves":{"extend":30717,"hkFound":310,"memoSkip":6353,"restart":100,"rotate":14917,"window":310}}
+{"vertices":2987,"edges":7451,"status":"notFound","error":"context deadline exceeded","best_line":2765,"moves":{"extend":19367,"hkFound":575,"memoSkip":78705,"propagate":1,"restart":8,"rotate":51429,"take":896,"window":575}}
+{"vertices":2988,"edges":4483,"status":"notFound","best_line":394,"moves":{"extend":15290,"hkFound":22,"memoSkip":478,"restart":100,"rotate":6520,"window":22}}
+{"vertices":2992,"edges":6872,"status":"notFound","best_line":627,"moves":{"extend":26592,"hkFound":346,"memoSkip":4620,"restart":100,"rotate":14280,"take":11491,"window":346}}
+{"vertices":2994,"edges":5313,"status":"notFound","best_line":1505,"moves":{"extend":59097,"hkFound":11,"memoSkip":35233,"propagate":1,"restart":100,"rotate":2387,"window":11}}
+{"vertices":3012,"edges":4519,"status":"notFound","best_line":440,"moves":{"extend":17265,"hkFound":19,"memoSkip":419,"restart":100,"rotate":6634,"take":5,"window":19}}
+{"vertices":3036,"edges":4555,"status":"notFound","best_line":438,"moves":{"extend":16611,"hkFound":26,"memoSkip":466,"restart":100,"rotate":6904,"window":26}}
+{"vertices":3042,"edges":6984,"status":"notFound","best_line":727,"moves":{"extend":19375,"hkFound":238,"memoSkip":1889,"restart":100,"rotate":11540,"take":7555,"window":238}}
+{"vertices":3042,"edges":4563,"status":"notFound","error":"context deadline exceeded","best_line":2573,"moves":{"extend":94610,"hkFound":1498,"memoSkip":268645,"restart":40,"rotate":44669,"window":1498}}
+{"vertices":3046,"edges":4570,"status":"notFound","error":"context deadline exceeded","best_line":2619,"moves":{"extend":70974,"hkFound":1393,"memoSkip":234054,"restart":29,"rotate":39095,"window":1393}}
+{"vertices":3054,"edges":5272,"status":"notFound","best_line":767,"moves":{"extend":37171,"hkFound":12,"memoSkip":23085,"propagate":1,"restart":100,"rotate":1895,"window":12}}
+{"vertices":358,"edges":538,"status":"notFound","best_line":339,"moves":{"extend":30283,"hkFound":338,"memoSkip":9059,"restart":100,"rotate":14600,"take":54,"window":338}}
+{"vertices":3055,"edges":7009,"status":"notFound","best_line":1036,"moves":{"extend":29534,"hkFound":366,"memoSkip":6703,"propagate":1,"restart":100,"rotate":15081,"take":11748,"window":366}}
+{"vertices":3056,"edges":4585,"status":"notFound","error":"context deadline exceeded","best_line":3056,"moves":{"extend":3054,"hkFound":1,"rotate":49592,"window":1}}
+{"vertices":3060,"edges":4591,"status":"notFound","best_line":340,"moves":{"extend":17088,"hkFound":8,"memoSkip":371,"restart":100,"rotate":6721,"take":2,"window":8}}
+{"vertices":3061,"edges":10611,"status":"notFound","error":"context deadline exceeded","best_line":2544,"moves":{"extend":15651,"hkFound":350,"memoSkip":40205,"propagate":1,"restart":10,"rotate":54797,"take":3538,"window":350}}
+{"vertices":3084,"edges":4627,"status":"notFound","best_line":394,"moves":{"extend":16332,"hkFound":20,"memoSkip":376,"restart":100,"rotate":6506,"window":20}}
+{"vertices":3084,"edges":5159,"status":"notFound","best_line":1137,"moves":{"extend":63808,"hkFound":5,"memoSkip":33903,"propagate":1,"restart":100,"rotate":3057,"window":5}}
+{"vertices":3108,"edges":4663,"status":"notFound","best_line":436,"moves":{"extend":15434,"hkFound":20,"memoSkip":400,"restart":100,"rotate":5962,"window":20}}
+{"vertices":3121,"edges":10821,"status":"notFound","error":"context deadline exceeded","best_line":2087,"moves":{"extend":61014,"hkFound":434,"memoSkip":34697,"propagate":1,"restart":95,"rotate":98800,"take":13162,"window":434}}
+{"vertices":3127,"edges":7801,"status":"notFound","error":"context deadline exceeded","best_line":2941,"moves":{"extend":20946,"hkFound":247,"memoSkip":46808,"propagate":1,"restart":9,"rotate":50075,"take":1265,"window":247}}
+{"vertices":3132,"edges":4699,"status":"notFound","best_line":420,"moves":{"extend":17047,"hkFound":19,"memoSkip":322,"restart":100,"rotate":7380,"window":19}}
+{"vertices":366,"edges":549,"status":"notFound","best_line":344,"moves":{"extend":30798,"hkFound":262,"memoSkip":7379,"restart":100,"rotate":17533,"window":262}}
+{"vertices":3136,"edges":4705,"status":"notFound","error":"context deadline exceeded","best_line":3136,"moves":{"extend":3135,"rotate":15780,"take":1}}
+{"vertices":3155,"edges":7871,"status":"notFound","error":"context deadline exceeded","best_line":3070,"moves":{"extend":19643,"hkFound":156,"memoSkip":17496,"propagate":1,"restart":7,"rotate":51185,"take":863,"window":156}}
+{"vertices":3156,"edges":4735,"status":"notFound","best_line":340,"moves":{"extend":15569,"hkFound":12,"memoSkip":343,"restart":100,"rotate":6117,"take":1,"window":12}}
+{"vertices":3166,"edges":5970,"status":"notFound","best_line":491,"moves":{"extend":23131,"hkFound":40,"memoSkip":20818,"propagate":1,"restart":100,"rotate":3126,"take":1670,"window":40}}
+{"vertices":3178,"edges":5242,"status":"notFound","best_line":685,"moves":{"extend":22901,"hkFound":75,"memoSkip":7971,"propagate":1,"restart":100,"rotate":3375,"take":2029,"window":75}}
+{"vertices":3179,"edges":7931,"status":"notFound","error":"context deadline exceeded","best_line":2593,"moves":{"extend":15498,"hkFound":325,"memoSkip":71918,"propagate":1,"restart":6,"rotate":45289,"take":931,"window":325}}
+{"vertices":3180,"edges":5400,"status":"notFound","best_line":836,"moves":{"extend":41717,"hkFound":18,"memoSkip":30937,"propagate":1,"restart":100,"rotate":2265,"window":18}}
+{"vertices":3180,"edges":5392,"status":"notFound","best_line":683,"moves":{"extend":37367,"hkFound":12,"memoSkip":32995,"propagate":1,"restart":100,"rotate":1375,"window":12}}
+{"vertices":3180,"edges":4771,"status":"notFound","best_line":408,"moves":{"extend":17155,"hkFound":14,"memoSkip":447,"restart":100,"rotate":6052,"take":3,"window":14}}
+{"vertices":3180,"edges":5009,"status":"notFound","best_line":1355,"moves":{"extend":60648,"hkFound":135,"memoSkip":55564,"propagate":1,"restart":100,"rotate":2750,"window":135}}
+{"vertices":372,"edges":559,"status":"notFound","best_line":252,"moves":{"extend":13160,"hkFound":50,"memoSkip":1059,"restart":100,"rotate":6890,"window":50}}
+{"vertices":3181,"edges":11031,"status":"notFound","error":"context deadline exceeded","best_line":1691,"moves":{"extend":44262,"hkFound":446,"memoSkip":37974,"propagate":1,"restart":64,"rotate":82640,"take":13781,"window":446}}
+{"vertices":3201,"edges":11101,"status":"notFound","error":"context deadline exceeded","best_line":2051,"moves":{"extend":32316,"hkFound":440,"memoSkip":47268,"propagate":1,"restart":42,"rotate":76581,"take":9561,"window":440}}
+{"vertices":3204,"edges":4807,"status":"notFound","best_line":458,"moves":{"extend":15902,"hkFound":36,"memoSkip":408,"restart":100,"rotate":7083,"window":36}}
+{"vertices":3211,"edges":7372,"status":"notFound","best_line":561,"moves":{"extend":16695,"hkFound":176,"memoSkip":1533,"restart":100,"rotate":8800,"take":6729,"window":176}}
+{"vertices":3211,"edges":8011,"status":"notFound","error":"context deadline exceeded","best_line":2680,"moves":{"extend":13190,"hkFound":111,"memoSkip":24084,"propagate":1,"restart":6,"rotate":50230,"take":732,"window":111}}
+{"vertices":3214,"edges":5561,"status":"notFound","best_line":1710,"moves":{"extend":71020,"hkFound":607,"memoSkip":172939,"propagate":1,"restart":100,"rotate":8349,"take":678,"window":607}}
+{"vertices":3216,"edges":4825,"status":"notFound","error":"context deadline exceeded","best_line":3216,"moves":{"extend":3216,"rotate":32277}}
+{"vertices":3228,"edges":4843,"status":"notFound","best_line":370,"moves":{"extend":17348,"hkFound":25,"memoSkip":483,"restart":100,"rotate":7185,"window":25}}
+{"vertices":3239,"edges":8081,"status":"notFound","error":"context deadline exceeded","best_line":3028,"moves":{"extend":13251,"hkFound":181,"memoSkip":29117,"propagate":1,"restart":5,"rotate":45918,"take":1005,"window":181}}
+{"vertices":3240,"edges":4636,"status":"notFound","best_line":1448,"moves":{"extend":64896,"hkFound":570,"memoSkip":80834,"propagate":1,"restart":100,"rotate":8035,"window":570}}
+{"vertices":378,"edges":567,"status":"notFound","best_line":373,"moves":{"extend":31859,"hkFound":387,"memoSkip":9570,"restart":100,"rotate":15391,"window":387}}
+{"vertices":3240,"edges":5535,"status":"notFound","best_line":1306,"moves":{"extend":76481,"hkFound":43,"memoSkip":58150,"propagate":1,"restart":100,"rotate":3843,"window":43}}
+{"vertices":3241,"edges":11241,"status":"notFound","error":"context deadline exceeded","best_line":2422,"moves":{"extend":34654,"hkFound":462,"memoSkip":28104,"propagate":1,"restart":44,"rotate":70229,"take":11955,"window":462}}
+{"vertices":3252,"edges":4879,"status":"notFound","best_line":444,"moves":{"extend":17914,"hkFound":29,"memoSkip":456,"restart":100,"rotate":7075,"window":29}}
+{"vertices":3260,"edges":5081,"status":"notFound","best_line":2248,"moves":{"extend":104151,"hkFound":1162,"memoSkip":304799,"propagate":1,"restart":100,"rotate":23575,"take":12,"window":1162}}
+{"vertices":3261,"edges":11311,"status":"notFound","error":"context deadline exceeded","best_line":3008,"moves":{"extend":18661,"hkFound":467,"memoSkip":26866,"propagate":1,"restart":17,"rotate":57599,"take":4794,"window":467}}
+{"vertices":3273,"edges":5613,"status":"notFound","best_line":818,"moves":{"extend":32203,"hkFound":208,"memoSkip":54246,"propagate":1,"restart":100,"rotate":6279,"take":614,"window":208}}
+{"vertices":3274,"edges":4912,"status":"notFound","error":"context deadline exceeded","best_line":2936,"moves":{"extend":81530,"hkFound":1362,"memoSkip":217836,"restart":30,"rotate":39292,"take":18,"window":1362}}
+{"vertices":3276,"edges":4915,"status":"notFound","best_line":320,"moves":{"extend":15438,"hkFound":17,"memoSkip":416,"restart":100,"rotate":6828,"window":17}}
+{"vertices":3296,"edges":4945,"status":"notFound","error":"context deadline exceeded","best_line":3296,"moves":{"extend":3289,"hkFound":1,"rotate":29783,"take":1,"window":1}}
+{"vertices":3300,"edges":4951,"status":"notFound","best_line":334,"moves":{"extend":16558,"hkFound":16,"memoSkip":484,"restart":100,"rotate":6745,"take":2,"window":16}}
+{"vertices":382,"edges":574,"status":"notFound","best_line":366,"moves":{"extend":32857,"hkFound":560,"memoSkip":8459,"restart":100,"rotate":22719,"take":88,"window":560}}
+{"vertices":3311,"edges":14361,"status":"notFound","error":"context deadline exceeded","best_line":1564,"moves":{"extend":42499,"hkFound":477,"memoSkip":50180,"propagate":1,"restart":96,"rotate":61913,"take":28045,"window":477}}
+{"vertices":3311,"edges":14361,"status":"notFound","best_line":1660,"moves":{"extend":34477,"hkFound":281,"memoSkip":30439,"propagate":1,"restart":100,"rotate":41693,"take":25854,"window":281}}
+{"vertices":3311,"edges":14361,"status":"notFound","best_line":1941,"moves":{"extend":35480,"hkFound":256,"memoSkip":19694,"propagate":1,"restart":100,"rotate":42035,"take":18085,"window":256}}
+{"vertices":3315,"edges":7614,"status":"notFound","best_line":998,"moves":{"extend":29106,"hkFound":457,"memoSkip":14165,"restart":100,"rotate":16451,"take":15557,"window":457}}
+{"vertices":3320,"edges":5988,"status":"notFound","best_line":799,"moves":{"extend":42277,"hkFound":235,"memoSkip":32668,"propagate":1,"restart":100,"rotate":7679,"take":1757,"window":235}}
+{"vertices":3321,"edges":11521,"status":"notFound","error":"context deadline exceeded","best_line":2137,"moves":{"extend":25654,"hkFound":395,"memoSkip":42972,"propagate":1,"restart":31,"rotate":71045,"take":6617,"window":395}}
+{"vertices":3322,"edges":6106,"status":"notFound","best_line":1275,"moves":{"extend":52909,"hkFound":119,"memoSkip":25377,"propagate":1,"restart":100,"rotate":5576,"take":2907,"window":119}}
+{"vertices":3323,"edges":7625,"status":"notFound","best_line":1055,"moves":{"extend":32320,"hkFound":410,"memoSkip":7782,"propagate":1,"restart":100,"rotate":19866,"take":13944,"window":410}}
+{"vertices":3324,"edges":4987,"status":"notFound","best_line":380,"moves":{"extend":16260,"hkFound":24,"memoSkip":378,"restart":100,"rotate":7247,"take":7,"window":24}}
+{"vertices":3327,"edges":8301,"status":"notFound","error":"context deadline exceeded","best_line":3313,"moves":{"extend":11786,"hkFound":101,"memoSkip":11216,"propagate":1,"restart":4,"rotate":45681,"take":1315,"window":101}}
+{"vertices":390,"edges":585,"status":"notFound","best_line":369,"moves":{"extend":32512,"hkFound":312,"memoSkip":7933,"restart":100,"rotate":18033,"window":312}}
+{"vertices":3329,"edges":6844,"status":"notFound","best_line":1888,"moves":{"extend":71754,"hkFound":255,"memoSkip":65219,"propagate":1,"restart":100,"rotate":8915,"take":2663,"window":255}}
+{"vertices":3336,"edges":11191,"status":"notFound","best_line":1562,"moves":{"extend":45632,"hkFound":512,"memoSkip":170133,"propagate":1,"restart":100,"rotate":40354,"take":19471,"window":512}}
+{"vertices":3348,"edges":5023,"status":"notFound","best_line":432,"moves":{"extend":15533,"hkFound":22,"memoSkip":336,"restart":100,"rotate":6508,"take":1,"window":22}}
+{"vertices":3354,"edges":5760,"status":"notFound","best_line":1809,"moves":{"extend":67868,"hkFound":679,"memoSkip":113602,"propagate":1,"restart":100,"rotate":22220,"take":1552,"window":679}}
+{"vertices":3365,"edges":6344,"status":"notFound","best_line":699,"moves":{"extend":38384,"hkFound":77,"memoSkip":27763,"propagate":1,"restart":100,"rotate":4474,"take":1881,"window":77}}
+{"vertices":3372,"edges":6583,"status":"notFound","best_line":1093,"moves":{"extend":58434,"hkFound":96,"memoSkip":45497,"propagate":1,"restart":100,"rotate":5011,"take":1956,"window":96}}
+{"vertices":3372,"edges":5059,"status":"notFound","best_line":492,"moves":{"extend":17792,"hkFound":16,"memoSkip":465,"restart":100,"rotate":6902,"window":16}}
+{"vertices":3376,"edges":5065,"status":"notFound","error":"context deadline exceeded","best_line":3375,"moves":{"extend":6707,"hkFound":8,"memoSkip":4,"restart":1,"rotate":78377,"take":1,"window":8}}
+{"vertices":3378,"edges":5771,"status":"notFound","best_line":586,"moves":{"extend":39905,"hkFound":3,"memoSkip":27435,"propagate":1,"restart":100,"rotate":1532,"window":3}}
+{"vertices":3378,"edges":5771,"status":"notFound","best_line":713,"moves":{"extend":32252,"hkFound":3,"memoSkip":18874,"propagate":1,"restart":100,"rotate":1689,"window":3}}
+{"vertices":396,"edges":595,"status":"notFound","best_line":253,"moves":{"extend":14016,"hkFound":14,"memoSkip":619,"restart":100,"rotate":5254,"take":23,"window":14}}
+{"vertices":3380,"edges":7760,"status":"notFound","best_line":498,"moves":{"extend":15954,"hkFound":176,"memoSkip":1451,"restart":100,"rotate":9042,"take":5532,"window":176}}
+{"vertices":3390,"edges":5085,"status":"notFound","error":"context deadline exceeded","best_line":2908,"moves":{"extend":85654,"hkFound":1433,"memoSkip":263440,"restart":32,"rotate":38299,"window":1433}}
+{"vertices":3396,"edges":5095,"status":"notFound","best_line":346,"moves":{"extend":17038,"hkFound":37,"memoSkip":548,"restart":100,"rotate":7038,"take":5,"window":37}}
+{"vertices":3399,"edges":8481,"status":"notFound","error":"context deadline exceeded","best_line":2923,"moves":{"extend":12560,"hkFound":319,"memoSkip":70371,"propagate":1,"restart":5,"rotate":43141,"take":342,"window":319}}
+{"vertices":3411,"edges":14811,"status":"notFound","best_line":1154,"moves":{"extend":36707,"hkFound":272,"memoSkip":16816,"propagate":1,"restart":100,"rotate":50011,"take":24344,"window":272}}
+{"vertices":3411,"edges":14811,"status":"notFound","best_line":1349,"moves":{"extend":44588,"hkFound":352,"memoSkip":12010,"propagate":1,"restart":100,"rotate":56125,"take":27710,"window":352}}
+{"vertices":3420,"edges":5131,"status":"notFound","best_line":320,"moves":{"extend":15150,"hkFound":18,"memoSkip":316,"restart":100,"rotate":6483,"window":18}}
+{"vertices":3420,"edges":11196,"status":"notFound","best_line":766,"moves":{"extend":24805,"hkFound":284,"memoSkip":11177,"restart":100,"rotate":21571,"take":14723,"window":284}}
+{"vertices":3424,"edges":5515,"status":"notFound","best_line":1254,"moves":{"extend":59705,"hkFound":189,"memoSkip":49934,"propagate":1,"restart":100,"rotate":4163,"window":189}}
+{"vertices":3427,"edges":5995,"status":"notFound","best_line":1657,"moves":{"extend":79374,"hkFound":766,"memoSkip":178266,"propagate":1,"restart":100,"rotate":11691,"take":1800,"window":766}}
+{"vertices":400,"edges":40001,"status":"found","closed_by":"propagate","best_line":0,"moves":{"propagate":1}}
+{"vertices":3428,"edges":5684,"status":"notFound","error":"context deadline exceeded","best_line":2052,"moves":{"extend":7595,"hkFound":2076,"memoSkip":203557,"propagate":1,"restart":9,"rotate":58653,"take":130,"window":2076}}
+{"vertices":3439,"edges":8581,"status":"notFound","error":"context deadline exceeded","best_line":3363,"moves":{"extend":9484,"hkFound":113,"memoSkip":14921,"propagate":1,"restart":3,"rotate":42195,"take":574,"window":113}}
+{"vertices":3440,"edges":4928,"status":"notFound","best_line":1496,"moves":{"extend":80143,"hkFound":702,"memoSkip":90959,"propagate":1,"restart":100,"rotate":12378,"window":702}}
+{"vertices":3441,"edges":5934,"status":"notFound","best_line":855,"moves":{"extend":50551,"hkFound":8,"memoSkip":44884,"propagate":1,"restart":100,"rotate":2300,"window":8}}
+{"vertices":3444,"edges":5167,"status":"notFound","best_line":316,"moves":{"extend":15033,"hkFound":20,"memoSkip":323,"restart":100,"rotate":6408,"take":1,"window":20}}
+{"vertices":3447,"edges":6392,"status":"notFound","best_line":1438,"moves":{"extend":48082,"hkFound":299,"memoSkip":51004,"propagate":1,"restart":100,"rotate":11701,"take":10092,"window":299}}
+{"vertices":3447,"edges":8601,"status":"notFound","error":"context deadline exceeded","best_line":2529,"moves":{"extend":11721,"hkFound":154,"memoSkip":58555,"propagate":1,"restart":5,"rotate":41953,"take":598,"window":154}}
+{"vertices":3456,"edges":5185,"status":"notFound","error":"context deadline exceeded","best_line":3456,"moves":{"extend":3453,"hkFound":1,"rotate":25245,"take":1,"window":1}}
+{"vertices":3461,"edges":7230,"status":"notFound","best_line":1336,"moves":{"extend":59085,"hkFound":218,"memoSkip":42150,"propagate":1,"restart":100,"rotate":7919,"take":3395,"window":218}}
+{"vertices":3464,"edges":6572,"status":"notFound","best_line":873,"moves":{"extend":38819,"hkFound":81,"memoSkip":21482,"propagate":1,"restart":100,"rotate":4442,"take":1731,"window":81}}
+{"vertices":94,"edges":142,"status":"found","closed_by":"closeWindow","best_line":94,"moves":{"closeWindow":1,"extend":266,"hkFound":4,"restart":2,"rotate":155,"window":3}}
+{"vertices":402,"edges":603,"status":"notFound","best_line":384,"moves":{"extend":31850,"hkFound":504,"memoSkip":10018,"restart":100,"rotate":16357,"window":504}}
+{"vertices":3468,"edges":5203,"status":"notFound","best_line":434,"moves":{"extend":20356,"hkFound":30,"memoSkip":587,"restart":100,"rotate":7839,"window":30}}
+{"vertices":3468,"edges":6074,"status":"notFound","best_line":797,"moves":{"extend":40296,"hkFound":33,"memoSkip":29522,"propagate":1,"restart":100,"rotate":1643,"window":33}}
+{"vertices":3478,"edges":5218,"status":"notFound","error":"context deadline exceeded","best_line":3064,"moves":{"extend":89489,"hkFound":1220,"memoSkip":214895,"restart":32,"rotate":35325,"window":1220}}
+{"vertices":3481,"edges":12081,"status":"notFound","error":"context deadline exceeded","best_line":2210,"moves":{"extend":40884,"hkFound":522,"memoSkip":45166,"propagate":1,"restart":52,"rotate":80541,"take":9787,"window":522}}
+{"vertices":3486,"edges":11756,"status":"notFound","best_line":1330,"moves":{"extend":36703,"hkFound":532,"memoSkip":300060,"propagate":1,"restart":100,"rotate":36726,"take":20203,"window":532}}
+{"vertices":3492,"edges":5239,"status":"notFound","best_line":352,"moves":{"extend":15698,"hkFound":31,"memoSkip":406,"restart":100,"rotate":6781,"take":6,"window":31}}
+{"vertices":3499,"edges":6401,"status":"notFound","best_line":732,"moves":{"extend":39739,"hkFound":92,"memoSkip":33110,"propagate":1,"restart":100,"rotate":4253,"take":2037,"window":92}}
+{"vertices":3501,"edges":5942,"status":"notFound","best_line":840,"moves":{"extend":47922,"hkFound":67,"memoSkip":66164,"propagate":1,"restart":100,"rotate":2008,"window":67}}
+{"vertices":3503,"edges":8741,"status":"notFound","error":"context deadline exceeded","best_line":3168,"moves":{"extend":21758,"hkFound":173,"memoSkip":43058,"propagate":1,"restart":9,"rotate":49671,"take":2095,"window":173}}
+{"vertices":3506,"edges":5451,"status":"notFound","best_line":1889,"moves":{"extend":78569,"hkFound":693,"memoSkip":79402,"propagate":1,"restart":100,"rotate":24456,"take":36,"window":693}}
+{"vertices":406,"edges":610,"status":"notFound","best_line":387,"moves":{"extend":33312,"hkFound":284,"memoSkip":8582,"restart":100,"rotate":17188,"take":52,"window":284}}
+{"vertices":3507,"edges":5855,"status":"notFound","error":"context deadline exceeded","best_line":2188,"moves":{"extend":16309,"hkFound":471,"memoSkip":49018,"propagate":1,"restart":14,"rotate":81054,"take":912,"window":471}}
+{"vertices":3507,"edges":8751,"status":"notFound","error":"context deadline exceeded","best_line":3335,"moves":{"extend":8036,"hkFound":105,"memoSkip":9587,"propagate":1,"restart":2,"rotate":40936,"take":461,"window":105}}
+{"vertices":3511,"edges":15261,"status":"notFound","error":"context deadline exceeded","best_line":2064,"moves":{"extend":36191,"hkFound":405,"memoSkip":45192,"propagate":1,"restart":67,"rotate":50186,"take":21512,"window":405}}
+{"vertices":3511,"edges":15261,"status":"notFound","best_line":1670,"moves":{"extend":41458,"hkFound":338,"memoSkip":20911,"propagate":1,"restart":100,"rotate":50531,"take":24130,"window":338}}
+{"vertices":3511,"edges":15261,"status":"notFound","best_line":1393,"moves":{"extend":36956,"hkFound":419,"memoSkip":18120,"propagate":1,"restart":100,"rotate":45037,"take":29543,"window":419}}
+{"vertices":3511,"edges":15261,"status":"notFound","best_line":1067,"moves":{"extend":32732,"hkFound":271,"memoSkip":6729,"propagate":1,"restart":100,"rotate":40201,"take":20687,"window":271}}
+{"vertices":3514,"edges":5732,"status":"notFound","best_line":965,"moves":{"extend":44267,"hkFound":141,"memoSkip":15894,"propagate":1,"restart":100,"rotate":5332,"window":141}}
+{"vertices":3516,"edges":5275,"status":"notFound","best_line":408,"moves":{"extend":15972,"hkFound":31,"memoSkip":457,"restart":100,"rotate":6565,"window":31}}
+{"vertices":3519,"edges":5812,"status":"notFound","error":"context deadline exceeded","best_line":1564,"moves":{"extend":2064,"hkFound":116,"memoSkip":6005,"propagate":1,"restart":4,"rotate":81883,"take":110,"window":116}}
+{"vertices":3534,"edges":5301,"status":"notFound","error":"context deadline exceeded","best_line":3083,"moves":{"extend":67730,"hkFound":1075,"memoSkip":197312,"restart":23,"rotate":33509,"window":1075}}
+{"vertices":408,"edges":936,"status":"notFound","best_line":407,"moves":{"extend":18965,"hkFound":267,"memoSkip":1640,"restart":100,"rotate":11778,"take":7120,"window":267}}
+{"vertices":3536,"edges":5305,"status":"notFound","error":"context deadline exceeded","best_line":3536,"moves":{"extend":3531,"hkFound":1,"rotate":39331,"take":1,"window":1}}
+{"vertices":3540,"edges":5311,"status":"notFound","best_line":368,"moves":{"extend":14968,"hkFound":20,"memoSkip":358,"restart":100,"rotate":6321,"take":8,"window":20}}
+{"vertices":3541,"edges":12291,"status":"notFound","error":"context deadline exceeded","best_line":2265,"moves":{"extend":37203,"hkFound":374,"memoSkip":27762,"propagate":1,"restart":54,"rotate":69179,"take":13963,"window":374}}
+{"vertices":3546,"edges":8139,"status":"notFound","best_line":892,"moves":{"extend":30285,"hkFound":308,"memoSkip":6951,"propagate":1,"restart":100,"rotate":14943,"take":12340,"window":308}}
+{"vertices":3549,"edges":6376,"status":"notFound","best_line":1011,"moves":{"extend":47067,"hkFound":161,"memoSkip":41459,"propagate":1,"restart":100,"rotate":7308,"take":2965,"window":161}}
+{"vertices":3549,"edges":8148,"status":"notFound","best_line":439,"moves":{"extend":17691,"hkFound":240,"memoSkip":1031,"restart":100,"rotate":10862,"take":6870,"window":240}}
+{"vertices":3552,"edges":6337,"status":"notFound","best_line":1373,"moves":{"extend":60928,"hkFound":459,"memoSkip":94365,"propagate":1,"restart":100,"rotate":9745,"take":952,"window":459}}
+{"vertices":3564,"edges":5347,"status":"notFound","best_line":504,"moves":{"extend":15264,"hkFound":16,"memoSkip":304,"restart":100,"rotate":6819,"take":4,"window":16}}
+{"vertices":3576,"edges":6142,"status":"notFound","best_line":810,"moves":{"extend":35744,"hkFound":4,"memoSkip":25103,"propagate":1,"restart":100,"rotate":1479,"window":4}}
+{"vertices":3576,"edges":6134,"status":"notFound","best_line":1038,"moves":{"extend":50138,"hkFound":12,"memoSkip":37440,"propagate":1,"restart":100,"rotate":2681,"window":12}}
+{"vertices":414,"edges":621,"status":"notFound","best_line":408,"moves":{"extend":35362,"hkFound":376,"memoSkip":8866,"restart":100,"rotate":20247,"window":376}}
+{"vertices":3582,"edges":5373,"status":"notFound","error":"context deadline exceeded","best_line":3216,"moves":{"extend":65977,"hkFound":1354,"memoSkip":227757,"restart":22,"rotate":32208,"window":1354}}
+{"vertices":3588,"edges":5383,"status":"notFound","best_line":410,"moves":{"extend":17744,"hkFound":15,"memoSkip":388,"restart":100,"rotate":6754,"window":15}}
+{"vertices":3591,"edges":6516,"status":"notFound","best_line":1615,"moves":{"extend":79887,"hkFound":22,"memoSkip":45073,"propagate":1,"restart":100,"rotate":3390,"window":22}}
+{"vertices":3596,"edges":5668,"status":"notFound","best_line":1652,"moves":{"extend":77474,"hkFound":996,"memoSkip":186501,"propagate":1,"restart":100,"rotate":25635,"take":2,"window":996}}
+{"vertices":3607,"edges":9001,"status":"notFound","error":"context deadline exceeded","best_line":3338,"moves":{"extend":16630,"hkFound":96,"memoSkip":14607,"propagate":1,"restart":5,"rotate":44872,"take":710,"window":96}}
+{"vertices":3611,"edges":15711,"status":"notFound","best_line":1666,"moves":{"extend":34474,"hkFound":378,"memoSkip":16426,"propagate":1,"restart":100,"rotate":51759,"take":24818,"window":378}}
+{"vertices":3612,"edges":5419,"status":"notFound","best_line":486,"moves":{"extend":17876,"hkFound":20,"memoSkip":503,"restart":100,"rotate":7332,"take":2,"window":20}}
+{"vertices":3616,"edges":5425,"status":"notFound","error":"context deadline exceeded","best_line":3616,"moves":{"extend":3616,"rotate":34200}}
+{"vertices":3631,"edges":9061,"status":"notFound","error":"context deadline exceeded","best_line":3246,"moves":{"extend":12177,"hkFound":54,"memoSkip":9918,"propagate":1,"restart":4,"rotate":38459,"take":638,"window":54}}
+{"vertices":3636,"edges":5455,"status":"notFound","best_line":486,"moves":{"extend":17600,"hkFound":24,"memoSkip":392,"restart":100,"rotate":7149,"take":1,"window":24}}
+{"vertices":416,"edges":625,"status":"found","closed_by":"closeRotations","best_line":416,"moves":{"closeRotations":1,"extend":9527,"hkFound":5,"memoSkip":1914,"restart":22,"rotate":25003,"take":17,"window":5}}
+{"vertices":3638,"edges":8356,"status":"notFound","best_line":967,"moves":{"extend":29243,"hkFound":376,"memoSkip":8067,"restart":100,"rotate":14699,"take":11160,"window":376}}
+{"vertices":3641,"edges":12641,"status":"notFound","error":"context deadline exceeded","best_line":2107,"moves":{"extend":35255,"hkFound":449,"memoSkip":38828,"propagate":1,"restart":41,"rotate":63021,"take":9072,"window":449}}
+{"vertices":3654,"edges":5755,"status":"notFound","best_line":1475,"moves":{"extend":93470,"hkFound":1047,"memoSkip":180005,"propagate":1,"restart":100,"rotate":19042,"take":35,"window":1047}}
+{"vertices":3660,"edges":5491,"status":"notFound","best_line":310,"moves":{"extend":13148,"hkFound":1,"memoSkip":215,"restart":100,"rotate":5345,"take":2,"window":1}}
+{"vertices":3661,"edges":12711,"status":"notFound","error":"context deadline exceeded","best_line":2391,"moves":{"extend":35144,"hkFound":428,"memoSkip":33670,"propagate":1,"restart":46,"rotate":71053,"take":8471,"window":428}}
+{"vertices":3681,"edges":12781,"status":"notFound","error":"context deadline exceeded","best_line":2745,"moves":{"extend":36261,"hkFound":353,"memoSkip":40577,"propagate":1,"restart":40,"rotate":61516,"take":9460,"window":353}}
+{"vertices":3681,"edges":12781,"status":"notFound","error":"context deadline exceeded","best_line":1853,"moves":{"extend":15717,"hkFound":314,"memoSkip":39183,"propagate":1,"restart":16,"rotate":59239,"take":4008,"window":314}}
+{"vertices":3688,"edges":5994,"status":"notFound","best_line":1437,"moves":{"extend":63640,"hkFound":64,"memoSkip":28644,"propagate":1,"restart":100,"rotate":5778,"take":4,"window":64}}
+{"vertices":3688,"edges":6788,"status":"notFound","best_line":1482,"moves":{"extend":51355,"hkFound":136,"memoSkip":40908,"propagate":1,"restart":100,"rotate":5609,"take":1471,"window":136}}
+{"vertices":3690,"edges":5535,"status":"notFound","error":"context deadline exceeded","best_line":3250,"moves":{"extend":70642,"hkFound":1235,"memoSkip":207005,"restart":23,"rotate":33850,"window":1235}}
+{"vertices":420,"edges":631,"status":"notFound","best_line":250,"moves":{"extend":14152,"hkFound":13,"memoSkip":555,"restart":100,"rotate":5934,"take":40,"window":13}}
+{"vertices":3696,"edges":5545,"status":"notFound","error":"context deadline exceeded","best_line":3696,"moves":{"extend":3695,"rotate":32522,"take":1}}
+{"vertices":3701,"edges":6272,"status":"notFound","best_line":1798,"moves":{"extend":87435,"hkFound":749,"memoSkip":199332,"propagate":1,"restart":100,"rotate":20351,"take":714,"window":749}}
+{"vertices":3702,"edges":5553,"status":"notFound","error":"context deadline exceeded","best_line":3302,"moves":{"extend":70975,"hkFound":1251,"memoSkip":200661,"restart":28,"rotate":36220,"window":1251}}
+{"vertices":3711,"edges":16161,"status":"notFound","best_line":1540,"moves":{"extend":44879,"hkFound":367,"memoSkip":50261,"propagate":1,"restart":100,"rotate":48637,"take":28464,"window":367}}
+{"vertices":3711,"edges":16161,"status":"notFound","best_line":1241,"moves":{"extend":42742,"hkFound":363,"memoSkip":32898,"propagate":1,"restart":100,"rotate":53123,"take":25226,"window":363}}
+{"vertices":3714,"edges":6499,"status":"notFound","best_line":991,"moves":{"extend":57478,"hkFound":13,"memoSkip":34357,"propagate":1,"restart":100,"rotate":2402,"take":310,"window":13}}
+{"vertices":3718,"edges":8536,"status":"notFound","best_line":455,"moves":{"extend":17670,"hkFound":210,"memoSkip":1270,"restart":100,"rotate":10165,"take":6276,"window":210}}
+{"vertices":3720,"edges":6325,"status":"notFound","best_line":866,"moves":{"extend":43780,"hkFound":27,"memoSkip":50468,"propagate":1,"restart":100,"rotate":1967,"window":27}}
+{"vertices":3721,"edges":12921,"status":"notFound","error":"context deadline exceeded","best_line":2059,"moves":{"extend":39677,"hkFound":319,"memoSkip":43323,"propagate":1,"restart":50,"rotate":76687,"take":10012,"window":319}}
+{"vertices":3721,"edges":12921,"status":"notFound","error":"context deadline exceeded","best_line":2356,"moves":{"extend":36660,"hkFound":415,"memoSkip":38912,"propagate":1,"restart":47,"rotate":77528,"take":8734,"window":415}}
+{"vertices":426,"edges":639,"status":"notFound","best_line":396,"moves":{"extend":33043,"hkFound":604,"memoSkip":18624,"restart":100,"rotate":20046,"window":604}}
+{"vertices":3721,"edges":12921,"status":"notFound","error":"context deadline exceeded","best_line":2514,"moves":{"extend":26556,"hkFound":296,"memoSkip":37233,"propagate":1,"restart":27,"rotate":55113,"take":7947,"window":296}}
+{"vertices":3726,"edges":5589,"status":"notFound","error":"context deadline exceeded","best_line":3163,"moves":{"extend":63108,"hkFound":1010,"memoSkip":224564,"restart":21,"rotate":31554,"window":1010}}
+{"vertices":3763,"edges":6080,"status":"notFound","best_line":1103,"moves":{"extend":36874,"hkFound":182,"memoSkip":25140,"propagate":1,"restart":100,"rotate":8410,"window":182}}
+{"vertices":3774,"edges":6513,"status":"notFound","best_line":669,"moves":{"extend":27845,"hkFound":12,"memoSkip":20408,"propagate":1,"restart":100,"rotate":1228,"window":12}}
+{"vertices":3774,"edges":6513,"status":"notFound","best_line":847,"moves":{"extend":34777,"hkFound":7,"memoSkip":24669,"propagate":1,"restart":100,"rotate":1693,"window":7}}
+{"vertices":3776,"edges":5665,"status":"notFound","error":"context deadline exceeded","best_line":3776,"moves":{"extend":3775,"rotate":45536,"take":1}}
+{"vertices":3777,"edges":6562,"status":"notFound","best_line":1365,"moves":{"extend":58235,"hkFound":22,"memoSkip":56416,"propagate":1,"restart":100,"rotate":3098,"window":22}}
+{"vertices":3779,"edges":9431,"status":"notFound","error":"context deadline exceeded","best_line":3284,"moves":{"extend":16237,"hkFound":432,"memoSkip":100533,"propagate":1,"restart":7,"rotate":41425,"take":917,"window":432}}
+{"vertices":3783,"edges":6861,"status":"notFound","best_line":1880,"moves":{"extend":76634,"hkFound":88,"memoSkip":29943,"propagate":1,"restart":100,"rotate":6003,"take":2423,"window":88}}
+{"vertices":3794,"edges":6530,"status":"notFound","best_line":1543,"moves":{"extend":58380,"hkFound":423,"memoSkip":156473,"propagate":1,"restart":100,"rotate":8836,"take":752,"window":423}}
+{"vertices":430,"edges":646,"status":"notFound","best_line":417,"moves":{"extend":34695,"hkFound":843,"memoSkip":16363,"restart":100,"rotate":28147,"take":36,"window":843}}
+{"vertices":3811,"edges":16611,"status":"notFound","best_line":1367,"moves":{"extend":37747,"hkFound":325,"memoSkip":12650,"propagate":1,"restart":100,"rotate":46758,"take":22942,"window":325}}
+{"vertices":3821,"edges":6586,"status":"notFound","error":"context deadline exceeded","best_line":1917,"moves":{"extend":7860,"hkFound":739,"memoSkip":39074,"propagate":1,"restart":7,"rotate":91375,"take":361,"window":739}}
+{"vertices":3831,"edges":9561,"status":"notFound","error":"context deadline exceeded","best_line":2674,"moves":{"extend":2330,"hkFound":71,"memoSkip":27062,"propagate":1,"rotate":35290,"take":176,"window":71}}
+{"vertices":3847,"edges":9601,"status":"notFound","error":"context deadline exceeded","best_line":3847,"moves":{"extend":13905,"hkFound":98,"memoSkip":31123,"propagate":1,"restart":7,"rotate":43551,"take":1441,"window":98}}
+{"vertices":3856,"edges":5785,"status":"notFound","error":"context deadline exceeded","best_line":3856,"moves":{"extend":3854,"hkFound":1,"rotate":33753,"take":1,"window":1}}
+{"vertices":3859,"edges":8857,"status":"notFound","best_line":718,"moves":{"extend":26018,"hkFound":324,"memoSkip":4650,"propagate":1,"restart":100,"rotate":13618,"take":10233,"window":324}}
+{"vertices":3863,"edges":9641,"status":"notFound","error":"context deadline exceeded","best_line":2988,"moves":{"extend":17012,"hkFound":259,"memoSkip":79792,"propagate":1,"restart":8,"rotate":40378,"take":1079,"window":259}}
+{"vertices":3868,"edges":6388,"status":"notFound","best_line":2615,"moves":{"extend":85955,"hkFound":826,"memoSkip":204698,"propagate":1,"restart":100,"rotate":14452,"take":804,"window":826}}
+{"vertices":3868,"edges":6388,"status":"notFound","best_line":1584,"moves":{"extend":84038,"hkFound":443,"memoSkip":178021,"propagate":1,"restart":100,"rotate":7495,"take":413,"window":443}}
+{"vertices":3886,"edges":6021,"status":"notFound","error":"context deadline exceeded","best_line":2724,"moves":{"extend":12727,"hkFound":921,"memoSkip":145991,"propagate":1,"restart":6,"rotate":41703,"take":6,"window":921}}
+{"vertices":438,"edges":657,"status":"notFound","best_line":428,"moves":{"extend":36035,"hkFound":686,"memoSkip":14830,"restart":100,"rotate":26490,"window":686}}
+{"vertices":3887,"edges":8924,"status":"notFound","best_line":763,"moves":{"extend":17670,"hkFound":209,"memoSkip":1093,"restart":100,"rotate":9716,"take":6517,"window":209}}
+{"vertices":3888,"edges":6841,"status":"notFound","best_line":1793,"moves":{"extend":91988,"hkFound":926,"memoSkip":176076,"propagate":1,"restart":100,"rotate":26955,"take":1008,"window":926}}
+{"vertices":3891,"edges":9711,"status":"notFound","error":"context deadline exceeded","best_line":2273,"moves":{"extend":4673,"hkFound":768,"memoSkip":469274,"propagate":1,"restart":2,"rotate":23329,"take":394,"window":768}}
+{"vertices":3894,"edges":6247,"status":"notFound","best_line":1682,"moves":{"extend":70915,"hkFound":51,"memoSkip":50484,"propagate":1,"restart":100,"rotate":3060,"window":51}}
+{"vertices":3911,"edges":17061,"status":"notFound","best_line":1744,"moves":{"extend":46315,"hkFound":349,"memoSkip":21799,"propagate":1,"restart":100,"rotate":60322,"take":23802,"window":349}}
+{"vertices":3936,"edges":5905,"status":"notFound","error":"context deadline exceeded","best_line":3921,"moves":{"extend":3920,"rotate":43572,"take":1}}
+{"vertices":3939,"edges":9831,"status":"notFound","error":"context deadline exceeded","best_line":3600,"moves":{"extend":6439,"hkFound":741,"memoSkip":166866,"propagate":1,"restart":3,"rotate":35719,"take":484,"window":741}}
+{"vertices":3946,"edges":6846,"status":"notFound","best_line":1416,"moves":{"extend":64225,"hkFound":33,"memoSkip":24455,"propagate":1,"restart":100,"rotate":4337,"take":660,"window":33}}
+{"vertices":3961,"edges":9098,"status":"notFound","best_line":1023,"moves":{"extend":31942,"hkFound":474,"memoSkip":9004,"restart":100,"rotate":17987,"take":13082,"window":474}}
+{"vertices":3969,"edges":9109,"status":"notFound","best_line":1280,"moves":{"extend":37333,"hkFound":400,"memoSkip":10046,"propagate":1,"restart":100,"rotate":17773,"take":16687,"window":400}}
+{"vertices":444,"edges":667,"status":"notFound","best_line":280,"moves":{"extend":16890,"hkFound":8,"memoSkip":807,"restart":100,"rotate":6251,"take":38,"window":8}}
+{"vertices":3971,"edges":9911,"status":"notFound","error":"context deadline exceeded","best_line":2794,"moves":{"extend":6340,"hkFound":97,"memoSkip":28168,"propagate":1,"restart":2,"rotate":32420,"take":214,"window":97}}
+{"vertices":3971,"edges":9911,"status":"notFound","error":"context deadline exceeded","best_line":3804,"moves":{"extend":11009,"hkFound":115,"memoSkip":42908,"propagate":1,"restart":4,"rotate":36223,"take":643,"window":115}}
+{"vertices":3972,"edges":6904,"status":"notFound","best_line":1310,"moves":{"extend":47751,"hkFound":62,"memoSkip":44826,"propagate":1,"restart":100,"rotate":2378,"window":62}}
+{"vertices":3972,"edges":6900,"status":"notFound","best_line":458,"moves":{"extend":24020,"hkFound":4,"memoSkip":20415,"propagate":1,"restart":100,"rotate":831,"window":4}}
+{"vertices":3976,"edges":6238,"status":"notFound","error":"context deadline exceeded","best_line":2894,"moves":{"extend":15589,"hkFound":336,"memoSkip":44063,"propagate":1,"restart":8,"rotate":54792,"take":2,"window":336}}
+{"vertices":3981,"edges":13831,"status":"notFound","error":"context deadline exceeded","best_line":2233,"moves":{"extend":35566,"hkFound":523,"memoSkip":27865,"propagate":1,"restart":43,"rotate":75807,"take":6024,"window":523}}
+{"vertices":3998,"edges":5667,"status":"notFound","best_line":1852,"moves":{"extend":85637,"hkFound":616,"memoSkip":102345,"propagate":1,"restart":100,"rotate":11627,"take":5,"window":616}}
+{"vertices":3998,"edges":9177,"status":"notFound","best_line":759,"moves":{"extend":23137,"hkFound":305,"memoSkip":4634,"propagate":1,"restart":100,"rotate":13275,"take":9625,"window":305}}
+{"vertices":3998,"edges":9177,"status":"notFound","best_line":896,"moves":{"extend":23693,"hkFound":288,"memoSkip":3885,"propagate":1,"restart":100,"rotate":12858,"take":8761,"window":288}}
+{"vertices":4004,"edges":6325,"status":"notFound","best_line":1837,"moves":{"extend":91000,"hkFound":489,"memoSkip":167816,"propagate":1,"restart":100,"rotate":15172,"take":24,"window":489}}
+{"vertices":102,"edges":153,"status":"found","closed_by":"closeRotations","best_line":102,"moves":{"closeRotations":1,"extend":1071,"hkFound":5,"memoSkip":19,"restart":10,"rotate":580,"window":5}}
+{"vertices":450,"edges":675,"status":"notFound","best_line":431,"moves":{"extend":38038,"hkFound":451,"memoSkip":11571,"restart":100,"rotate":18958,"window":451}}
+{"vertices":4016,"edges":6025,"status":"notFound","error":"context deadline exceeded","best_line":4016,"moves":{"extend":4012,"hkFound":1,"rotate":41769,"take":2,"window":1}}
+{"vertices":4019,"edges":8422,"status":"notFound","best_line":1556,"moves":{"extend":70258,"hkFound":249,"memoSkip":71502,"propagate":1,"restart":100,"rotate":7957,"take":2315,"window":249}}
+{"vertices":4019,"edges":10031,"status":"notFound","error":"context deadline exceeded","best_line":3907,"moves":{"extend":8232,"hkFound":184,"memoSkip":17683,"propagate":1,"restart":2,"rotate":32526,"take":495,"window":184}}
+{"vertices":4024,"edges":5900,"status":"notFound","best_line":1824,"moves":{"extend":87539,"hkFound":774,"memoSkip":85559,"propagate":1,"restart":100,"rotate":24480,"window":774}}
+{"vertices":4039,"edges":9269,"status":"notFound","best_line":704,"moves":{"extend":26181,"hkFound":334,"memoSkip":5570,"propagate":1,"restart":100,"rotate":14417,"take":10702,"window":334}}
+{"vertices":4040,"edges":6532,"status":"notFound","best_line":1445,"moves":{"extend":60345,"hkFound":429,"memoSkip":51550,"propagate":1,"restart":100,"rotate":17680,"window":429}}
+{"vertices":4040,"edges":7317,"status":"notFound","best_line":1363,"moves":{"extend":74605,"hkFound":398,"memoSkip":126713,"propagate":1,"restart":100,"rotate":10237,"take":1539,"window":398}}
+{"vertices":4050,"edges":6075,"status":"notFound","error":"context deadline exceeded","best_line":3375,"moves":{"extend":65159,"hkFound":1069,"memoSkip":265837,"restart":20,"rotate":26992,"window":1069}}
+{"vertices":4056,"edges":9312,"status":"notFound","best_line":522,"moves":{"extend":16076,"hkFound":178,"memoSkip":1117,"restart":100,"rotate":9008,"take":6820,"window":178}}
+{"vertices":4062,"edges":6300,"status":"notFound","best_line":1260,"moves":{"extend":64144,"hkFound":495,"memoSkip":65562,"propagate":1,"restart":100,"rotate":10700,"take":1380,"window":495}}
+{"vertices":454,"edges":682,"status":"notFound","best_line":438,"moves":{"extend":35036,"hkFound":893,"memoSkip":25182,"restart":100,"rotate":28170,"take":1,"window":893}}
+{"vertices":4064,"edges":6800,"status":"notFound","best_line":2240,"moves":{"extend":101219,"hkFound":337,"memoSkip":133596,"propagate":1,"restart":100,"rotate":9861,"take":1990,"window":337}}
+{"vertices":4096,"edges":6145,"status":"notFound","error":"context deadline exceeded","best_line":4077,"moves":{"extend":4076,"rotate":50941,"take":1}}
+{"vertices":4100,"edges":6565,"status":"notFound","best_line":1451,"moves":{"extend":76343,"hkFound":814,"memoSkip":258830,"propagate":1,"restart":100,"rotate":12246,"window":814}}
+{"vertices":4101,"edges":14251,"status":"notFound","error":"context deadline exceeded","best_line":2502,"moves":{"extend":26315,"hkFound":486,"memoSkip":53749,"propagate":1,"restart":30,"rotate":65740,"take":6270,"window":486}}
+{"vertices":4112,"edges":9439,"status":"notFound","best_line":737,"moves":{"extend":24974,"hkFound":302,"memoSkip":3050,"propagate":1,"restart":100,"rotate":13960,"take":9786,"window":302}}
+{"vertices":4112,"edges":6858,"status":"notFound","best_line":1114,"moves":{"extend":62654,"hkFound":473,"memoSkip":97395,"propagate":1,"restart":100,"rotate":16192,"window":473}}
+{"vertices":4115,"edges":10271,"status":"notFound","error":"context deadline exceeded","best_line":3366,"moves":{"extend":22546,"hkFound":122,"memoSkip":25524,"propagate":1,"restart":10,"rotate":44264,"take":747,"window":122}}
+{"vertices":4122,"edges":7638,"status":"notFound","best_line":1688,"moves":{"extend":68964,"hkFound":157,"memoSkip":70164,"propagate":1,"restart":100,"rotate":7532,"take":7278,"window":157}}
+{"vertices":4134,"edges":6408,"status":"notFound","best_line":1552,"moves":{"extend":64004,"hkFound":484,"memoSkip":76111,"propagate":1,"restart":100,"rotate":11085,"take":2473,"window":484}}
+{"vertices":4141,"edges":14391,"status":"notFound","error":"context deadline exceeded","best_line":1916,"moves":{"extend":33272,"hkFound":381,"memoSkip":17808,"propagate":1,"restart":44,"rotate":71205,"take":9635,"window":381}}
+{"vertices":460,"edges":52901,"status":"found","closed_by":"propagate","best_line":0,"moves":{"propagate":1}}
+{"vertices":4141,"edges":14391,"status":"notFound","error":"context deadline exceeded","best_line":2201,"moves":{"extend":39815,"hkFound":367,"memoSkip":12579,"propagate":1,"restart":51,"rotate":73579,"take":9271,"window":367}}
+{"vertices":4143,"edges":10341,"status":"notFound","error":"context deadline exceeded","best_line":3531,"moves":{"extend":16041,"hkFound":157,"memoSkip":41246,"propagate":1,"restart":5,"rotate":36719,"take":848,"window":157}}
+{"vertices":4146,"edges":7038,"status":"notFound","best_line":769,"moves":{"extend":35994,"hkFound":181,"memoSkip":38120,"propagate":1,"restart":100,"rotate":6298,"take":4277,"window":181}}
+{"vertices":4149,"edges":9521,"status":"notFound","best_line":956,"moves":{"extend":26158,"hkFound":331,"memoSkip":6237,"propagate":1,"restart":100,"rotate":13439,"take":10055,"window":331}}
+{"vertices":4151,"edges":7611,"status":"notFound","best_line":483,"moves":{"extend":24129,"hkFound":95,"memoSkip":55217,"propagate":1,"restart":100,"rotate":4397,"take":2116,"window":95}}
+{"vertices":4163,"edges":7028,"status":"notFound","best_line":1458,"moves":{"extend":99646,"hkFound":332,"memoSkip":103345,"propagate":1,"restart":100,"rotate":9920,"take":826,"window":332}}
+{"vertices":4170,"edges":7283,"status":"notFound","best_line":783,"moves":{"extend":41335,"hkFound":2,"memoSkip":32214,"propagate":1,"restart":100,"rotate":1438,"window":2}}
+{"vertices":4170,"edges":7283,"status":"notFound","best_line":585,"moves":{"extend":29739,"hkFound":11,"memoSkip":19855,"propagate":1,"restart":100,"rotate":1889,"window":11}}
+{"vertices":4170,"edges":6255,"status":"notFound","error":"context deadline exceeded","best_line":3630,"moves":{"extend":57770,"hkFound":946,"memoSkip":176281,"restart":17,"rotate":25614,"window":946}}
+{"vertices":4176,"edges":6265,"status":"notFound","error":"context deadline exceeded","best_line":4162,"moves":{"extend":4162,"rotate":42121}}
+{"vertices":462,"edges":693,"status":"notFound","best_line":431,"moves":{"extend":38481,"hkFound":436,"memoSkip":14969,"restart":100,"rotate":18694,"window":436}}
+{"vertices":4188,"edges":6275,"status":"notFound","error":"context deadline exceeded","best_line":1401,"moves":{"extend":2180,"hkFound":144,"memoSkip":4475,"propagate":1,"restart":2,"rotate":88021,"take":85,"window":144}}
+{"vertices":4204,"edges":7125,"status":"notFound","best_line":1086,"moves":{"extend":42236,"hkFound":292,"memoSkip":33303,"propagate":1,"restart":100,"rotate":11558,"take":1254,"window":292}}
+{"vertices":4221,"edges":14671,"status":"notFound","error":"context deadline exceeded","best_line":1683,"moves":{"extend":24670,"hkFound":334,"memoSkip":15267,"propagate":1,"restart":29,"rotate":70439,"take":3954,"window":334}}
+{"vertices":4225,"edges":9700,"status":"notFound","best_line":609,"moves":{"extend":16012,"hkFound":227,"memoSkip":1317,"restart":100,"rotate":10865,"take":6437,"window":227}}
+{"vertices":4232,"edges":7038,"status":"notFound","best_line":1914,"moves":{"extend":106625,"hkFound":1427,"memoSkip":296700,"propagate":1,"restart":100,"rotate":21473,"window":1427}}
+{"vertices":4237,"edges":9725,"status":"notFound","best_line":729,"moves":{"extend":23573,"hkFound":251,"memoSkip":4318,"propagate":1,"restart":100,"rotate":11923,"take":10059,"window":251}}
+{"vertices":4242,"edges":7865,"status":"notFound","best_line":1413,"moves":{"extend":65288,"hkFound":8,"memoSkip":51008,"propagate":1,"restart":100,"rotate":1822,"window":8}}
+{"vertices":4243,"edges":10591,"status":"notFound","error":"context deadline exceeded","best_line":2237,"moves":{"extend":22481,"hkFound":114,"memoSkip":20876,"propagate":1,"restart":13,"rotate":60515,"take":1147,"window":114}}
+{"vertices":4248,"edges":7176,"status":"notFound","best_line":818,"moves":{"extend":40441,"hkFound":10,"memoSkip":30146,"propagate":1,"restart":100,"rotate":3186,"take":424,"window":10}}
+{"vertices":4256,"edges":6385,"status":"notFound","error":"context deadline exceeded","best_line":3686,"moves":{"extend":3684,"rotate":47788,"take":2}}
+{"vertices":462,"edges":756,"status":"notFound","best_line":389,"moves":{"extend":26794,"hkFound":23,"memoSkip":5335,"propagate":1,"restart":100,"rotate":2336,"window":23}}
+{"vertices":4262,"edges":7053,"status":"notFound","best_line":1482,"moves":{"extend":80528,"hkFound":225,"memoSkip":60356,"propagate":1,"restart":100,"rotate":8683,"window":225}}
+{"vertices":4266,"edges":7363,"status":"notFound","best_line":1289,"moves":{"extend":46147,"hkFound":245,"memoSkip":52439,"propagate":1,"restart":100,"rotate":6553,"take":1227,"window":245}}
+{"vertices":4274,"edges":6827,"status":"notFound","best_line":1578,"moves":{"extend":68969,"hkFound":1140,"memoSkip":268884,"propagate":1,"restart":100,"rotate":13762,"take":52,"window":1140}}
+{"vertices":4275,"edges":13995,"status":"notFound","best_line":1127,"moves":{"extend":21708,"hkFound":164,"memoSkip":4091,"restart":100,"rotate":15793,"take":12680,"window":164}}
+{"vertices":4278,"edges":7272,"status":"notFound","best_line":2588,"moves":{"extend":121972,"hkFound":994,"memoSkip":391948,"propagate":1,"restart":100,"rotate":18867,"take":1188,"window":994}}
+{"vertices":4284,"edges":9840,"status":"notFound","best_line":1569,"moves":{"extend":33722,"hkFound":602,"memoSkip":11198,"restart":100,"rotate":21248,"take":13843,"window":602}}
+{"vertices":4286,"edges":18286,"status":"notFound","best_line":1111,"moves":{"extend":34551,"hkFound":315,"memoSkip":15380,"propagate":1,"restart":100,"rotate":42928,"take":24614,"window":315}}
+{"vertices":4306,"edges":6460,"status":"notFound","error":"context deadline exceeded","best_line":3723,"moves":{"extend":59591,"hkFound":805,"memoSkip":181236,"restart":18,"rotate":25629,"window":805}}
+{"vertices":4307,"edges":9885,"status":"notFound","best_line":1018,"moves":{"extend":25753,"hkFound":398,"memoSkip":8609,"propagate":1,"restart":100,"rotate":15546,"take":10776,"window":398}}
+{"vertices":4336,"edges":6505,"status":"notFound","error":"context deadline exceeded","best_line":4304,"moves":{"extend":4304,"rotate":51346}}
+{"vertices":468,"edges":703,"status":"notFound","best_line":432,"moves":{"extend":21352,"hkFound":17,"memoSkip":708,"restart":100,"rotate":7364,"window":17}}
+{"vertices":4336,"edges":9953,"status":"notFound","best_line":736,"moves":{"extend":25705,"hkFound":403,"memoSkip":6897,"propagate":1,"restart":100,"rotate":15681,"take":9780,"window":403}}
+{"vertices":4341,"edges":15091,"status":"notFound","error":"context deadline exceeded","best_line":2515,"moves":{"extend":17974,"hkFound":334,"memoSkip":18348,"propagate":1,"restart":15,"rotate":52338,"take":4347,"window":334}}
+{"vertices":4359,"edges":8184,"status":"notFound","best_line":1448,"moves":{"extend":60366,"hkFound":244,"memoSkip":57204,"propagate":1,"restart":100,"rotate":9948,"take":7300,"window":244}}
+{"vertices":4366,"edges":7751,"status":"notFound","best_line":1191,"moves":{"extend":58034,"hkFound":121,"memoSkip":75080,"propagate":1,"restart":100,"rotate":6760,"take":3625,"window":121}}
+{"vertices":4368,"edges":7678,"status":"notFound","best_line":926,"moves":{"extend":56255,"hkFound":14,"memoSkip":43557,"propagate":1,"restart":100,"rotate":1773,"window":14}}
+{"vertices":4368,"edges":7666,"status":"notFound","best_line":755,"moves":{"extend":51834,"hkFound":10,"memoSkip":46814,"propagate":1,"restart":100,"rotate":2002,"window":10}}
+{"vertices":4382,"edges":8290,"status":"notFound","best_line":1867,"moves":{"extend":82906,"hkFound":963,"memoSkip":202859,"propagate":1,"restart":100,"rotate":23155,"take":5354,"window":963}}
+{"vertices":4394,"edges":10088,"status":"notFound","best_line":760,"moves":{"extend":17707,"hkFound":197,"memoSkip":1750,"restart":100,"rotate":10317,"take":7574,"window":197}}
+{"vertices":4407,"edges":11001,"status":"notFound","error":"context deadline exceeded","best_line":4130,"moves":{"extend":3848,"hkFound":52,"memoSkip":3894,"propagate":1,"rotate":22908,"take":167,"window":52}}
+{"vertices":4407,"edges":11001,"status":"notFound","error":"context deadline exceeded","best_line":4289,"moves":{"extend":7344,"hkFound":54,"memoSkip":10046,"propagate":1,"restart":1,"rotate":28301,"take":280,"window":54}}
+{"vertices":471,"edges":1161,"status":"notFound","best_line":471,"moves":{"extend":32882,"hkFound":593,"memoSkip":8530,"propagate":1,"restart":100,"rotate":50484,"take":6859,"window":593}}
+{"vertices":4422,"edges":6633,"status":"notFound","error":"context deadline exceeded","best_line":3778,"moves":{"extend":50916,"hkFound":760,"memoSkip":185968,"restart":14,"rotate":24191,"window":760}}
+{"vertices":4430,"edges":6963,"status":"notFound","best_line":1998,"moves":{"extend":89883,"hkFound":425,"memoSkip":116188,"propagate":1,"restart":100,"rotate":14906,"take":73,"window":425}}
+{"vertices":4441,"edges":15441,"status":"notFound","error":"context deadline exceeded","best_line":2298,"moves":{"extend":31965,"hkFound":309,"memoSkip":17842,"propagate":1,"restart":38,"rotate":65644,"take":9234,"window":309}}
+{"vertices":4442,"edges":8375,"status":"notFound","best_line":569,"moves":{"extend":22357,"hkFound":106,"memoSkip":14817,"propagate":1,"restart":100,"rotate":4645,"take":2689,"window":106}}
+{"vertices":4442,"edges":7853,"status":"notFound","best_line":2307,"moves":{"extend":102549,"hkFound":547,"memoSkip":147930,"propagate":1,"restart":100,"rotate":15999,"take":3,"window":547}}
+{"vertices":4454,"edges":8596,"status":"notFound","best_line":1344,"moves":{"extend":54245,"hkFound":79,"memoSkip":34099,"propagate":1,"restart":100,"rotate":4185,"take":1280,"window":79}}
+{"vertices":4465,"edges":7979,"status":"notFound","best_line":1048,"moves":{"extend":53762,"hkFound":26,"memoSkip":31191,"propagate":1,"restart":100,"rotate":2492,"take":847,"window":26}}
+{"vertices":4494,"edges":8855,"status":"notFound","best_line":1167,"moves":{"extend":65936,"hkFound":112,"memoSkip":43461,"propagate":1,"restart":100,"rotate":6246,"take":905,"window":112}}
+{"vertices":4495,"edges":8782,"status":"notFound","best_line":1634,"moves":{"extend":96448,"hkFound":505,"memoSkip":163201,"propagate":1,"restart":100,"rotate":10560,"take":551,"window":505}}
+{"vertices":4509,"edges":7200,"status":"notFound","best_line":1275,"moves":{"extend":59870,"hkFound":950,"memoSkip":246223,"propagate":1,"restart":100,"rotate":19086,"take":6,"window":950}}
+{"vertices":474,"edges":711,"status":"notFound","best_line":460,"moves":{"extend":40662,"hkFound":715,"memoSkip":14701,"restart":100,"rotate":26441,"window":715}}
+{"vertices":4509,"edges":7642,"status":"notFound","best_line":971,"moves":{"extend":64000,"hkFound":6,"memoSkip":55182,"propagate":1,"restart":100,"rotate":2108,"window":6}}
+{"vertices":4514,"edges":7961,"status":"notFound","best_line":1999,"moves":{"extend":81845,"hkFound":654,"memoSkip":138122,"propagate":1,"restart":100,"rotate":15685,"take":27,"window":654}}
+{"vertices":4525,"edges":8059,"status":"notFound","best_line":1351,"moves":{"extend":64838,"hkFound":422,"memoSkip":88526,"propagate":1,"restart":100,"rotate":13437,"take":688,"window":422}}
+{"vertices":4532,"edges":7224,"status":"notFound","best_line":1124,"moves":{"extend":52420,"hkFound":582,"memoSkip":54855,"propagate":1,"restart":100,"rotate":18071,"take":1,"window":582}}
+{"vertices":4532,"edges":7224,"status":"notFound","best_line":1607,"moves":{"extend":68906,"hkFound":513,"memoSkip":91526,"propagate":1,"restart":100,"rotate":12383,"take":6,"window":513}}
+{"vertices":4538,"edges":7502,"status":"notFound","error":"context deadline exceeded","best_line":1651,"moves":{"extend":5169,"hkFound":419,"memoSkip":45559,"propagate":1,"restart":9,"rotate":63681,"take":2,"window":419}}
+{"vertices":4540,"edges":7629,"status":"notFound","best_line":1407,"moves":{"extend":59473,"hkFound":233,"memoSkip":52244,"propagate":1,"restart":100,"rotate":10091,"take":223,"window":233}}
+{"vertices":4541,"edges":15791,"status":"notFound","error":"context deadline exceeded","best_line":3150,"moves":{"extend":19655,"hkFound":288,"memoSkip":21791,"propagate":1,"restart":19,"rotate":48076,"take":5590,"window":288}}
+{"vertices":4561,"edges":15861,"status":"notFound","error":"context deadline exceeded","best_line":3075,"moves":{"extend":19427,"hkFound":236,"memoSkip":14959,"propagate":1,"restart":14,"rotate":48186,"take":4107,"window":236}}
+{"vertices":4563,"edges":10476,"status":"notFound","best_line":574,"moves":{"extend":19394,"hkFound":279,"memoSkip":2407,"restart":100,"rotate":12160,"take":7172,"window":279}}
+{"vertices":478,"edges":718,"status":"notFound","best_line":472,"moves":{"extend":42499,"hkFound":559,"memoSkip":9083,"restart":100,"rotate":27139,"take":55,"window":559}}
+{"vertices":4566,"edges":8081,"status":"notFound","best_line":871,"moves":{"extend":43709,"hkFound":10,"memoSkip":35850,"propagate":1,"restart":100,"rotate":1892,"window":10}}
+{"vertices":4566,"edges":8065,"status":"notFound","best_line":828,"moves":{"extend":36093,"hkFound":64,"memoSkip":30641,"propagate":1,"restart":100,"rotate":2203,"window":64}}
+{"vertices":4578,"edges":6867,"status":"notFound","error":"context deadline exceeded","best_line":3940,"moves":{"extend":47342,"hkFound":843,"memoSkip":197109,"restart":12,"rotate":21750,"window":843}}
+{"vertices":4582,"edges":6536,"status":"notFound","best_line":1050,"moves":{"extend":34929,"hkFound":332,"memoSkip":29086,"propagate":1,"restart":100,"rotate":6416,"window":332}}
+{"vertices":4590,"edges":6885,"status":"notFound","error":"context deadline exceeded","best_line":3973,"moves":{"extend":43654,"hkFound":862,"memoSkip":191772,"restart":11,"rotate":22024,"window":862}}
+{"vertices":4596,"edges":7310,"status":"notFound","error":"context deadline exceeded","best_line":2136,"moves":{"extend":23634,"hkFound":169,"memoSkip":29647,"propagate":1,"restart":33,"rotate":94531,"take":8,"window":169}}
+{"vertices":4607,"edges":10582,"status":"notFound","best_line":1063,"moves":{"extend":28230,"hkFound":431,"memoSkip":7119,"restart":100,"rotate":15512,"take":12379,"window":431}}
+{"vertices":4608,"edges":6582,"status":"notFound","error":"context deadline exceeded","best_line":2238,"moves":{"extend":2738,"hkFound":50,"memoSkip":4584,"propagate":1,"restart":1,"rotate":44608,"take":2,"window":50}}
+{"vertices":4620,"edges":7560,"status":"notFound","best_line":2228,"moves":{"extend":148555,"memoSkip":54385,"propagate":1,"restart":100,"rotate":5371}}
+{"vertices":4628,"edges":7959,"status":"notFound","error":"context deadline exceeded","best_line":1895,"moves":{"extend":4436,"hkFound":72,"memoSkip":10978,"propagate":1,"restart":6,"rotate":49765,"take":71,"window":72}}
+{"vertices":480,"edges":57601,"status":"found","closed_by":"propagate","best_line":0,"moves":{"propagate":1}}
+{"vertices":4641,"edges":16141,"status":"notFound","error":"context deadline exceeded","best_line":2276,"moves":{"extend":20884,"hkFound":292,"memoSkip":19558,"propagate":1,"restart":20,"rotate":53067,"take":5476,"window":292}}
+{"vertices":4641,"edges":16141,"status":"notFound","error":"context deadline exceeded","best_line":1968,"moves":{"extend":26697,"hkFound":308,"memoSkip":29848,"propagate":1,"restart":30,"rotate":61583,"take":5963,"window":308}}
+{"vertices":4654,"edges":6982,"status":"notFound","error":"context deadline exceeded","best_line":4013,"moves":{"extend":42924,"hkFound":749,"memoSkip":178127,"restart":11,"rotate":21120,"window":749}}
+{"vertices":4674,"edges":7993,"status":"notFound","best_line":985,"moves":{"extend":41044,"hkFound":10,"memoSkip":46374,"propagate":1,"restart":100,"rotate":1761,"window":10}}
+{"vertices":4680,"edges":7643,"status":"notFound","best_line":1709,"moves":{"extend":84445,"hkFound":141,"memoSkip":83767,"propagate":1,"restart":100,"rotate":3357,"window":141}}
+{"vertices":4682,"edges":7897,"status":"notFound","best_line":1496,"moves":{"extend":55157,"hkFound":414,"memoSkip":75114,"propagate":1,"restart":100,"rotate":9655,"take":756,"window":414}}
+{"vertices":4684,"edges":8753,"status":"notFound","error":"context deadline exceeded","best_line":2297,"moves":{"extend":8339,"hkFound":45,"memoSkip":6616,"propagate":1,"restart":5,"rotate":62018,"take":2,"window":45}}
+{"vertices":4701,"edges":16351,"status":"notFound","error":"context deadline exceeded","best_line":2069,"moves":{"extend":26363,"hkFound":328,"memoSkip":32575,"propagate":1,"restart":27,"rotate":59376,"take":5451,"window":328}}
+{"vertices":4704,"edges":8063,"status":"notFound","best_line":875,"moves":{"extend":42844,"hkFound":120,"memoSkip":25018,"propagate":1,"restart":100,"rotate":5196,"take":2769,"window":120}}
+{"vertices":4706,"edges":7333,"status":"notFound","error":"context deadline exceeded","best_line":1919,"moves":{"extend":20217,"hkFound":57,"memoSkip":3260,"propagate":1,"restart":18,"rotate":99214,"take":9,"window":57}}
+{"vertices":108,"edges":163,"status":"found","closed_by":"closeRotations","best_line":108,"moves":{"closeRotations":1,"extend":108,"rotate":31}}
+{"vertices":486,"edges":729,"status":"notFound","best_line":456,"moves":{"extend":40320,"hkFound":576,"memoSkip":16187,"restart":100,"rotate":23771,"window":576}}
+{"vertices":4706,"edges":7486,"status":"notFound","best_line":1931,"moves":{"extend":59003,"hkFound":328,"memoSkip":53220,"propagate":1,"restart":100,"rotate":9287,"take":51,"window":328}}
+{"vertices":4715,"edges":9112,"status":"notFound","best_line":1537,"moves":{"extend":63206,"hkFound":92,"memoSkip":39676,"propagate":1,"restart":100,"rotate":5111,"take":863,"window":92}}
+{"vertices":4732,"edges":10864,"status":"notFound","best_line":471,"moves":{"extend":17867,"hkFound":186,"memoSkip":878,"restart":100,"rotate":10098,"take":6001,"window":186}}
+{"vertices":4734,"edges":8035,"status":"notFound","best_line":1812,"moves":{"extend":100836,"hkFound":1164,"memoSkip":347722,"propagate":1,"restart":100,"rotate":18597,"take":32,"window":1164}}
+{"vertices":4746,"edges":7119,"status":"notFound","error":"context deadline exceeded","best_line":4013,"moves":{"extend":44727,"hkFound":691,"memoSkip":185688,"restart":13,"rotate":20873,"window":691}}
+{"vertices":4764,"edges":8468,"status":"notFound","best_line":940,"moves":{"extend":52008,"hkFound":25,"memoSkip":38265,"propagate":1,"restart":100,"rotate":2335,"window":25}}
+{"vertices":4764,"edges":8472,"status":"notFound","best_line":1040,"moves":{"extend":51986,"hkFound":26,"memoSkip":43714,"propagate":1,"restart":100,"rotate":2593,"window":26}}
+{"vertices":4786,"edges":6849,"status":"notFound","error":"context deadline exceeded","best_line":1691,"moves":{"extend":2513,"hkFound":79,"memoSkip":2110,"propagate":1,"restart":3,"rotate":67468,"take":2,"window":79}}
+{"vertices":4795,"edges":11005,"status":"notFound","best_line":1146,"moves":{"extend":29914,"hkFound":466,"memoSkip":6948,"propagate":1,"restart":100,"rotate":17007,"take":11471,"window":466}}
+{"vertices":4810,"edges":7783,"status":"notFound","best_line":1549,"moves":{"extend":88497,"hkFound":384,"memoSkip":84380,"propagate":1,"restart":100,"rotate":8592,"window":384}}
+{"vertices":492,"edges":739,"status":"notFound","best_line":306,"moves":{"extend":16980,"hkFound":5,"memoSkip":592,"restart":100,"rotate":5981,"take":2,"window":5}}
+{"vertices":4832,"edges":8354,"status":"notFound","best_line":1627,"moves":{"extend":82470,"hkFound":46,"memoSkip":29301,"propagate":1,"restart":100,"rotate":5212,"take":1095,"window":46}}
+{"vertices":4840,"edges":8732,"status":"notFound","best_line":1198,"moves":{"extend":56496,"hkFound":523,"memoSkip":79176,"propagate":1,"restart":100,"rotate":12103,"take":943,"window":523}}
+{"vertices":4854,"edges":7817,"status":"notFound","best_line":1206,"moves":{"extend":77892,"hkFound":347,"memoSkip":190310,"propagate":1,"restart":100,"rotate":9133,"window":347}}
+{"vertices":4856,"edges":7899,"status":"notFound","best_line":1442,"moves":{"extend":71351,"hkFound":383,"memoSkip":101150,"propagate":1,"restart":100,"rotate":7226,"take":3,"window":383}}
+{"vertices":4901,"edges":11252,"status":"notFound","best_line":488,"moves":{"extend":17087,"hkFound":223,"memoSkip":909,"restart":100,"rotate":10357,"take":5968,"window":223}}
+{"vertices":4908,"edges":7042,"status":"notFound","best_line":1981,"moves":{"extend":91042,"hkFound":566,"memoSkip":112815,"propagate":1,"restart":100,"rotate":10732,"window":566}}
+{"vertices":4914,"edges":7371,"status":"notFound","error":"context deadline exceeded","best_line":4251,"moves":{"extend":42764,"hkFound":794,"memoSkip":198013,"restart":10,"rotate":19163,"window":794}}
+{"vertices":4930,"edges":11324,"status":"notFound","best_line":1549,"moves":{"extend":33025,"hkFound":568,"memoSkip":10971,"restart":100,"rotate":20220,"take":13293,"window":568}}
+{"vertices":4938,"edges":7407,"status":"notFound","error":"context deadline exceeded","best_line":4285,"moves":{"extend":35531,"hkFound":650,"memoSkip":164709,"restart":9,"rotate":18768,"window":650}}
+{"vertices":4947,"edges":9366,"status":"notFound","best_line":1767,"moves":{"extend":99089,"hkFound":42,"memoSkip":80444,"propagate":1,"restart":100,"rotate":3349,"window":42}}
+{"vertices":496,"edges":745,"status":"found","closed_by":"closeRotations","best_line":496,"moves":{"closeRotations":1,"extend":983,"hkFound":2,"restart":1,"rotate":3216,"take":2,"window":2}}
+{"vertices":4962,"edges":8871,"status":"notFound","best_line":1037,"moves":{"extend":60156,"hkFound":16,"memoSkip":50889,"propagate":1,"restart":100,"rotate":2367,"window":16}}
+{"vertices":4962,"edges":8871,"status":"notFound","best_line":528,"moves":{"extend":29535,"hkFound":4,"memoSkip":22326,"propagate":1,"restart":100,"rotate":1335,"window":4}}
+{"vertices":4975,"edges":8589,"status":"notFound","best_line":1012,"moves":{"extend":44108,"hkFound":31,"memoSkip":32888,"propagate":1,"restart":100,"rotate":2803,"take":1008,"window":31}}
+{"vertices":4980,"edges":7146,"status":"notFound","best_line":2198,"moves":{"extend":101450,"hkFound":895,"memoSkip":174201,"propagate":1,"restart":100,"rotate":14422,"window":895}}
+{"vertices":4992,"edges":8148,"status":"notFound","error":"context deadline exceeded","best_line":2347,"moves":{"extend":21845,"hkFound":27,"memoSkip":4377,"propagate":1,"restart":20,"rotate":67269,"take":6,"window":27}}
+{"vertices":4995,"edges":9720,"status":"notFound","best_line":1710,"moves":{"extend":87883,"hkFound":236,"memoSkip":100018,"propagate":1,"restart":100,"rotate":6116,"take":2070,"window":236}}
+{"vertices":4995,"edges":9720,"status":"notFound","best_line":1524,"moves":{"extend":64922,"hkFound":109,"memoSkip":63112,"propagate":1,"restart":100,"rotate":3851,"take":359,"window":109}}
+{"vertices":5000,"edges":9674,"status":"notFound","best_line":2911,"moves":{"extend":113135,"hkFound":763,"memoSkip":287973,"propagate":1,"restart":100,"rotate":18440,"take":825,"window":763}}
+{"vertices":5038,"edges":7558,"status":"notFound","error":"context deadline exceeded","best_line":4407,"moves":{"extend":32504,"hkFound":601,"memoSkip":148226,"restart":7,"rotate":17770,"window":601}}
+{"vertices":5053,"edges":7387,"status":"notFound","best_line":1558,"moves":{"extend":72364,"hkFound":307,"memoSkip":79532,"propagate":1,"restart":100,"rotate":5822,"take":825,"window":307}}
+{"vertices":498,"edges":747,"status":"notFound","best_line":480,"moves":{"extend":40625,"hkFound":590,"memoSkip":17642,"restart":100,"rotate":25940,"window":590}}
+{"vertices":5056,"edges":17151,"status":"notFound","best_line":984,"moves":{"extend":32804,"hkFound":442,"memoSkip":50563,"propagate":1,"restart":100,"rotate":34324,"take":14467,"window":442}}
+{"vertices":5066,"edges":8188,"status":"notFound","best_line":1777,"moves":{"extend":89341,"hkFound":992,"memoSkip":179352,"propagate":1,"restart":100,"rotate":17388,"take":968,"window":992}}
+{"vertices":5070,"edges":7986,"status":"notFound","best_line":3463,"moves":{"extend":119639,"hkFound":950,"memoSkip":327071,"propagate":1,"restart":100,"rotate":23453,"take":26,"window":950}}
+{"vertices":5070,"edges":11640,"status":"notFound","best_line":708,"moves":{"extend":18405,"hkFound":206,"memoSkip":1896,"restart":100,"rotate":9934,"take":6644,"window":206}}
+{"vertices":5116,"edges":8797,"status":"notFound","best_line":1336,"moves":{"extend":56762,"hkFound":198,"memoSkip":60654,"propagate":1,"restart":100,"rotate":6818,"take":655,"window":198}}
+{"vertices":5128,"edges":7421,"status":"notFound","best_line":1402,"moves":{"extend":55508,"hkFound":67,"memoSkip":22122,"propagate":1,"restart":100,"rotate":4186,"take":1219,"window":67}}
+{"vertices":5130,"edges":16794,"status":"notFound","best_line":628,"moves":{"extend":20405,"hkFound":189,"memoSkip":5228,"restart":100,"rotate":15439,"take":11908,"window":189}}
+{"vertices":5160,"edges":9294,"status":"notFound","best_line":881,"moves":{"extend":51226,"hkFound":97,"memoSkip":46274,"propagate":1,"restart":100,"rotate":2991,"window":97}}
+{"vertices":5160,"edges":9294,"status":"notFound","best_line":1233,"moves":{"extend":63710,"hkFound":30,"memoSkip":59349,"propagate":1,"restart":100,"rotate":2552,"window":30}}
+{"vertices":5164,"edges":10108,"status":"notFound","best_line":1495,"moves":{"extend":80856,"hkFound":72,"memoSkip":60939,"propagate":1,"restart":100,"rotate":4308,"take":691,"window":72}}
+{"vertices":500,"edges":62501,"status":"found","closed_by":"propagate","best_line":0,"moves":{"propagate":1}}
+{"vertices":5177,"edges":8301,"status":"notFound","error":"context deadline exceeded","best_line":1650,"moves":{"extend":10969,"hkFound":544,"memoSkip":26132,"propagate":1,"restart":13,"rotate":70433,"take":163,"window":544}}
+{"vertices":5190,"edges":8321,"status":"notFound","best_line":2411,"moves":{"extend":70354,"hkFound":686,"memoSkip":203356,"propagate":1,"restart":100,"rotate":18389,"take":2,"window":686}}
+{"vertices":5191,"edges":9148,"status":"notFound","best_line":969,"moves":{"extend":36715,"hkFound":270,"memoSkip":27431,"propagate":1,"restart":100,"rotate":10216,"take":1015,"window":270}}
+{"vertices":5191,"edges":8223,"status":"notFound","error":"context deadline exceeded","best_line":2074,"moves":{"extend":18697,"hkFound":70,"memoSkip":21930,"propagate":1,"restart":17,"rotate":53987,"take":7,"window":70}}
+{"vertices":5226,"edges":17626,"status":"notFound","best_line":998,"moves":{"extend":30889,"hkFound":317,"memoSkip":41467,"propagate":1,"restart":100,"rotate":30311,"take":10295,"window":317}}
+{"vertices":5239,"edges":12028,"status":"notFound","best_line":447,"moves":{"extend":16335,"hkFound":186,"memoSkip":821,"restart":100,"rotate":8989,"take":5601,"window":186}}
+{"vertices":5244,"edges":9055,"status":"notFound","best_line":900,"moves":{"extend":48332,"hkFound":5,"memoSkip":51910,"propagate":1,"restart":100,"rotate":1576,"window":5}}
+{"vertices":5253,"edges":12066,"status":"notFound","best_line":1325,"moves":{"extend":36542,"hkFound":536,"memoSkip":11241,"restart":100,"rotate":20710,"take":13733,"window":536}}
+{"vertices":5257,"edges":7557,"status":"notFound","best_line":2313,"moves":{"extend":108541,"hkFound":1041,"memoSkip":270801,"propagate":1,"restart":100,"rotate":14696,"window":1041}}
+{"vertices":5274,"edges":7911,"status":"notFound","error":"context deadline exceeded","best_line":4600,"moves":{"extend":41994,"hkFound":780,"memoSkip":204444,"restart":9,"rotate":16517,"window":780}}
+{"vertices":502,"edges":754,"status":"notFound","best_line":483,"moves":{"extend":42363,"hkFound":618,"memoSkip":15032,"restart":100,"rotate":28362,"take":20,"window":618}}
+{"vertices":5285,"edges":9185,"status":"notFound","best_line":2193,"moves":{"extend":67924,"hkFound":525,"memoSkip":135345,"propagate":1,"restart":100,"rotate":15033,"take":562,"window":525}}
+{"vertices":5333,"edges":10496,"status":"notFound","best_line":1766,"moves":{"extend":80848,"hkFound":174,"memoSkip":71984,"propagate":1,"restart":100,"rotate":6761,"take":2096,"window":174}}
+{"vertices":5338,"edges":8008,"status":"notFound","error":"context deadline exceeded","best_line":4615,"moves":{"extend":42203,"hkFound":762,"memoSkip":204713,"restart":9,"rotate":16459,"take":6,"window":762}}
+{"vertices":5354,"edges":8755,"status":"notFound","best_line":1084,"moves":{"extend":46459,"hkFound":150,"memoSkip":50689,"propagate":1,"restart":100,"rotate":5750,"window":150}}
+{"vertices":5354,"edges":8755,"status":"notFound","best_line":1306,"moves":{"extend":49262,"hkFound":104,"memoSkip":63358,"propagate":1,"restart":100,"rotate":3604,"window":104}}
+{"vertices":5358,"edges":9697,"status":"notFound","best_line":779,"moves":{"extend":38410,"hkFound":5,"memoSkip":29157,"propagate":1,"restart":100,"rotate":1821,"window":5}}
+{"vertices":5358,"edges":9689,"status":"notFound","best_line":1317,"moves":{"extend":71325,"hkFound":27,"memoSkip":51465,"propagate":1,"restart":100,"rotate":3405,"window":27}}
+{"vertices":5388,"edges":10622,"status":"notFound","best_line":1408,"moves":{"extend":69364,"hkFound":232,"memoSkip":94926,"propagate":1,"restart":100,"rotate":9113,"take":4754,"window":232}}
+{"vertices":5404,"edges":9229,"status":"notFound","best_line":1670,"moves":{"extend":63612,"hkFound":296,"memoSkip":101699,"propagate":1,"restart":100,"rotate":9128,"take":3815,"window":296}}
+{"vertices":5408,"edges":12416,"status":"notFound","best_line":580,"moves":{"extend":17555,"hkFound":176,"memoSkip":1091,"restart":100,"rotate":9678,"take":6429,"window":176}}
+{"vertices":503,"edges":1241,"status":"notFound","best_line":503,"moves":{"extend":38894,"hkFound":454,"memoSkip":2466,"propagate":1,"restart":100,"rotate":46184,"take":8312,"window":454}}
+{"vertices":5424,"edges":8687,"status":"notFound","best_line":1370,"moves":{"extend":60793,"hkFound":598,"memoSkip":72837,"propagate":1,"restart":100,"rotate":18844,"take":25,"window":598}}
+{"vertices":5433,"edges":10203,"status":"notFound","best_line":1084,"moves":{"extend":37438,"hkFound":52,"memoSkip":15814,"propagate":1,"restart":100,"rotate":3294,"take":1947,"window":52}}
+{"vertices":5452,"edges":7852,"status":"notFound","best_line":1568,"moves":{"extend":79183,"hkFound":472,"memoSkip":85563,"propagate":1,"restart":100,"rotate":10849,"take":308,"window":472}}
+{"vertices":5461,"edges":19011,"status":"notFound","error":"context deadline exceeded","best_line":3270,"moves":{"extend":21962,"hkFound":188,"memoSkip":18691,"propagate":1,"restart":20,"rotate":44053,"take":5847,"window":188}}
+{"vertices":5506,"edges":8260,"status":"notFound","error":"context deadline exceeded","best_line":4734,"moves":{"extend":34834,"hkFound":537,"memoSkip":148352,"restart":7,"rotate":15882,"window":537}}
+{"vertices":5538,"edges":8307,"status":"notFound","error":"context deadline exceeded","best_line":4763,"moves":{"extend":40398,"hkFound":573,"memoSkip":164900,"restart":9,"rotate":17380,"window":573}}
+{"vertices":5538,"edges":9203,"status":"notFound","best_line":1899,"moves":{"extend":89134,"hkFound":79,"memoSkip":76292,"propagate":1,"restart":100,"rotate":3220,"window":79}}
+{"vertices":5543,"edges":10274,"status":"notFound","best_line":1803,"moves":{"extend":87984,"hkFound":275,"memoSkip":142839,"propagate":1,"restart":100,"rotate":5519,"window":275}}
+{"vertices":5544,"edges":9072,"status":"notFound","best_line":3017,"moves":{"extend":149272,"memoSkip":79640,"propagate":1,"restart":100,"rotate":4138}}
+{"vertices":5556,"edges":10112,"status":"notFound","best_line":714,"moves":{"extend":33397,"hkFound":14,"memoSkip":29395,"propagate":1,"restart":100,"rotate":1187,"window":14}}
+{"vertices":507,"edges":1164,"status":"notFound","best_line":474,"moves":{"extend":20934,"hkFound":217,"memoSkip":2372,"restart":100,"rotate":9828,"take":9065,"window":217}}
+{"vertices":5556,"edges":10104,"status":"notFound","best_line":732,"moves":{"extend":28533,"hkFound":10,"memoSkip":21212,"propagate":1,"restart":100,"rotate":1488,"window":10}}
+{"vertices":5561,"edges":9775,"status":"notFound","best_line":1119,"moves":{"extend":38353,"hkFound":123,"memoSkip":40635,"propagate":1,"restart":100,"rotate":4611,"take":406,"window":123}}
+{"vertices":5566,"edges":9715,"status":"notFound","best_line":1108,"moves":{"extend":61058,"hkFound":20,"memoSkip":36334,"propagate":1,"restart":100,"rotate":2909,"take":246,"window":20}}
+{"vertices":5566,"edges":9715,"status":"notFound","best_line":1230,"moves":{"extend":48990,"hkFound":81,"memoSkip":48584,"propagate":1,"restart":100,"rotate":3316,"take":624,"window":81}}
+{"vertices":5575,"edges":10511,"status":"notFound","best_line":1123,"moves":{"extend":50297,"hkFound":114,"memoSkip":34192,"propagate":1,"restart":100,"rotate":5970,"take":2802,"window":114}}
+{"vertices":5576,"edges":12808,"status":"notFound","best_line":1123,"moves":{"extend":32008,"hkFound":564,"memoSkip":10508,"restart":100,"rotate":20068,"take":12028,"window":564}}
+{"vertices":5577,"edges":12804,"status":"notFound","best_line":790,"moves":{"extend":18723,"hkFound":270,"memoSkip":2007,"restart":100,"rotate":12080,"take":7295,"window":270}}
+{"vertices":5610,"edges":8415,"status":"notFound","error":"context deadline exceeded","best_line":4816,"moves":{"extend":45243,"hkFound":650,"memoSkip":189429,"restart":9,"rotate":17000,"window":650}}
+{"vertices":5615,"edges":10144,"status":"notFound","best_line":2261,"moves":{"extend":86716,"hkFound":345,"memoSkip":94936,"propagate":1,"restart":100,"rotate":11719,"window":345}}
+{"vertices":5618,"edges":10779,"status":"notFound","error":"context deadline exceeded","best_line":2105,"moves":{"extend":22825,"hkFound":98,"memoSkip":22268,"propagate":1,"restart":18,"rotate":50275,"take":150,"window":98}}
+{"vertices":507,"edges":1251,"status":"notFound","best_line":507,"moves":{"extend":35084,"hkFound":506,"memoSkip":3509,"propagate":1,"restart":100,"rotate":56096,"take":7944,"window":506}}
+{"vertices":5664,"edges":7902,"status":"notFound","best_line":1414,"moves":{"extend":73096,"hkFound":400,"memoSkip":63849,"propagate":1,"restart":100,"rotate":10131,"window":400}}
+{"vertices":5675,"edges":11528,"status":"notFound","best_line":1849,"moves":{"extend":69407,"hkFound":511,"memoSkip":89573,"propagate":1,"restart":100,"rotate":16146,"take":3350,"window":511}}
+{"vertices":5686,"edges":9306,"status":"notFound","best_line":1375,"moves":{"extend":75430,"hkFound":63,"memoSkip":48412,"propagate":1,"restart":100,"rotate":5894,"take":1722,"window":63}}
+{"vertices":5696,"edges":9325,"status":"notFound","best_line":2031,"moves":{"extend":105589,"hkFound":1116,"memoSkip":397183,"propagate":1,"restart":100,"rotate":20303,"window":1116}}
+{"vertices":5706,"edges":11025,"status":"notFound","best_line":1696,"moves":{"extend":83843,"hkFound":5,"memoSkip":69972,"propagate":1,"restart":100,"rotate":2254,"window":5}}
+{"vertices":5714,"edges":9590,"status":"notFound","best_line":1454,"moves":{"extend":66094,"hkFound":486,"memoSkip":129805,"propagate":1,"restart":100,"rotate":15930,"take":3243,"window":486}}
+{"vertices":5727,"edges":10202,"status":"notFound","best_line":941,"moves":{"extend":45640,"hkFound":28,"memoSkip":28098,"propagate":1,"restart":100,"rotate":4077,"take":822,"window":28}}
+{"vertices":5728,"edges":9891,"status":"notFound","best_line":1376,"moves":{"extend":65265,"hkFound":688,"memoSkip":131980,"propagate":1,"restart":100,"rotate":11233,"take":335,"window":688}}
+{"vertices":5739,"edges":13950,"status":"notFound","best_line":2421,"moves":{"extend":143177,"hkFound":351,"memoSkip":247467,"propagate":1,"restart":100,"rotate":9237,"window":351}}
+{"vertices":5754,"edges":10523,"status":"notFound","best_line":1138,"moves":{"extend":46945,"hkFound":6,"memoSkip":32223,"propagate":1,"restart":100,"rotate":2156,"window":6}}
+{"vertices":510,"edges":765,"status":"notFound","best_line":472,"moves":{"extend":40476,"hkFound":541,"memoSkip":17558,"restart":100,"rotate":19552,"window":541}}
+{"vertices":5754,"edges":10531,"status":"notFound","best_line":729,"moves":{"extend":44329,"hkFound":13,"memoSkip":33287,"propagate":1,"restart":100,"rotate":2073,"window":13}}
+{"vertices":5754,"edges":9412,"status":"notFound","best_line":2023,"moves":{"extend":68293,"hkFound":576,"memoSkip":106936,"propagate":1,"restart":100,"rotate":15118,"take":21,"window":576}}
+{"vertices":5772,"edges":13086,"status":"notFound","best_line":2584,"moves":{"extend":134967,"hkFound":265,"memoSkip":194851,"propagate":1,"restart":100,"rotate":9012,"window":265}}
+{"vertices":5775,"edges":9718,"status":"notFound","best_line":1542,"moves":{"extend":56164,"hkFound":523,"memoSkip":105433,"propagate":1,"restart":100,"rotate":9528,"take":1281,"window":523}}
+{"vertices":5787,"edges":13662,"status":"notFound","best_line":2572,"moves":{"extend":135626,"hkFound":513,"memoSkip":276095,"propagate":1,"restart":100,"rotate":9205,"window":513}}
+{"vertices":5788,"edges":9651,"status":"notFound","best_line":957,"moves":{"extend":42662,"hkFound":61,"memoSkip":31295,"propagate":1,"restart":100,"rotate":2852,"take":1,"window":61}}
+{"vertices":5797,"edges":10131,"status":"notFound","best_line":1476,"moves":{"extend":58007,"hkFound":208,"memoSkip":76543,"propagate":1,"restart":100,"rotate":6962,"take":2221,"window":208}}
+{"vertices":5844,"edges":9787,"status":"notFound","best_line":1350,"moves":{"extend":66513,"hkFound":777,"memoSkip":98391,"propagate":1,"restart":100,"rotate":20286,"take":621,"window":777}}
+{"vertices":5892,"edges":13644,"status":"notFound","best_line":2427,"moves":{"extend":121793,"hkFound":136,"memoSkip":148693,"propagate":1,"restart":100,"rotate":6089,"window":136}}
+{"vertices":5895,"edges":14604,"status":"notFound","best_line":1952,"moves":{"extend":97015,"hkFound":102,"memoSkip":117219,"propagate":1,"restart":100,"rotate":4365,"window":102}}
+{"vertices":114,"edges":171,"status":"found","closed_by":"closeRotations","best_line":114,"moves":{"closeRotations":1,"extend":225,"hkFound":2,"restart":1,"rotate":209,"window":2}}
+{"vertices":510,"edges":65026,"status":"found","closed_by":"propagate","best_line":0,"moves":{"propagate":1}}
+{"vertices":5920,"edges":9416,"status":"notFound","error":"context deadline exceeded","best_line":1765,"moves":{"extend":7831,"hkFound":169,"memoSkip":33180,"propagate":1,"restart":6,"rotate":41386,"take":6,"window":169}}
+{"vertices":5922,"edges":8883,"status":"notFound","error":"context deadline exceeded","best_line":5151,"moves":{"extend":30117,"hkFound":497,"memoSkip":141732,"restart":6,"rotate":13495,"window":497}}
+{"vertices":5932,"edges":8491,"status":"notFound","best_line":1334,"moves":{"extend":57401,"hkFound":43,"memoSkip":24592,"propagate":1,"restart":100,"rotate":3039,"window":43}}
+{"vertices":5952,"edges":10958,"status":"notFound","best_line":879,"moves":{"extend":38933,"hkFound":1,"memoSkip":30190,"propagate":1,"restart":100,"rotate":2179,"window":1}}
+{"vertices":5952,"edges":10954,"status":"notFound","best_line":737,"moves":{"extend":32937,"hkFound":14,"memoSkip":22629,"propagate":1,"restart":100,"rotate":1627,"window":14}}
+{"vertices":5985,"edges":19593,"status":"notFound","best_line":732,"moves":{"extend":21101,"hkFound":229,"memoSkip":10148,"restart":100,"rotate":17861,"take":11515,"window":229}}
+{"vertices":5986,"edges":10022,"status":"notFound","best_line":977,"moves":{"extend":51720,"hkFound":11,"memoSkip":29575,"propagate":1,"restart":100,"rotate":3115,"window":11}}
+{"vertices":6009,"edges":9188,"status":"notFound","best_line":1226,"moves":{"extend":54675,"hkFound":59,"memoSkip":21178,"propagate":1,"restart":100,"rotate":3754,"take":1011,"window":59}}
+{"vertices":6018,"edges":9808,"status":"notFound","error":"context deadline exceeded","best_line":1760,"moves":{"extend":20576,"hkFound":832,"memoSkip":47285,"propagate":1,"restart":42,"rotate":59611,"take":8,"window":832}}
+{"vertices":6048,"edges":14274,"status":"notFound","best_line":2561,"moves":{"extend":144505,"hkFound":595,"memoSkip":338074,"propagate":1,"restart":100,"rotate":10778,"window":595}}
+{"vertices":516,"edges":775,"status":"notFound","best_line":390,"moves":{"extend":17014,"hkFound":38,"memoSkip":620,"restart":100,"rotate":7889,"window":38}}
+{"vertices":6057,"edges":10693,"status":"notFound","best_line":1647,"moves":{"extend":65037,"hkFound":671,"memoSkip":90009,"propagate":1,"restart":100,"rotate":19854,"take":881,"window":671}}
+{"vertices":6058,"edges":9485,"status":"notFound","best_line":1502,"moves":{"extend":59544,"hkFound":360,"memoSkip":55309,"propagate":1,"restart":100,"rotate":11455,"take":3103,"window":360}}
+{"vertices":6072,"edges":8514,"status":"notFound","best_line":3258,"moves":{"extend":111646,"hkFound":786,"memoSkip":228665,"propagate":1,"restart":100,"rotate":13380,"window":786}}
+{"vertices":6072,"edges":9963,"status":"notFound","best_line":1750,"moves":{"extend":64068,"hkFound":595,"memoSkip":127284,"propagate":1,"restart":100,"rotate":14848,"take":8,"window":595}}
+{"vertices":6072,"edges":14690,"status":"notFound","best_line":2328,"moves":{"extend":137078,"hkFound":218,"memoSkip":170844,"propagate":1,"restart":100,"rotate":8453,"window":218}}
+{"vertices":6087,"edges":14524,"status":"notFound","best_line":2057,"moves":{"extend":97630,"hkFound":199,"memoSkip":173825,"propagate":1,"restart":100,"rotate":5381,"window":199}}
+{"vertices":6105,"edges":13794,"status":"notFound","best_line":2128,"moves":{"extend":121431,"hkFound":218,"memoSkip":165194,"propagate":1,"restart":100,"rotate":7202,"window":218}}
+{"vertices":6109,"edges":10935,"status":"notFound","error":"context deadline exceeded","best_line":2811,"moves":{"extend":30887,"hkFound":381,"memoSkip":67433,"propagate":1,"restart":26,"rotate":43464,"take":8,"window":381}}
+{"vertices":6150,"edges":11361,"status":"notFound","best_line":1131,"moves":{"extend":75628,"hkFound":25,"memoSkip":73201,"propagate":1,"restart":100,"rotate":3162,"window":25}}
+{"vertices":6150,"edges":11385,"status":"notFound","best_line":736,"moves":{"extend":36044,"hkFound":3,"memoSkip":29051,"propagate":1,"restart":100,"rotate":1503,"window":3}}
+{"vertices":522,"edges":783,"status":"notFound","best_line":510,"moves":{"extend":46094,"hkFound":786,"memoSkip":13508,"restart":100,"rotate":29812,"window":786}}
+{"vertices":6164,"edges":10289,"status":"notFound","best_line":1348,"moves":{"extend":52349,"hkFound":249,"memoSkip":64749,"propagate":1,"restart":100,"rotate":5378,"take":14,"window":249}}
+{"vertices":6164,"edges":10289,"status":"notFound","best_line":1148,"moves":{"extend":42034,"hkFound":278,"memoSkip":29297,"propagate":1,"restart":100,"rotate":9318,"window":278}}
+{"vertices":6164,"edges":8840,"status":"notFound","best_line":1526,"moves":{"extend":84548,"hkFound":247,"memoSkip":77570,"propagate":1,"restart":100,"rotate":6122,"take":23,"window":247}}
+{"vertices":6178,"edges":9268,"status":"notFound","error":"context deadline exceeded","best_line":5213,"moves":{"extend":42108,"hkFound":627,"memoSkip":204946,"restart":8,"rotate":13769,"take":8,"window":627}}
+{"vertices":6186,"edges":9279,"status":"notFound","error":"context deadline exceeded","best_line":5256,"moves":{"extend":29495,"hkFound":399,"memoSkip":120469,"restart":6,"rotate":12856,"window":399}}
+{"vertices":6245,"edges":10143,"status":"notFound","error":"context deadline exceeded","best_line":2011,"moves":{"extend":18455,"hkFound":477,"memoSkip":57783,"propagate":1,"restart":14,"rotate":47108,"take":617,"window":477}}
+{"vertices":6264,"edges":15408,"status":"notFound","best_line":2093,"moves":{"extend":120774,"hkFound":295,"memoSkip":205718,"propagate":1,"restart":100,"rotate":7687,"window":295}}
+{"vertices":6282,"edges":9423,"status":"notFound","error":"context deadline exceeded","best_line":5512,"moves":{"extend":25413,"hkFound":341,"memoSkip":88268,"restart":4,"rotate":12629,"window":341}}
+{"vertices":6294,"edges":10471,"status":"notFound","best_line":1280,"moves":{"extend":44265,"hkFound":401,"memoSkip":86797,"propagate":1,"restart":100,"rotate":12247,"take":584,"window":401}}
+{"vertices":6297,"edges":14472,"status":"notFound","best_line":1667,"moves":{"extend":115561,"hkFound":416,"memoSkip":288514,"propagate":1,"restart":100,"rotate":7322,"window":416}}
+{"vertices":526,"edges":790,"status":"notFound","best_line":477,"moves":{"extend":40542,"hkFound":885,"memoSkip":29236,"restart":100,"rotate":27388,"take":100,"window":885}}
+{"vertices":6303,"edges":15666,"status":"notFound","best_line":2406,"moves":{"extend":133252,"hkFound":327,"memoSkip":281643,"propagate":1,"restart":100,"rotate":7627,"window":327}}
+{"vertices":6348,"edges":11796,"status":"notFound","best_line":875,"moves":{"extend":25492,"hkFound":1,"memoSkip":20128,"propagate":1,"restart":100,"rotate":1140,"window":1}}
+{"vertices":6348,"edges":11804,"status":"notFound","best_line":1784,"moves":{"extend":117702,"hkFound":127,"memoSkip":126672,"propagate":1,"restart":100,"rotate":5858,"window":127}}
+{"vertices":6348,"edges":10553,"status":"notFound","best_line":1538,"moves":{"extend":80810,"hkFound":388,"memoSkip":100986,"propagate":1,"restart":100,"rotate":11729,"take":22,"window":388}}
+{"vertices":6350,"edges":9989,"status":"notFound","error":"context deadline exceeded","best_line":1965,"moves":{"extend":5838,"hkFound":195,"memoSkip":15329,"propagate":1,"restart":5,"rotate":43163,"take":1,"window":195}}
+{"vertices":6382,"edges":10792,"status":"notFound","best_line":957,"moves":{"extend":43716,"hkFound":9,"memoSkip":23407,"propagate":1,"restart":100,"rotate":2755,"window":9}}
+{"vertices":6405,"edges":15430,"status":"notFound","best_line":2160,"moves":{"extend":107853,"hkFound":250,"memoSkip":151643,"propagate":1,"restart":100,"rotate":6273,"window":250}}
+{"vertices":6412,"edges":10762,"status":"notFound","best_line":2250,"moves":{"extend":111524,"hkFound":37,"memoSkip":53622,"propagate":1,"restart":100,"rotate":4575,"take":1055,"window":37}}
+{"vertices":6468,"edges":10933,"status":"notFound","best_line":2102,"moves":{"extend":110624,"hkFound":115,"memoSkip":114412,"propagate":1,"restart":100,"rotate":3822,"window":115}}
+{"vertices":6494,"edges":10941,"status":"notFound","error":"context deadline exceeded","best_line":1440,"moves":{"extend":6931,"hkFound":397,"memoSkip":48432,"propagate":1,"restart":7,"rotate":66010,"take":60,"window":397}}
+{"vertices":534,"edges":801,"status":"notFound","best_line":514,"moves":{"extend":38885,"hkFound":894,"memoSkip":34036,"restart":100,"rotate":24625,"window":894}}
+{"vertices":6498,"edges":10629,"status":"notFound","best_line":1624,"moves":{"extend":62196,"hkFound":370,"memoSkip":122218,"propagate":1,"restart":100,"rotate":9069,"take":3,"window":370}}
+{"vertices":6519,"edges":12848,"status":"notFound","best_line":2434,"moves":{"extend":131931,"hkFound":15,"memoSkip":87664,"propagate":1,"restart":100,"rotate":4711,"window":15}}
+{"vertices":6524,"edges":9374,"status":"notFound","best_line":1816,"moves":{"extend":78435,"hkFound":342,"memoSkip":88316,"propagate":1,"restart":100,"rotate":7457,"window":342}}
+{"vertices":6543,"edges":15250,"status":"notFound","best_line":2385,"moves":{"extend":119594,"hkFound":331,"memoSkip":198421,"propagate":1,"restart":100,"rotate":8076,"window":331}}
+{"vertices":6544,"edges":10925,"status":"notFound","best_line":1644,"moves":{"extend":84860,"hkFound":253,"memoSkip":100300,"propagate":1,"restart":100,"rotate":11238,"take":4458,"window":253}}
+{"vertices":6574,"edges":9862,"status":"notFound","error":"context deadline exceeded","best_line":5628,"moves":{"extend":26068,"hkFound":419,"memoSkip":130882,"restart":4,"rotate":11883,"take":3,"window":419}}
+{"vertices":6576,"edges":10186,"status":"notFound","error":"context deadline exceeded","best_line":1668,"moves":{"extend":8822,"hkFound":120,"memoSkip":12286,"propagate":1,"restart":12,"rotate":45320,"take":4,"window":120}}
+{"vertices":6598,"edges":9898,"status":"notFound","error":"context deadline exceeded","best_line":5512,"moves":{"extend":26101,"hkFound":322,"memoSkip":121619,"restart":4,"rotate":11706,"take":2,"window":322}}
+{"vertices":6604,"edges":9490,"status":"notFound","best_line":2477,"moves":{"extend":127244,"hkFound":1095,"memoSkip":258313,"propagate":1,"restart":100,"rotate":20000,"window":1095}}
+{"vertices":6606,"edges":9909,"status":"notFound","error":"context deadline exceeded","best_line":5617,"moves":{"extend":37300,"hkFound":467,"memoSkip":168874,"restart":7,"rotate":12266,"window":467}}
+{"vertices":540,"edges":811,"status":"notFound","best_line":338,"moves":{"extend":15200,"hkFound":21,"memoSkip":525,"restart":100,"rotate":7052,"window":21}}
+{"vertices":6620,"edges":28718,"status":"notFound","error":"context deadline exceeded","best_line":1254,"moves":{"extend":39908,"hkFound":409,"memoSkip":14501,"restart":95,"rotate":53634,"take":22644,"window":409}}
+{"vertices":6630,"edges":10578,"status":"notFound","best_line":3360,"moves":{"extend":165963,"hkFound":400,"memoSkip":250063,"propagate":1,"restart":100,"rotate":14692,"take":19,"window":400}}
+{"vertices":6654,"edges":15620,"status":"notFound","best_line":2171,"moves":{"extend":122299,"hkFound":299,"memoSkip":253457,"propagate":1,"restart":100,"rotate":7171,"window":299}}
+{"vertices":6682,"edges":12223,"status":"notFound","best_line":1314,"moves":{"extend":41877,"hkFound":296,"memoSkip":44772,"propagate":1,"restart":100,"rotate":9727,"take":1493,"window":296}}
+{"vertices":6735,"edges":11504,"status":"notFound","best_line":2208,"moves":{"extend":118657,"hkFound":40,"memoSkip":43745,"propagate":1,"restart":100,"rotate":5101,"take":1567,"window":40}}
+{"vertices":6840,"edges":22392,"status":"notFound","best_line":823,"moves":{"extend":19671,"hkFound":163,"memoSkip":2951,"restart":100,"rotate":14057,"take":11496,"window":163}}
+{"vertices":6852,"edges":11126,"status":"notFound","best_line":1042,"moves":{"extend":44634,"hkFound":78,"memoSkip":17944,"propagate":1,"restart":100,"rotate":3758,"take":1553,"window":78}}
+{"vertices":6858,"edges":10287,"status":"notFound","error":"context deadline exceeded","best_line":5881,"moves":{"extend":27579,"hkFound":365,"memoSkip":120743,"restart":4,"rotate":11191,"window":365}}
+{"vertices":6916,"edges":11652,"status":"notFound","best_line":1788,"moves":{"extend":69743,"hkFound":720,"memoSkip":114601,"propagate":1,"restart":100,"rotate":17145,"take":4377,"window":720}}
+{"vertices":6925,"edges":11727,"status":"notFound","best_line":2130,"moves":{"extend":79623,"hkFound":139,"memoSkip":62148,"propagate":1,"restart":100,"rotate":7130,"take":532,"window":139}}
+{"vertices":540,"edges":72901,"status":"found","closed_by":"propagate","best_line":0,"moves":{"propagate":1}}
+{"vertices":6930,"edges":11340,"status":"notFound","best_line":2723,"moves":{"extend":131054,"hkFound":1,"memoSkip":88119,"propagate":1,"restart":100,"rotate":2752,"window":1}}
+{"vertices":6939,"edges":11528,"status":"notFound","best_line":1497,"moves":{"extend":61893,"hkFound":683,"memoSkip":235339,"propagate":1,"restart":100,"rotate":16397,"take":1269,"window":683}}
+{"vertices":7004,"edges":11361,"status":"notFound","error":"context deadline exceeded","best_line":1835,"moves":{"extend":3269,"hkFound":262,"memoSkip":12553,"propagate":1,"restart":2,"rotate":53849,"window":262}}
+{"vertices":7020,"edges":30518,"status":"notFound","error":"context deadline exceeded","best_line":1258,"moves":{"extend":42582,"hkFound":414,"memoSkip":26546,"restart":98,"rotate":55046,"take":24510,"window":414}}
+{"vertices":7042,"edges":10564,"status":"notFound","error":"context deadline exceeded","best_line":5915,"moves":{"extend":27620,"hkFound":501,"memoSkip":194896,"restart":4,"rotate":10998,"take":4,"window":501}}
+{"vertices":7102,"edges":11680,"status":"notFound","best_line":2901,"moves":{"extend":162858,"hkFound":236,"memoSkip":178247,"propagate":1,"restart":100,"rotate":9174,"take":488,"window":236}}
+{"vertices":7104,"edges":11952,"status":"notFound","best_line":2980,"moves":{"extend":114374,"hkFound":159,"memoSkip":124053,"propagate":1,"restart":100,"rotate":6423,"take":882,"window":159}}
+{"vertices":7124,"edges":10092,"status":"notFound","error":"context deadline exceeded","best_line":1476,"moves":{"extend":2783,"hkFound":330,"memoSkip":15819,"propagate":1,"restart":5,"rotate":54312,"take":1,"window":330}}
+{"vertices":7138,"edges":12824,"status":"notFound","best_line":2085,"moves":{"extend":124704,"hkFound":1062,"memoSkip":292734,"propagate":1,"restart":100,"rotate":20880,"take":823,"window":1062}}
+{"vertices":7209,"edges":11910,"status":"notFound","error":"context deadline exceeded","best_line":1974,"moves":{"extend":3397,"hkFound":167,"memoSkip":13865,"propagate":1,"restart":2,"rotate":55547,"take":43,"window":167}}
+{"vertices":546,"edges":819,"status":"notFound","best_line":514,"moves":{"extend":47567,"hkFound":546,"memoSkip":15637,"restart":100,"rotate":26850,"window":546}}
+{"vertices":7218,"edges":10827,"status":"notFound","error":"context deadline exceeded","best_line":6090,"moves":{"extend":16983,"hkFound":282,"memoSkip":97126,"restart":2,"rotate":9566,"window":282}}
+{"vertices":7295,"edges":11907,"status":"notFound","error":"context deadline exceeded","best_line":3253,"moves":{"extend":30684,"hkFound":698,"memoSkip":157819,"propagate":1,"restart":16,"rotate":33930,"take":1724,"window":698}}
+{"vertices":7376,"edges":13617,"status":"notFound","best_line":1629,"moves":{"extend":64459,"hkFound":40,"memoSkip":26993,"propagate":1,"restart":100,"rotate":4689,"take":487,"window":40}}
+{"vertices":7386,"edges":14841,"status":"notFound","best_line":2480,"moves":{"extend":126019,"hkFound":5,"memoSkip":91594,"propagate":1,"restart":100,"rotate":4515,"window":5}}
+{"vertices":7418,"edges":11885,"status":"notFound","best_line":2654,"moves":{"extend":165763,"hkFound":478,"memoSkip":259861,"propagate":1,"restart":100,"rotate":22774,"take":18,"window":478}}
+{"vertices":7420,"edges":32318,"status":"notFound","error":"context deadline exceeded","best_line":1403,"moves":{"extend":38571,"hkFound":385,"memoSkip":17015,"restart":93,"rotate":49168,"take":23581,"window":385}}
+{"vertices":7434,"edges":11910,"status":"notFound","best_line":2886,"moves":{"extend":153854,"hkFound":275,"memoSkip":78654,"propagate":1,"restart":100,"rotate":15797,"take":26,"window":275}}
+{"vertices":7470,"edges":12839,"status":"notFound","best_line":2952,"moves":{"extend":148085,"hkFound":94,"memoSkip":123217,"propagate":1,"restart":100,"rotate":4828,"window":94}}
+{"vertices":7480,"edges":10628,"status":"notFound","error":"context deadline exceeded","best_line":2611,"moves":{"extend":103488,"hkFound":1005,"memoSkip":232970,"propagate":1,"restart":96,"rotate":27038,"take":61,"window":1005}}
+{"vertices":7482,"edges":11223,"status":"notFound","error":"context deadline exceeded","best_line":6378,"moves":{"extend":24023,"hkFound":349,"memoSkip":123246,"restart":3,"rotate":10146,"window":349}}
+{"vertices":546,"edges":825,"status":"notFound","best_line":448,"moves":{"extend":28469,"hkFound":32,"memoSkip":8068,"propagate":1,"restart":100,"rotate":1859,"window":32}}
+{"vertices":7566,"edges":11349,"status":"notFound","error":"context deadline exceeded","best_line":6477,"moves":{"extend":23985,"hkFound":407,"memoSkip":145025,"restart":3,"rotate":9615,"window":407}}
+{"vertices":7620,"edges":12251,"status":"notFound","error":"context deadline exceeded","best_line":2851,"moves":{"extend":16806,"hkFound":9,"memoSkip":4011,"propagate":1,"restart":9,"rotate":26079,"take":3,"window":9}}
+{"vertices":7620,"edges":33218,"status":"notFound","error":"context deadline exceeded","best_line":1670,"moves":{"extend":31791,"hkFound":354,"memoSkip":12626,"restart":72,"rotate":45704,"take":19204,"window":354}}
+{"vertices":7650,"edges":12234,"status":"notFound","best_line":4524,"moves":{"extend":166110,"hkFound":639,"memoSkip":571015,"propagate":1,"restart":100,"rotate":11915,"take":9,"window":639}}
+{"vertices":7695,"edges":25191,"status":"notFound","best_line":1033,"moves":{"extend":23006,"hkFound":216,"memoSkip":10421,"restart":100,"rotate":17927,"take":13209,"window":216}}
+{"vertices":7698,"edges":12868,"status":"notFound","error":"context deadline exceeded","best_line":1591,"moves":{"extend":4856,"hkFound":139,"memoSkip":5992,"propagate":1,"restart":9,"rotate":50110,"take":192,"window":139}}
+{"vertices":7824,"edges":12245,"status":"notFound","error":"context deadline exceeded","best_line":3328,"moves":{"extend":33375,"hkFound":477,"memoSkip":76733,"propagate":1,"restart":26,"rotate":58557,"take":7,"window":477}}
+{"vertices":7850,"edges":12408,"status":"notFound","error":"context deadline exceeded","best_line":2426,"moves":{"extend":4232,"hkFound":177,"memoSkip":60818,"propagate":1,"restart":1,"rotate":22840,"take":2,"window":177}}
+{"vertices":7914,"edges":11871,"status":"notFound","error":"context deadline exceeded","best_line":6717,"moves":{"extend":19044,"hkFound":279,"memoSkip":97234,"restart":2,"rotate":8677,"window":279}}
+{"vertices":7918,"edges":11608,"status":"notFound","best_line":1894,"moves":{"extend":89512,"hkFound":705,"memoSkip":104697,"propagate":1,"restart":100,"rotate":21469,"window":705}}
+{"vertices":550,"edges":826,"status":"notFound","best_line":510,"moves":{"extend":42911,"hkFound":506,"memoSkip":16705,"restart":100,"rotate":22373,"take":86,"window":506}}
+{"vertices":8020,"edges":35018,"status":"notFound","error":"context deadline exceeded","best_line":1659,"moves":{"extend":30150,"hkFound":283,"memoSkip":13131,"restart":61,"rotate":41073,"take":19487,"window":283}}
+{"vertices":8262,"edges":12393,"status":"notFound","error":"context deadline exceeded","best_line":7043,"moves":{"extend":19825,"hkFound":284,"memoSkip":98711,"restart":2,"rotate":7885,"window":284}}
+{"vertices":8272,"edges":13687,"status":"notFound","error":"context deadline exceeded","best_line":1498,"moves":{"extend":1764,"hkFound":50,"memoSkip":3324,"propagate":1,"restart":2,"rotate":44476,"take":1,"window":50}}
+{"vertices":8380,"edges":13329,"status":"notFound","error":"context deadline exceeded","best_line":1792,"moves":{"extend":5219,"hkFound":41,"memoSkip":3203,"propagate":1,"restart":3,"rotate":37890,"take":2,"window":41}}
+{"vertices":8401,"edges":13828,"status":"notFound","error":"context deadline exceeded","best_line":2782,"moves":{"extend":97164,"hkFound":791,"memoSkip":381481,"propagate":1,"restart":79,"rotate":18249,"take":546,"window":791}}
+{"vertices":8544,"edges":14927,"status":"notFound","best_line":2266,"moves":{"extend":109529,"hkFound":378,"memoSkip":264155,"propagate":1,"restart":100,"rotate":4406,"window":378}}
+{"vertices":8550,"edges":27990,"status":"notFound","best_line":647,"moves":{"extend":20974,"hkFound":188,"memoSkip":7455,"restart":100,"rotate":14997,"take":11986,"window":188}}
+{"vertices":8562,"edges":12843,"status":"notFound","error":"context deadline exceeded","best_line":7266,"moves":{"extend":20285,"hkFound":310,"memoSkip":121914,"restart":2,"rotate":7529,"window":310}}
+{"vertices":8613,"edges":14352,"status":"notFound","error":"context deadline exceeded","best_line":4351,"moves":{"extend":97163,"hkFound":624,"memoSkip":467534,"propagate":1,"restart":46,"rotate":12690,"take":663,"window":624}}
+{"vertices":8886,"edges":13329,"status":"notFound","error":"context deadline exceeded","best_line":7528,"moves":{"extend":21151,"hkFound":230,"memoSkip":98078,"restart":2,"rotate":7356,"window":230}}

@@ -1,0 +1,11 @@
+ord,version,file,finished,found,solver_minutes,note
+1,Pósa (línea base),step2-fhcp2000.csv,244,0,18.5,corrida parcial: 244 grafos
+2,extend + rotate,step2-fhcp2000.csv,245,0,0.0,corrida parcial: 245 grafos
+3,+ take,step3-fhcp2000.csv,338,0,0.3,""
+4,+ línea BFS,step3b-fhcp2000.csv,338,22,0.3,""
+5,+ reducciones,step4-fhcp2000.csv,338,33,0.2,""
+6,+ ventanas exactas,step6-fhcp2000.csv,338,40,1.0,"incluye split and stitch, quitado después"
+7,+ reinicios (100),fhcp2000-2026-12-10_191619.csv,333,139,18.1,paso 9 del registro de cambios
+8,raíces más lejanas (revertido),fhcp2000-2026-12-10_224231.csv,332,126,19.0,"paso 12, revertido"
+9,"sin give, sin reintento, una ventana",combined-fhcp.csv,329,141,14.5,poda por estadísticas
+10,+ closeRotations (final),branching-debug-fhcp.csv,323,239,25.9,"corrida final, solo los 338 de ≤ 2000"

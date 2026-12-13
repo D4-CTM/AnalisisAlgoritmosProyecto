@@ -1,0 +1,5 @@
+variant,both_finished,base_found,variant_found,lost,gained,variant_min,base_min
+combined,323,136,141,12,17,12.5,28.8
+dfs,310,124,21,106,3,35.1,27.6
+nogive,322,135,141,11,17,22.5,28.7
+restarts1000,214,138,156,0,18,15.1,5.7
