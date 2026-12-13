@@ -35,7 +35,7 @@ func forEachEdge(g graph.Graph, emit func(i, j uint32, w float32, weighted bool)
 		row = row[:0]
 
 		if weighted {
-			seq, _, err := g.WeightedNeighboors(i, -1)
+			seq, _, err := g.WeightedNeighbors(i, -1)
 			if err != nil {
 				return err
 			}
@@ -43,7 +43,7 @@ func forEachEdge(g graph.Graph, emit func(i, j uint32, w float32, weighted bool)
 				row = append(row, neighbor{j, w})
 			}
 		} else {
-			seq, _, err := g.UnweightedNeighboors(i, -1)
+			seq, _, err := g.UnweightedNeighbors(i, -1)
 			if err != nil {
 				return err
 			}

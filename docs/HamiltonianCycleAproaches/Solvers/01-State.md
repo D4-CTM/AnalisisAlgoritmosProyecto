@@ -57,7 +57,7 @@ func NewState(g graph.Graph, seed uint64) (*State, error) {
 	for v := range uint32(n) {
 		s.Adj[v] = NewBitset(n)
 		s.Forced[v] = NewBitset(n)
-		neighbours, _, err := g.UnweightedNeighboors(v, -1)
+		neighbours, _, err := g.UnweightedNeighbors(v, -1)
 		// ...
 		for u := range neighbours {
 			s.Adj[v].Add(u)

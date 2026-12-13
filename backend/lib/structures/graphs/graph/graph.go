@@ -37,12 +37,12 @@ type Graph interface {
 	Kind() GraphType
 	// Returns an iterator with the idx and weight of each neighboor. Verifies the vertex has more than (> req) the second parameter.
 	// Fails on graphs that don't store weights (BitMapGraph).
-	WeightedNeighboors(uint32, int) (iter.Seq2[uint32, float32], uint32, error)
+	WeightedNeighbors(uint32, int) (iter.Seq2[uint32, float32], uint32, error)
 	// Returns an iterator with the idx of each neighboor. Verifies the vertex has more than (> req) the second parameter
-	UnweightedNeighboors(uint32, int) (iter.Seq[uint32], uint32, error)
+	UnweightedNeighbors(uint32, int) (iter.Seq[uint32], uint32, error)
 	// Check if it has the src (param 1) vert idx has the target (param 2) vert idx as a neighboor
-	HasNeighboor(uint32, uint32) bool
-	// Reports whether the graph stores edge weights. When false, WeightedNeighboors always fails.
+	HasNeighbor(uint32, uint32) bool
+	// Reports whether the graph stores edge weights. When false, WeightedNeighbors always fails.
 	Weighted() bool
 	// Fails if the underlying structure is inconsistent with the vertex count.
 	// Graphs built by this package are always valid; this guards hand-built ones before they are traversed.

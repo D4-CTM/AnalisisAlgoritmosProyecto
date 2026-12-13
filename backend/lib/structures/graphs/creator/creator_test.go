@@ -12,7 +12,7 @@ var kinds = []graph.GraphType{graph.MATRIX, graph.LIST, graph.BIT_MAP}
 
 func neighborsOf(t *testing.T, g graph.Graph, i uint32) []uint32 {
 	t.Helper()
-	seq, _, err := g.UnweightedNeighboors(i, -1)
+	seq, _, err := g.UnweightedNeighbors(i, -1)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -37,7 +37,7 @@ func checkInvariants(t *testing.T, g graph.Graph, kind graph.GraphType, vertices
 			if j == i {
 				t.Fatalf("self loop at #%d", i)
 			}
-			if !g.HasNeighboor(j, i) {
+			if !g.HasNeighbor(j, i) {
 				t.Fatalf("edge (%d, %d) is not symmetric", i, j)
 			}
 			degrees[i]++
@@ -96,7 +96,7 @@ func TestHamiltonian(t *testing.T) {
 				checkInvariants(t, g, kind, tc.verts, tc.edges)
 
 				for i := range tc.verts {
-					if next := (i + 1) % tc.verts; !g.HasNeighboor(i, next) {
+					if next := (i + 1) % tc.verts; !g.HasNeighbor(i, next) {
 						t.Fatalf("%s kind %d: missing cycle edge (%d, %d)", tc.name, kind, i, next)
 					}
 				}
@@ -149,7 +149,7 @@ func TestRandomIsNotLabelOrdered(t *testing.T) {
 		}
 
 		for i := range uint32(30) {
-			if !g.HasNeighboor(i, (i+1)%30) {
+			if !g.HasNeighbor(i, (i+1)%30) {
 				return
 			}
 		}

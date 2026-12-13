@@ -99,7 +99,7 @@ func Shuffled(t *testing.T, g graph.Graph, r *rand.Rand) graph.Graph {
 	}
 	for u := range n {
 		for v := u + 1; v < n; v++ {
-			if g.HasNeighboor(u, v) {
+			if g.HasNeighbor(u, v) {
 				out.AddEdge(uint32(perm[u]), uint32(perm[v]), 1)
 			}
 		}
@@ -141,7 +141,7 @@ func ValidCycle(g graph.Graph, cycle []uint32) error {
 		seen[v] = true
 
 		next := cycle[(i+1)%n]
-		if !g.HasNeighboor(v, next) {
+		if !g.HasNeighbor(v, next) {
 			return fmt.Errorf("%d-%d is not an edge of the graph", v, next)
 		}
 	}

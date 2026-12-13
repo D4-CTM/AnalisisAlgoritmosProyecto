@@ -49,7 +49,7 @@ func verifyClique(t *testing.T, g graph.Graph, verts []uint32, k uint32) {
 		}
 		seen[u] = true
 		for j := i + 1; j < len(verts); j++ {
-			if !g.HasNeighboor(u, verts[j]) {
+			if !g.HasNeighbor(u, verts[j]) {
 				t.Fatalf("missing edge (%d, %d) in reported clique %v", u, verts[j], verts)
 			}
 		}
