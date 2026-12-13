@@ -1,0 +1,218 @@
+@import "tailwindcss";
+
+.casino-room-bg {
+  background-color: #071a12;
+  background-image:
+    radial-gradient(ellipse 74% 58% at 50% 46%, rgba(21, 94, 55, 0.34) 0%, rgba(7, 26, 18, 0.92) 68%, #04110b 100%),
+    radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.09) 0%, transparent 48%);
+}
+
+@keyframes table-zoom-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.94) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes lobby-fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes banner-pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes spotlight-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes chip-pulse {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-1.5px) scale(1.07);
+  }
+}
+
+@keyframes card-reveal-lift {
+  0% {
+    transform: translateY(3px) scale(0.92);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes signal-dash-flow {
+  0% {
+    stroke-dashoffset: 22;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes deal-from-dealer {
+  0% {
+    opacity: 0;
+    transform: translate(var(--from-x, 0px), var(--from-y, -90px)) scale(0.48);
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+
+@keyframes card-deal-from-dealer {
+  0% {
+    opacity: 0;
+    transform: translate(var(--from-x, 0px), var(--from-y, -110px)) scale(0.52);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+
+@keyframes chip-drop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-13px) scale(0.84);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(1px) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+.animate-table-zoom {
+  animation: table-zoom-in 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-lobby-in {
+  animation: lobby-fade-in 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-banner-pop {
+  animation: banner-pop-in 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.svg-spotlight-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spotlight-pulse 2.1s ease-in-out infinite;
+}
+
+.svg-chip-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: chip-pulse 1.9s ease-in-out infinite;
+}
+
+.svg-card-reveal {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: card-reveal-lift 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.svg-signal-flow {
+  animation: signal-dash-flow 1.4s linear infinite;
+}
+
+.svg-deal-from-dealer {
+  animation: deal-from-dealer 440ms cubic-bezier(0.18, 0.9, 0.28, 1) backwards;
+}
+
+.svg-card-deal-from-dealer {
+  animation: card-deal-from-dealer 480ms cubic-bezier(0.16, 0.92, 0.26, 1) backwards;
+}
+
+.svg-chip-drop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: chip-drop-in 340ms cubic-bezier(0.22, 1.15, 0.36, 1) backwards;
+}
+
+.seat-hand-group {
+  transition:
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 360ms ease;
+}
+
+.chip-stack-mover {
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 300ms ease;
+}
+
+.ante-chip-mover {
+  transition:
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms ease;
+}
+
+.chip-stack-group {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-table-zoom,
+  .animate-lobby-in,
+  .animate-banner-pop,
+  .svg-spotlight-pulse,
+  .svg-chip-pulse,
+  .svg-card-reveal,
+  .svg-signal-flow,
+  .svg-deal-from-dealer,
+  .svg-card-deal-from-dealer,
+  .svg-chip-drop {
+    animation: none;
+  }
+
+  .seat-hand-group,
+  .chip-stack-mover,
+  .ante-chip-mover,
+  .chip-stack-group {
+    transition: none;
+  }
+}

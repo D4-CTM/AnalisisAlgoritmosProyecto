@@ -4,6 +4,7 @@ import (
 	"backend/src/web/routes"
 	"context"
 	"log"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
@@ -16,9 +17,23 @@ const (
 	ADDR string = ":5461"
 )
 
+func corsMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Header("Access-Control-Allow-Origin", "*")
+		c.Header("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS")
+		c.Header("Access-Control-Allow-Headers", "Content-Type")
+		if c.Request.Method == http.MethodOptions {
+			c.AbortWithStatus(http.StatusNoContent)
+			return
+		}
+		c.Next()
+	}
+}
+
 func main() {
 	r := gin.Default()
 	r.SetTrustedProxies([]string{"0.0.0.0"})
+	r.Use(corsMiddleware())
 
 	log.Println("Starting server...")
 	// Graph creators
@@ -36,6 +51,8 @@ func main() {
 	r.PUT("/api/graph/:graphType/clique", routes.CliqueSolver)
 	r.PUT("/api/graph/:graphType/clique/:solver", routes.CliqueSolver)
 	r.GET("/api/clique/casino", routes.CasinoDemo)
+	r.GET("/api/clique/casino/trace", routes.CasinoTrace)
+	r.POST("/api/clique/trace", routes.CustomCliqueTrace)
 
 	// To graphic representation
 	r.PUT("/api/graph/:graphType/drawer/:format", routes.DrawGraph)

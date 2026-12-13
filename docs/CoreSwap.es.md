@@ -9,7 +9,7 @@ Documento técnico de la versión propia implementada en `backend/lib/solvers/cl
 En el salón VIP del casino hay $n$ jugadores (vértices), conectados por una arista cuando intercambian señas o cubren apuestas entre sí. Buscamos una **banda de $k$ tramposos** donde todos estén coludidos con todos. A diferencia de `Bron–Kerbosch` (que recorre un árbol recursivo exponencial), **CoreSwap** es un algoritmo **iterativo, sin recursión y estrictamente polinomial** en 4 pasos:
 
 1. **Fase 1a — Poda $(k-1)$-core (`peelKCore`):** cualquiera con menos de $k-1$ cómplices no puede estar en una banda de $k$. Se expulsa en cascada; si quedan $< k$ sospechosos, la mesa está limpia (**certeza del 100%**).
-2. **Fase 1b — Cota por coloración voraz en bits (`greedyColorCount`):** intenta repartir los sospechosos sobrevivientes en menos de $k$ "mesas" sin amigos en la misma mesa. Si $< k$ colores bastan, por principio del palomar no puede haber una $k$-clique (**certeza del 100%**).
+2. **Ranking por triángulos en el núcleo (`countCoreTriangles`) + Fase 1b — Cota por coloración voraz en bits (`greedyColorCount`):** para $k \ge 3$, cuenta en cuántos triángulos participa cada sospechoso dentro del núcleo para priorizar grupos densos sobre nodos puente, e intenta repartir el núcleo en menos de $k$ "mesas" sin amigos juntos (probando orden por triángulos y por grado). Si $< k$ colores bastan, por principio del palomar no puede haber una $k$-clique (**certeza del 100%**).
 3. **Fase 2 — Construcción voraz por soporte común (`buildGreedy`):** prueba hasta `MAX_STARTS = 32` semillas de mayor grado en el núcleo, sumando en cada paso al candidato que comparte más vecinos dentro del grupo candidato usando `AND` + `bits.OnesCount64`.
 4. **Fase 3 — Reparación local `1-swap` con memoria tabú y aspiración (`repairClique`):** si la fase voraz se atasca en una clique maximal trampa de tamaño $< k$, busca un vértice externo *1-missing* (conectado a todos los miembros excepto **uno**), expulsa al bloqueador a una lista tabú por `TABU_TENURE = 7` pasos (con excepción si el intercambio completa de inmediato la $k$-clique) y reintenta expandir, hasta `MAX_REPAIR_STEPS = 64` pasos.
 
@@ -42,17 +42,17 @@ Sea $n = \text{verts}$ (`g.Vertices()`), $m = \text{edges}$ (`g.Edges()`), $w = 
 2. **Poda en cascada (líneas 194–212):** cada vértice entra a `queue` a lo sumo una vez ($|queue| \le n$). Para cada vértice extraído $u$, recorre sus $w$ palabras (`rows[...] & alive[w]`) y por cada bit encendido (`bits.TrailingZeros64`) decrementa `deg[nb]`. En total entre todas las iteraciones, la suma de palabras inspeccionadas es $\le n \cdot w$ y la suma de bits procesados es $\le 2m$.
    $$T_{\text{peel}}(n) = O(n \cdot w + m) = O(n \cdot w)$$
 
-### 3.3 Ordenamiento de semillas (`v1.go`, líneas 75–98)
-- Extraer hasta $n$ vértices vivos desde `alive` con `bits.TrailingZeros64`: $O(w + n)$.
-- `slices.SortFunc(seeds, ...)`: ordenamiento en Go ($O(a \log a)$ sobre `aliveCount <= n`), acotado por $O(n \log n)$.
+### 3.3 Conteo de triángulos y ordenamiento (`v1.go`, líneas 74–115 y 232–259)
+- **`countCoreTriangles` (cuando $k \ge 3$):** para cada vértice vivo $u$ ($\le n$), construye `nbrs = alive & rows[u]` en $O(w)$, luego recorre sus $\deg_{\text{core}}(u)$ vecinos y suma `OnesCount64(nbrs & rows[v])` en $O(w)$. Sumado sobre todo el núcleo, inspecciona $2m_{\text{core}} \le 2m$ pares:
+  $$T_{\text{tri}}(n) = O(n \cdot w + m \cdot w) \subseteq O(n^2 \cdot w)$$
+- **Ordenamiento (`slices.SortFunc`):** extraer `alive` toma $O(w + n)$ y ordenar hasta $n$ semillas por `(triScore, coreDeg)` toma $O(n \log n)$.
 
-### 3.4 Fase 1b: `greedyColorCount` (`v1.go`, líneas 219–254)
-- Itera sobre `order` (a lo sumo $n$ vértices).
-- Para cada vértice $v$, prueba las clases de color ya abiertas `c < colorsUsed`. Como la función retorna `k` inmediatamente si intenta abrir un $k$-ésimo color (líneas 244–246), siempre se cumple `colorsUsed <= k - 1`.
-- Revisar conflicto contra una clase `c` recorre a lo sumo $w$ palabras `uint64` (`colorBits[...] & rows[...] != 0`).
-  $$T_{\text{color}}(n) = O(n \cdot k \cdot w)$$
+### 3.4 Fase 1b: `greedyColorCount` (`v1.go`, líneas 117–149 y 261–295)
+- Se ejecuta sobre el orden por triángulos y, si usa $\ge k$ colores, sobre un clon ordenado por `coreDeg` ($O(n \log n)$).
+- Para cada vértice $v$ ($\le n$), prueba las clases de color abiertas (`colorsUsed <= n`) revisando conflictos en $O(w)$ palabras `uint64`:
+  $$T_{\text{color}}(n) = O(n \cdot \chi_{\text{greedy}} \cdot w) \subseteq O(n^2 \cdot w)$$
 
-### 3.5 Fase 2: `buildGreedy` (`v1.go`, líneas 123–150 y 258–312)
+### 3.5 Fase 2: `buildGreedy` (`v1.go`, líneas 155–186 y 297–353)
 - El bucle principal en `SolverV1` ejecuta `buildGreedy` como máximo $S = \min(\text{aliveCount}, \text{MAX\_STARTS}) \le 32$ veces.
 - Dentro de `buildGreedy`:
   1. Inicializar `cands` con `alive & rows[seed]`: $O(w)$.
@@ -78,15 +78,15 @@ Sea $n = \text{verts}$ (`g.Vertices()`), $m = \text{edges}$ (`g.Edges()`), $w = 
 
 Sumando las 4 fases:
 
-$$T_{\text{CoreSwap}}(n) = \Theta(n \cdot w) + O(n \log n) + O(n \cdot k \cdot w) + O(S \cdot k \cdot n \cdot w) + O(R \cdot k \cdot n \cdot w)$$
+$$T_{\text{CoreSwap}}(n) = \Theta(n \cdot w) + O(n^2 \cdot w) + O(n \log n) + O(S \cdot k \cdot n \cdot w) + O(R \cdot k \cdot n \cdot w)$$
 
 Factorizando los términos dominantes (con $S \le 32$, $R = 64$ y $w = \lceil n/64 \rceil$):
 
 $$T_{\text{CoreSwap}}(n) = O\!\left(n \log n + (S + R) \cdot k \cdot n \cdot \left\lceil \frac{n}{64} \right\rceil\right)$$
 
-- **Para $k$ fijo** (por ejemplo $k = 5$ en la mesa del casino): $T(n) = \Theta(n^2 / 64)$ en el peor caso, con constante práctica reducida por la representación en palabras de 64 bits.
-- **Para $k = \Theta(n)$**: $T(n) = O(n^3 / 64)$.
-- **Espacio auxiliar:** $O(k \cdot w + n)$, sin asignaciones recursivas.
+- **Por qué en grafos chicos/medianos es ~3x–5x más lento que `Bron–Kerbosch`:** el precalculo de triángulos y la doble coloración sobre todo el núcleo cuesta ~3–12 µs fijos en Go ($O(n^2 \cdot w)$), mientras que `Bron–Kerbosch v1` en grafos pequeños con clique cierra su primera rama en ~0.6–4 µs.
+- **Por qué gana al escalar ($n \ge 70$):** con $k$ fijo, `CoreSwap` se mantiene cuadrático/cúbico en $n$ ($\Theta(k \cdot n^2 / 64)$), mientras `Bron–Kerbosch` explota exponencialmente ($O(n \cdot w \cdot 3^{n/3})$).
+- **Espacio auxiliar:** $O(n \cdot w)$, sin asignaciones recursivas.
 
 ---
 
@@ -96,22 +96,22 @@ Todos los benchmarks se corrieron con la herramienta CLI (`backend/src/cmd`) usa
 
 | Conjunto | Parámetros | Solver | Casos | Mediana (µs) | Promedio (µs) | Máximo (µs) | Acierto vs exacto |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| `cliqueDefault` | `n=14..24`, `d=0.25..0.65`, `k=5`, `-seed 1` | `bronKerbosch` | 200 | 0.71 | 0.97 | 13.75 | Exacto (168 sí / 32 no) |
-| | | `bronKerboschV2` | 200 | 3.27 | 3.69 | 23.42 | Exacto (168 sí / 32 no) |
-| | | **`coreSwap`** | 200 | **1.62** | **2.40** | 22.96 | **200/200 (0 FP, 0 FN)** |
-| `cliqueHard` | `n=40..60`, `d=0.35..0.55`, `k=7`, `-seed 2` | `bronKerbosch` | 100 | 2.98 | 4.31 | 20.12 | Exacto (81 sí / 19 no) |
-| | | `bronKerboschV2` | 100 | 11.04 | 11.95 | 30.17 | Exacto (81 sí / 19 no) |
-| | | **`coreSwap`** | 100 | **3.38** | **5.68** | **18.92** | **100/100 (0 FP, 0 FN)** |
-| `cliqueScaling` | `n=70..100`, `d=0.45..0.60`, `k=14`, `-seed 3` | `bronKerbosch` | 60 | 76.02 | 104.87 | 497.88 | Exacto (29 sí / 31 no) |
-| | | `bronKerboschV2` | 60 | 95.77 | 132.98 | 454.92 | Exacto (29 sí / 31 no) |
-| | | **`coreSwap`** | 60 | **24.31** | **20.39** | **44.50** | **60/60 (0 FP, 0 FN)** |
-| `cliqueStress` | `n=110..150`, `d=0.62..0.75`, `k=18`, `-seed 4` | `bronKerbosch` | 30 | 5,768.06 | 14,152.95 | 98,406.67 | Exacto (18 sí / 12 no) |
-| | | `bronKerboschV2` | 30 | 6,564.60 | 16,220.37 | 99,679.42 | Exacto (18 sí / 12 no) |
-| | | **`coreSwap`** | 30 | **26.52** | **34.67** | **82.50** | **30/30 (0 FP, 0 FN)** |
+| `cliqueDefault` | `n=14..24`, `d=0.25..0.65`, `k=5`, `-seed 1` | `bronKerbosch` | 200 | **0.58** | **0.76** | **2.04** | Exacto (168 sí / 32 no) |
+| | | `bronKerboschV2` | 200 | 2.96 | 3.07 | 7.00 | Exacto (168 sí / 32 no) |
+| | | `coreSwap` | 200 | 3.25 | 3.53 | 12.38 | **200/200 (0 FP, 0 FN)** |
+| `cliqueHard` | `n=40..60`, `d=0.35..0.55`, `k=7`, `-seed 2` | `bronKerbosch` | 100 | **4.15** | **5.92** | **27.42** | Exacto (81 sí / 19 no) |
+| | | `bronKerboschV2` | 100 | 15.21 | 16.89 | 41.54 | Exacto (81 sí / 19 no) |
+| | | `coreSwap` | 100 | 12.44 | 14.42 | 33.58 | **100/100 (0 FP, 0 FN)** |
+| `cliqueScaling` | `n=70..100`, `d=0.45..0.60`, `k=14`, `-seed 3` | `bronKerbosch` | 60 | 109.90 | 148.38 | 701.92 | Exacto (29 sí / 31 no) |
+| | | `bronKerboschV2` | 60 | 139.42 | 193.06 | 676.50 | Exacto (29 sí / 31 no) |
+| | | **`coreSwap`** | 60 | **60.21** | **55.88** | **90.83** | **60/60 (0 FP, 0 FN)** |
+| `cliqueStress` | `n=110..150`, `d=0.62..0.75`, `k=18`, `-seed 4` | `bronKerbosch` | 30 | 10,919.65 | 27,519.17 | 196,461.00 | Exacto (18 sí / 12 no) |
+| | | `bronKerboschV2` | 30 | 12,904.13 | 31,672.62 | 195,299.54 | Exacto (18 sí / 12 no) |
+| | | **`coreSwap`** | 30 | **128.38** | **146.71** | **473.04** | **30/30 (0 FP, 0 FN)** |
 
 ### Desglose de fases (`CORE_SWAP_STATS=1`)
-- En `cliqueScaling` (`60` grafos, `k=14`): `29` grafos resueltos en Fase 2 (`greedy`), `31` llegaron a Fase 3 (`repair`, acumulando `114` pasos y `83` swaps aplicados) sin ningún falso positivo.
-- En grafos bipartitos o dispersos (como $K_{4,4}$ o los 14 casos negativos de `cliqueDefault`), Fase 1a (`kcore`) y Fase 1b (`coloring`) certifican el `"NO"` en microsegundos sin entrar a buscar cliques.
+- En `cliqueScaling` (`60` grafos, `k=14`): `29` grafos resueltos en Fase 2 (`greedy`), `31` llegaron a Fase 3 (`repair`, acumulando `125` pasos y `94` swaps aplicados) sin ningún falso positivo.
+- En `cliqueDefault` y casos bipartitos como $K_{4,4}$, Fase 1a (`kcore`) y Fase 1b (`coloring`) certifican el `"NO"` en microsegundos sin entrar a buscar cliques.
 
 ---
 

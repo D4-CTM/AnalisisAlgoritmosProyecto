@@ -71,7 +71,14 @@ func SolverV1(ctx context.Context, g graph.Graph, k uint32, out *[]uint32) (bool
 		return false, nil
 	}
 
-	// Order surviving core vertices by descending core degree for multi-start seeding and coloring.
+	// Order surviving core vertices by descending triangle participation (for k >= 3) and core degree.
+	// Every member of a k-clique belongs to at least (k-1)*(k-2)/2 triangles, so triangle density
+	// inside the core prioritizes vertices embedded in dense clusters over bridge nodes.
+	triScore := make([]uint32, verts)
+	if k >= 3 {
+		countCoreTriangles(bmg.BitMap, alive, words, verts, triScore)
+	}
+
 	seeds := make([]uint32, 0, aliveCount)
 	for w := range words {
 		word := alive[w]
@@ -82,6 +89,12 @@ func SolverV1(ctx context.Context, g graph.Graph, k uint32, out *[]uint32) (bool
 		}
 	}
 	slices.SortFunc(seeds, func(a, b uint32) int {
+		if triScore[a] != triScore[b] {
+			if triScore[a] > triScore[b] {
+				return -1
+			}
+			return 1
+		}
 		if coreDeg[a] != coreDeg[b] {
 			if coreDeg[a] > coreDeg[b] {
 				return -1
@@ -97,10 +110,31 @@ func SolverV1(ctx context.Context, g graph.Graph, k uint32, out *[]uint32) (bool
 		return 0
 	})
 
-	// Phase 1b: greedy bit-parallel coloring bound over the surviving core.
-	// By the pigeonhole principle, if the core can be colored with fewer than k colors,
-	// no k-clique can exist (each member of a k-clique needs a distinct color).
-	colorsUsed := greedyColorCount(bmg.BitMap, seeds, words, k)
+	// Phase 1b: greedy bit-parallel coloring upper bound over the surviving core.
+	// Try both triangle-density order and degree order; if either uses fewer than k colors,
+	// no k-clique can exist by the pigeonhole principle.
+	colorsUsed := greedyColorCount(bmg.BitMap, seeds, words, verts)
+	if colorsUsed >= k {
+		degOrder := slices.Clone(seeds)
+		slices.SortFunc(degOrder, func(a, b uint32) int {
+			if coreDeg[a] != coreDeg[b] {
+				if coreDeg[a] > coreDeg[b] {
+					return -1
+				}
+				return 1
+			}
+			if a < b {
+				return -1
+			}
+			if a > b {
+				return 1
+			}
+			return 0
+		})
+		if degColors := greedyColorCount(bmg.BitMap, degOrder, words, verts); degColors < colorsUsed {
+			colorsUsed = degColors
+		}
+	}
 	if statsOn {
 		stats.ColorsUsed = colorsUsed
 	}
@@ -214,11 +248,41 @@ func peelKCore(rows []uint64, verts, words, minDeg uint32) ([]uint64, []uint32, 
 	return alive, deg, aliveCount
 }
 
-// Greedily colors `order` using bitsets, stopping early as soon as `k` colors are needed
-// (since reaching `k` colors already fails to rule out a k-clique).
-func greedyColorCount(rows []uint64, order []uint32, words, k uint32) uint32 {
-	// Store at most k-1 color classes flatly; once a vertex conflicts with all k-1 classes, return k.
-	colorBits := make([]uint64, uint64(k-1)*uint64(words))
+// Counts twice the number of triangles each surviving vertex participates in within `alive`,
+// using bitset intersections over `BitMapGraph`.
+func countCoreTriangles(rows, alive []uint64, words, verts uint32, triScore []uint32) {
+	nbrs := make([]uint64, words)
+	for u := range verts {
+		if alive[u/64]&(uint64(1)<<(u%64)) == 0 {
+			continue
+		}
+		uBase := uint64(u) * uint64(words)
+		for i := range words {
+			nbrs[i] = alive[i] & rows[uBase+uint64(i)]
+		}
+
+		var count uint32
+		for w := range words {
+			word := nbrs[w]
+			for word != 0 {
+				b := uint32(bits.TrailingZeros64(word))
+				v := w*64 + b
+				word &= word - 1
+
+				vBase := uint64(v) * uint64(words)
+				for i := range words {
+					count += uint32(bits.OnesCount64(nbrs[i] & rows[vBase+uint64(i)]))
+				}
+			}
+		}
+		triScore[u] = count
+	}
+}
+
+// Greedily colors `order` using bitsets and returns the number of color classes used.
+// By the pigeonhole principle, if fewer than `k` colors suffice, no k-clique can exist.
+func greedyColorCount(rows []uint64, order []uint32, words, maxVerts uint32) uint32 {
+	colorBits := make([]uint64, uint64(maxVerts)*uint64(words))
 	var colorsUsed uint32
 
 	for _, v := range order {
@@ -241,9 +305,6 @@ func greedyColorCount(rows []uint64, order []uint32, words, k uint32) uint32 {
 		}
 
 		if !placed {
-			if colorsUsed == k-1 {
-				return k
-			}
 			cBase := uint64(colorsUsed) * uint64(words)
 			colorBits[cBase+uint64(v/64)] |= uint64(1) << (v % 64)
 			colorsUsed++
