@@ -28,7 +28,7 @@ func (al *AdjacencyList) Kind() GraphType {
 	return LIST
 }
 
-func (al *AdjacencyList) HasNeighboor(src uint32, target uint32) bool {
+func (al *AdjacencyList) HasNeighbor(src uint32, target uint32) bool {
 	if src >= al.VertCount || target >= al.VertCount {
 		return false
 	}
@@ -95,8 +95,8 @@ func parseAdjacencyList(dec *json.Decoder) (*AdjacencyList, error) {
 	}, nil
 }
 
-func (al *AdjacencyList) UnweightedNeighboors(idx uint32, req int) (iter.Seq[uint32], uint32, error) {
-	seq, count, err := al.WeightedNeighboors(idx, req)
+func (al *AdjacencyList) UnweightedNeighbors(idx uint32, req int) (iter.Seq[uint32], uint32, error) {
+	seq, count, err := al.WeightedNeighbors(idx, req)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -104,7 +104,7 @@ func (al *AdjacencyList) UnweightedNeighboors(idx uint32, req int) (iter.Seq[uin
 	return keysOf(seq), count, nil
 }
 
-func (al *AdjacencyList) WeightedNeighboors(idx uint32, req int) (iter.Seq2[uint32, float32], uint32, error) {
+func (al *AdjacencyList) WeightedNeighbors(idx uint32, req int) (iter.Seq2[uint32, float32], uint32, error) {
 	if idx >= al.VertCount {
 		return nil, 0, fmt.Errorf("Vertex #%d doesn't exist. Current vertex count: %d", idx, al.VertCount)
 	}

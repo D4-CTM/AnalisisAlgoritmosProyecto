@@ -77,7 +77,7 @@ func NewState(g graph.Graph, seed uint64) (*State, error) {
 	for v := range uint32(n) {
 		s.Adj[v] = NewBitset(n)
 		s.Forced[v] = NewBitset(n)
-		neighbours, _, err := g.UnweightedNeighboors(v, -1)
+		neighbours, _, err := g.UnweightedNeighbors(v, -1)
 		if err != nil {
 			return nil, fmt.Errorf("reading the neighbours of vertex %d: %w", v, err)
 		}

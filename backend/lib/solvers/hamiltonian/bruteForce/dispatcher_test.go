@@ -33,11 +33,11 @@ func bruteForce(g graph.Graph) bool {
 	var try func(k int) bool
 	try = func(k int) bool {
 		if k == int(n) {
-			return g.HasNeighboor(perm[n-1], perm[0])
+			return g.HasNeighbor(perm[n-1], perm[0])
 		}
 		for i := k; i < int(n); i++ {
 			perm[k], perm[i] = perm[i], perm[k]
-			if g.HasNeighboor(perm[k-1], perm[k]) && try(k+1) {
+			if g.HasNeighbor(perm[k-1], perm[k]) && try(k+1) {
 				return true
 			}
 			perm[k], perm[i] = perm[i], perm[k]

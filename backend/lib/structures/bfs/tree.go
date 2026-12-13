@@ -101,7 +101,7 @@ func Build(n, root uint32, neighbours func(v uint32) iter.Seq[uint32]) (*BfsTree
 func CreateBfsTree(g graph.Graph, root uint32, req int, errorOnDisjointed bool) (*BfsTree, error) {
 	var readErr error
 	b, err := Build(g.Vertices(), root, func(v uint32) iter.Seq[uint32] {
-		it, _, err := g.UnweightedNeighboors(v, req)
+		it, _, err := g.UnweightedNeighbors(v, req)
 		if err != nil {
 			readErr = cmp.Or(readErr, err)
 			return func(func(uint32) bool) {}

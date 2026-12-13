@@ -29,7 +29,7 @@ func (am *AdjacencyMatrix) Kind() GraphType {
 	return MATRIX
 }
 
-func (am *AdjacencyMatrix) HasNeighboor(src uint32, target uint32) bool {
+func (am *AdjacencyMatrix) HasNeighbor(src uint32, target uint32) bool {
 	if src >= am.VertCount || target >= am.VertCount {
 		return false
 	}
@@ -37,8 +37,8 @@ func (am *AdjacencyMatrix) HasNeighboor(src uint32, target uint32) bool {
 	return am.Matrix[src*am.VertCount+target] > 0
 }
 
-func (am *AdjacencyMatrix) UnweightedNeighboors(idx uint32, req int) (iter.Seq[uint32], uint32, error) {
-	seq, count, err := am.WeightedNeighboors(idx, req)
+func (am *AdjacencyMatrix) UnweightedNeighbors(idx uint32, req int) (iter.Seq[uint32], uint32, error) {
+	seq, count, err := am.WeightedNeighbors(idx, req)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -46,7 +46,7 @@ func (am *AdjacencyMatrix) UnweightedNeighboors(idx uint32, req int) (iter.Seq[u
 	return keysOf(seq), count, nil
 }
 
-func (am *AdjacencyMatrix) WeightedNeighboors(idx uint32, req int) (iter.Seq2[uint32, float32], uint32, error) {
+func (am *AdjacencyMatrix) WeightedNeighbors(idx uint32, req int) (iter.Seq2[uint32, float32], uint32, error) {
 	if idx >= am.VertCount {
 		return nil, 0, fmt.Errorf("Vertex #%d doesn't exist. Current vertex count: %d", idx, am.VertCount)
 	}

@@ -42,14 +42,14 @@ func SolverV1(ctx context.Context, g graph.Graph) (bool, error) {
 
 func solver(ctx context.Context, head, tail *_VisitorNode, visitMap []bool, g graph.Graph, verts uint32) (bool, error) {
 	if (head.visited + tail.visited) == verts {
-		return g.HasNeighboor(head.idx, tail.idx), nil
+		return g.HasNeighbor(head.idx, tail.idx), nil
 	}
 
 	if err := ctx.Err(); err != nil {
 		return false, err
 	}
 	from := head.idx
-	neighboors, _, err := g.UnweightedNeighboors(from, 1)
+	neighboors, _, err := g.UnweightedNeighbors(from, 1)
 
 	if err != nil {
 		return false, err

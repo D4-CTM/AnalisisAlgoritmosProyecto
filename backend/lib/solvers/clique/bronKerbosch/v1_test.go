@@ -51,7 +51,7 @@ func verifyClique(t *testing.T, g graph.Graph, verts []uint32, k uint32) {
 		}
 		seen[u] = true
 		for j := i + 1; j < len(verts); j++ {
-			if !g.HasNeighboor(u, verts[j]) {
+			if !g.HasNeighbor(u, verts[j]) {
 				t.Fatalf("missing edge (%d, %d) in reported clique %v", u, verts[j], verts)
 			}
 		}
@@ -74,7 +74,7 @@ func naiveHasClique(g graph.Graph, k uint32) bool {
 		for v := start; v+need <= n; v++ {
 			ok := true
 			for _, u := range picked {
-				if !g.HasNeighboor(u, v) {
+				if !g.HasNeighbor(u, v) {
 					ok = false
 					break
 				}

@@ -11,7 +11,7 @@ import (
 //
 // BitMap is a flat, row-major bitset: vertex `i` owns the `rowWords(VertCount)` words starting at
 // `i * rowWords(VertCount)`, and bit `j` of that row is set when `i` and `j` are connected.
-// Weights are not stored: WeightedNeighboors always fails and Weighted reports false.
+// Weights are not stored: WeightedNeighbors always fails and Weighted reports false.
 //
 // The only size limit is memory: the bitmap takes v * ceil(v/64) * 8 bytes, roughly v²/8
 // (10k vertices ≈ 12.5 MB, 100k vertices ≈ 1.25 GB).
@@ -47,7 +47,7 @@ func (bmg *BitMapGraph) row(idx uint32) []uint64 {
 	return bmg.BitMap[uint64(idx)*w : (uint64(idx)+1)*w]
 }
 
-func (bmg *BitMapGraph) HasNeighboor(src uint32, target uint32) bool {
+func (bmg *BitMapGraph) HasNeighbor(src uint32, target uint32) bool {
 	if src >= bmg.VertCount || target >= bmg.VertCount {
 		return false
 	}
@@ -55,11 +55,11 @@ func (bmg *BitMapGraph) HasNeighboor(src uint32, target uint32) bool {
 	return bmg.row(src)[target/64]&(1<<(target%64)) != 0
 }
 
-func (bmg *BitMapGraph) WeightedNeighboors(uint32, int) (iter.Seq2[uint32, float32], uint32, error) {
-	return nil, 0, fmt.Errorf("BitMapGraph doesn't store weights, use UnweightedNeighboors")
+func (bmg *BitMapGraph) WeightedNeighbors(uint32, int) (iter.Seq2[uint32, float32], uint32, error) {
+	return nil, 0, fmt.Errorf("BitMapGraph doesn't store weights, use UnweightedNeighbors")
 }
 
-func (bmg *BitMapGraph) UnweightedNeighboors(idx uint32, req int) (iter.Seq[uint32], uint32, error) {
+func (bmg *BitMapGraph) UnweightedNeighbors(idx uint32, req int) (iter.Seq[uint32], uint32, error) {
 	if idx >= bmg.VertCount {
 		return nil, 0, fmt.Errorf("Vertex #%d doesn't exist. Current vertex count: %d", idx, bmg.VertCount)
 	}
@@ -101,9 +101,9 @@ func (bmg *BitMapGraph) Validate() error {
 	return nil
 }
 
-// Same as UnweightedNeighboors without the degree check. `idx` must be in range.
+// Same as UnweightedNeighbors without the degree check. `idx` must be in range.
 func (bmg *BitMapGraph) neighbors(idx uint32) iter.Seq[uint32] {
-	seq, _, _ := bmg.UnweightedNeighboors(idx, -1)
+	seq, _, _ := bmg.UnweightedNeighbors(idx, -1)
 	return seq
 }
 
@@ -153,12 +153,12 @@ func parseBitMap(dec *json.Decoder) (*BitMapGraph, error) {
 
 	var total uint32
 	for i := range v {
-		if g.HasNeighboor(i, i) {
+		if g.HasNeighbor(i, i) {
 			return nil, fmt.Errorf("Self loops are not allowed: vertex #%d", i)
 		}
 
 		for j := range g.neighbors(i) {
-			if !g.HasNeighboor(j, i) {
+			if !g.HasNeighbor(j, i) {
 				return nil, fmt.Errorf("The bitmap is not symmetric at (%d, %d)", i, j)
 			}
 			total++
@@ -187,7 +187,7 @@ func ToBitMap(g Graph) (*BitMapGraph, error) {
 	data := make([]uint64, uint64(v)*uint64(w))
 
 	for i := range v {
-		neighbors, _, err := g.UnweightedNeighboors(i, -1)
+		neighbors, _, err := g.UnweightedNeighbors(i, -1)
 		if err != nil {
 			return nil, err
 		}
@@ -219,7 +219,7 @@ func newEmptyBitMapGraph(vertices uint32) *BitMapGraph {
 
 // The weight is ignored: BitMapGraph only stores connections.
 func (bmg *BitMapGraph) AddEdge(a, b uint32, _ float32) bool {
-	if a == b || bmg.HasNeighboor(a, b) || a >= bmg.VertCount || b >= bmg.VertCount {
+	if a == b || bmg.HasNeighbor(a, b) || a >= bmg.VertCount || b >= bmg.VertCount {
 		return false
 	}
 
