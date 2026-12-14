@@ -321,7 +321,8 @@ Shared by every problem:
 | Flag | Default | Description |
 | --- | --- | --- |
 | `-vert-range` | `8-14` | Vertices per graph, as `min-max` or `[min-max]`. At least 3. |
-| `-density` | `0.1-0.5` | Edge density range within `(0, 1]`. A graph never gets fewer edges than vertices, so very low densities are raised to that. |
+| `-density` | `0.1-0.5` | Edge density range within `(0, 1]`. A graph never gets fewer edges than vertices, so very low densities are raised to that. A `nonHamiltonian` graph gets at least one edge more than its vertices and at most what its two blocks hold, so its density is clamped to that range. |
+| `-strategies` | `hamiltonian,random` | Comma separated generators, one drawn per graph with equal odds: `hamiltonian` (plants the cycle `0 → 1 → … → n-1`), `random` (may or may not have a cycle), `nonHamiltonian` (two blocks joined by a cut vertex, labels shuffled: never has a cycle; needs `-vert-range` from 5). The default reproduces the datasets seeded before this flag existed. |
 | `-solvers` | `held,brute,branching` | Comma separated: `held` (Held–Karp), `brute` (brute force v2), `branching` (the branching solver: reductions, a line built from a BFS tree, exact window repairs and a full search over the line's Pósa rotations), `branching-debug` (the same solver; with `BRANCHING_STATS` set it prints one JSON line per graph to stderr with what each stage did), `branching-dfs` and `branching-notree` (the branching solver with its first line from a DFS tree, or from no tree at all, to measure what the BFS tree adds; they print stats like `branching-debug`), `posa` (Pósa's rotation-extension with random choices, the community baseline the branching solver is compared against), `reductions` (forced-edge propagation alone: finds a cycle only when the forced edges form one), `pathcover` (a BFS starting line grown by extension, insertion and rotation, from one root), `pathcover-restarts` (the same with up to `-restarts` restarts from other roots), `windows` (a BFS starting line repaired only by exact searches on windows of at most 20 vertices). The branching solver combines the last four. |
 | `-timeout-on` | `1m` | Limit per solver run, e.g. `30s` or `2m`. `0` disables it. |
 | `-restarts` | `100` | How many times `branching`, `branching-debug`, `branching-dfs`, `branching-notree` and `pathcover-restarts` may start over from a new root when they get stuck. Other solvers ignore it. |
@@ -331,7 +332,7 @@ Shared by every problem:
 Paths are relative to `backend/`. `backend/benchmark/` is ignored by git.
 
 ### Dataset
-One JSON object per line. Each graph draws its vertex count and density from the ranges, and is `random` or `hamiltonian` with a 50/50 chance. Graphs are stored as bitmaps (same `data` as `POST /api/graph/...?type=bitmap`):
+One JSON object per line. Each graph draws its vertex count and density from the ranges, and its `type` from `-strategies` (`random` or `hamiltonian` with a 50/50 chance by default). Graphs are stored as bitmaps (same `data` as `POST /api/graph/...?type=bitmap`):
 ```json
 {"id":0,"type":"hamiltonian","vertices":9,"edges":13,"data":[258,21,106,20,42,84,420,320,193]}
 ```
