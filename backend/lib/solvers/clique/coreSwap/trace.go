@@ -41,6 +41,8 @@ type TraceResult struct {
 	OrderedSeeds   []uint32     `json:"orderedSeeds"`
 	ColorClasses   [][]uint32   `json:"colorClasses"`
 	ColorsUsed     uint32       `json:"colorsUsed"`
+	SeedsTried     uint32       `json:"seedsTried"`
+	BestGreedySize uint32       `json:"bestGreedySize"`
 	WinningSeed    uint32       `json:"winningSeed"`
 	GreedySteps    []GreedyStep `json:"greedySteps"`
 	RepairSteps    []RepairStep `json:"repairSteps"`
@@ -199,10 +201,12 @@ func TraceV1(ctx context.Context, g graph.Graph, k uint32) (TraceResult, error) 
 			return TraceResult{}, err
 		}
 
+		res.SeedsTried = i + 1
 		seed := seeds[i]
 		var steps []GreedyStep
 		picked, steps = buildGreedyTrace(bmg.BitMap, alive, coreDeg, words, seed, k, cands, picked[:0])
 		if uint32(len(picked)) == k {
+			res.BestGreedySize = k
 			res.WinningSeed = seed
 			res.GreedySteps = steps
 			res.Found = true
@@ -211,6 +215,7 @@ func TraceV1(ctx context.Context, g graph.Graph, k uint32) (TraceResult, error) 
 		}
 		if len(picked) > len(bestClique) {
 			bestClique = append(bestClique[:0], picked...)
+			res.BestGreedySize = uint32(len(bestClique))
 			bestSeed = seed
 			bestSteps = steps
 		}
