@@ -39,6 +39,9 @@ By default the API runs on `http://localhost:5461`. Stop it with `ctrl + c`.
 | `PUT` | `/api/graph/:graphType/hamiltonian/cycle[/:solver]` | Search a graph for a Hamiltonian cycle and return the cycle found. |
 | `PUT` | `/api/graph/:graphType/clique[/:solver]` | Check whether a graph has a `k`-clique (`?k=5` default) and return the vertices found. |
 | `GET` | `/api/clique/casino` | Run the Casino VIP Collusion Detector scenario (`?solver=coreSwap\|bk\|bk2`). |
+| `POST` | `/api/pairBetting/profitable` | Generate a pair betting instance guaranteed to hold a subset with a risk-free profit of at least `target`. |
+| `POST` | `/api/pairBetting/:creationStrategy` | Generate a pair betting instance: `random`. |
+| `PUT` | `/api/pairBetting/solve/:solver[/:version]` | Check whether the auctioneer can accept orders with a risk-free profit of at least `?target=` (`1` default) and return the accepted orders. |
 | `PUT` | `/api/graph/:graphType/drawer/:format` | Draw a graph: `mermaid` or `dot`. |
 | `PUT` | `/api/graph/:graphType/bfs/drawer/:format` | Draw the graph's BFS tree: `mermaid` or `dot`. |
 | `GET` | `/api/alg/3` | Placeholder. |
@@ -260,6 +263,38 @@ Response:
 
 ### `GET /api/clique/casino`
 Runs the **Casino VIP Collusion Detector** scenario (18 VIP players, target syndicate size `k = 5`, with a hidden 5-player collusion ring and 4-player decoys) using `?solver=coreSwap|bk|bk2` (default `coreSwap`), returning the full player list, edges, detected suspect syndicate and solver duration.
+
+### `POST /api/pairBetting/:creationStrategy`
+Generates a pair betting market: `candidates` racers (at least 2) and `orders` bets (at most 65536) "`first` finishes before `second`", each paying 1 per unit if it wins, bought at `price` (in `[0, 1]`) for `quantity` units. `random` draws every order at random, with no guarantee either way.
+`POST /api/pairBetting/profitable` takes the same body plus `target` (in `(0, 10]`) and plants a cycle of bets that guarantees that profit.
+
+```bash
+curl -X POST http://localhost:5461/api/pairBetting/profitable \
+  -H "Content-Type: application/json" \
+  -d '{"candidates": 4, "orders": 8, "target": 1}'
+# {"candidates":4,"orders":[{"first":2,"second":0,"price":0.62,"quantity":7}, ...]}
+```
+
+### `PUT /api/pairBetting/solve/:solver[/:version]`
+The body is an instance as returned above. Checks whether the auctioneer can accept a subset of its orders whose revenue covers the payout in every finishing order and leaves a profit of at least `?target=` (`1` by default, must be positive).
+`:solver` picks the solver: `bruteForce` (exact; at most 20 candidates and 63 orders, slow past ~10 candidates) or `cycleGreedy` (heuristic: disjoint cycles of 2 and 3 bets; `false` means none were found, not that no subset exists). `:version` defaults to `v1`.
+
+`accepted` holds the indices of the accepted orders, ascending, and is empty when `profitable` is `false`.
+
+```json
+{
+  "profitable": true,
+  "target": 1,
+  "accepted": [0, 3, 5],
+  "solver": "bruteForce",
+  "version": "v1",
+  "duration": {
+    "nanoseconds": 52000,
+    "microseconds": 52,
+    "milliseconds": 0
+  }
+}
+```
 
 ### `PUT /api/graph/:graphType/drawer/:format`
 Draws the graph. `:format` picks the output; anything else returns `400`.

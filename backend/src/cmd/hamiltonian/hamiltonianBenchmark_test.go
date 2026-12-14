@@ -187,3 +187,30 @@ func TestGenerateRefusesDownloads(t *testing.T) {
 		}
 	}
 }
+
+// A nonHamiltonian dataset has only graphs of that type, and the exact solvers find no cycle in any of them.
+func TestNonHamiltonianDataset(t *testing.T) {
+	dataset := filepath.Join(t.TempDir(), "graphs.jsonl")
+	b := &Benchmark{VertMin: 5, VertMax: 12, DensMin: 0.1, DensMax: 1, Strategies: []string{"nonHamiltonian"}, Seed: 3}
+	if err := b.GenerateDataset(dataset, 30); err != nil {
+		t.Fatal(err)
+	}
+
+	answers := benchmarkAnswers(t, dataset)
+	if len(answers) != 30 {
+		t.Fatalf("got %d graphs, want 30", len(answers))
+	}
+	for id, a := range answers {
+		if a != "nonHamiltonian false" {
+			t.Errorf("graph %s: got %q, want \"nonHamiltonian false\"", id, a)
+		}
+	}
+}
+
+// nonHamiltonian needs at least 5 vertices.
+func TestNonHamiltonianRejectsSmallGraphs(t *testing.T) {
+	b := &Benchmark{VertMin: 4, VertMax: 8, DensMin: 0.5, DensMax: 0.5, Strategies: []string{"random", "nonHamiltonian"}}
+	if err := b.GenerateDataset(filepath.Join(t.TempDir(), "graphs.jsonl"), 1); err == nil {
+		t.Fatal("expected error for 4 vertices")
+	}
+}

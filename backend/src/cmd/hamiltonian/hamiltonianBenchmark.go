@@ -1,5 +1,5 @@
-// Package hamiltonian benchmarks the Hamiltonian cycle solvers: it generates random and Hamiltonian graphs into a
-// JSONL dataset, runs the selected solvers on each one and writes the results as CSV.
+// Package hamiltonian benchmarks the Hamiltonian cycle solvers: it generates random, Hamiltonian and non-Hamiltonian
+// graphs into a JSONL dataset, runs the selected solvers on each one and writes the results as CSV.
 package hamiltonian
 
 import (
@@ -28,6 +28,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -57,9 +58,25 @@ var solverTable = map[string]struct {
 	"windows":            {"windows", wd.GetSolver, nil, "", false},
 }
 
+// The strategies drawn when Strategies is empty. The order keeps the coin flip seeded datasets were made with.
+var DEFAULT_STRATEGIES = []string{"hamiltonian", "random"}
+
+// Each `-strategies` name (a creator strategy) with the fewest and most edges it builds on `n` vertices.
+var edgeBounds = map[string]func(n uint32) (uint32, uint32){
+	"random":         cycleBounds,
+	"hamiltonian":    cycleBounds,
+	"nonHamiltonian": func(n uint32) (uint32, uint32) { return n + 1, creator.MaxNonHamiltonianEdges(n) },
+}
+
+// From a single cycle to the complete graph on `n` vertices.
+func cycleBounds(n uint32) (uint32, uint32) {
+	return n, uint32(uint64(n) * uint64(n-1) / 2)
+}
+
 type Benchmark struct {
 	VertMin, VertMax uint32
 	DensMin, DensMax float64
+	Strategies       []string      // keys of edgeBounds, one drawn per graph. Empty means DEFAULT_STRATEGIES
 	Solvers          []string      // keys of solverTable
 	Timeout          time.Duration // per solver run. 0 means no limit
 	Seed             uint64        // seeds the dataset's generator. 0 means unseeded
@@ -70,7 +87,7 @@ type Benchmark struct {
 // One line of the dataset. `data` is the graph's BitMap, as returned by `/api/graph/...?type=bitmap`.
 type record struct {
 	Id       uint32          `json:"id"`
-	Type     string          `json:"type"` // creator strategy: random or hamiltonian
+	Type     string          `json:"type"` // creator strategy: random, hamiltonian or nonHamiltonian
 	Vertices uint32          `json:"vertices"`
 	Edges    uint32          `json:"edges"`
 	Data     json.RawMessage `json:"data"`
@@ -86,14 +103,23 @@ func create(path string) (*os.File, error) {
 }
 
 // Writes `samplesAmount` bitmap graphs to `output`, one JSON record per line.
-// Each graph draws its vertices from [VertMin, VertMax], its density from [DensMin, DensMax] and its strategy
-// (random or hamiltonian) with a coin flip. The edges are clamped to [vertices, max]: no strategy goes below a cycle.
+// Each graph draws its vertices from [VertMin, VertMax], its density from [DensMin, DensMax] and its strategy from
+// Strategies with equal odds. The edges are clamped to the strategy's edgeBounds: random and hamiltonian never go
+// below a cycle, nonHamiltonian needs one edge more and fits fewer.
 // With a Seed, every choice comes from it, so the same seed and flags give the same dataset.
 // Fails on a .hcp or .g6 `output` and on a directory, which hold downloaded graphs only Benchmark reads.
 func (b *Benchmark) GenerateDataset(output string, samplesAmount uint32) error {
 	info, err := os.Stat(output)
 	if ext := filepath.Ext(output); ext == ".hcp" || ext == ".g6" || (err == nil && info.IsDir()) {
 		return fmt.Errorf("Generating would overwrite %s. Use -graphs 0 to benchmark it", output)
+	}
+
+	strategies := b.Strategies
+	if len(strategies) == 0 {
+		strategies = DEFAULT_STRATEGIES
+	}
+	if slices.Contains(strategies, "nonHamiltonian") && b.VertMin < 5 {
+		return fmt.Errorf("A nonHamiltonian graph needs at least 5 vertices, but -vert-range starts at %d", b.VertMin)
 	}
 
 	r := rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64()))
@@ -114,12 +140,9 @@ func (b *Benchmark) GenerateDataset(output string, samplesAmount uint32) error {
 		n := b.VertMin + r.Uint32N(b.VertMax-b.VertMin+1)
 		maxEdges := uint64(n) * uint64(n-1) / 2
 		density := b.DensMin + r.Float64()*(b.DensMax-b.DensMin)
-		edges := uint32(min(max(uint64(math.Round(density*float64(maxEdges))), uint64(n)), maxEdges))
-
-		strategy := "random"
-		if r.IntN(2) == 0 {
-			strategy = "hamiltonian"
-		}
+		strategy := strategies[r.IntN(len(strategies))]
+		lo, hi := edgeBounds[strategy](n)
+		edges := uint32(min(max(uint64(math.Round(density*float64(maxEdges))), uint64(lo)), uint64(hi)))
 
 		build, err := creator.GetSeededCreator(strategy)
 		if err != nil {

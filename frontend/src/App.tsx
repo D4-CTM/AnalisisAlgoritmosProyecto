@@ -5,10 +5,11 @@ import {
   type BackendConnectionStatus,
 } from './components/CasinoLobby';
 import { BancaCruzadaView } from './components/BancaCruzadaView';
+import { HipodromoView } from './components/HipodromoView';
 import { VipTableView } from './components/VipTableView';
 import type { TraceApiResponse } from './types/clique';
 
-type ActiveView = 'lobby' | 'vip' | 'banca';
+type ActiveView = 'lobby' | 'vip' | 'banca' | 'hipodromo';
 
 export default function App() {
   const [activeView, setActiveView] = useState<ActiveView>('lobby');
@@ -52,6 +53,10 @@ export default function App() {
     setActiveView('banca');
   }, []);
 
+  const handleSelectHipodromo = useCallback(() => {
+    setActiveView('hipodromo');
+  }, []);
+
   const handleRetryConnection = useCallback(() => {
     setProbeCounter((prev) => prev + 1);
   }, []);
@@ -84,11 +89,21 @@ export default function App() {
     );
   }
 
+  if (activeView === 'hipodromo') {
+    return (
+      <HipodromoView
+        onBackToLobby={handleBackToLobby}
+        onBackendReachable={handleBackendReachable}
+      />
+    );
+  }
+
   return activeView === 'lobby' ? (
     <CasinoLobby
       backendStatus={backendStatus}
       onSelectVipTable={handleSelectVipTable}
       onSelectBanca={handleSelectBanca}
+      onSelectHipodromo={handleSelectHipodromo}
       onRetryConnection={handleRetryConnection}
     />
   ) : (

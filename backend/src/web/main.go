@@ -56,6 +56,12 @@ func main() {
 	r.GET("/api/clique/casino/trace", routes.CasinoTrace)
 	r.POST("/api/clique/trace", routes.CustomCliqueTrace)
 
+	// Pair betting
+	r.POST("/api/pairBetting/profitable", routes.CreateProfitableBets)
+	r.POST("/api/pairBetting/:creationStrategy", routes.CreatePairBets)
+	r.PUT("/api/pairBetting/solve/:solver", routes.PairBettingSolver)
+	r.PUT("/api/pairBetting/solve/:solver/:version", routes.PairBettingSolver)
+
 	// To graphic representation
 	r.PUT("/api/graph/:graphType/drawer/:format", routes.DrawGraph)
 	r.PUT("/api/graph/:graphType/bfs/drawer/:format", routes.DrawBfsTree)
