@@ -10,6 +10,8 @@ import (
 	pc "backend/lib/solvers/hamiltonian/pathCover"
 	"backend/lib/solvers/hamiltonian/posa"
 	rd "backend/lib/solvers/hamiltonian/reductions"
+	wdfs "backend/lib/solvers/hamiltonian/windowDfs"
+	whk "backend/lib/solvers/hamiltonian/windowHeldKarp"
 	wd "backend/lib/solvers/hamiltonian/windows"
 	"backend/lib/structures/graphs/creator"
 	"backend/lib/structures/graphs/decoders"
@@ -55,6 +57,8 @@ var solverTable = map[string]struct {
 	"pathcover":          {"pathCover", pc.GetSolver, nil, "v1", false},
 	"pathcover-restarts": {"pathCoverRestarts", pc.GetSolver, nil, "v2", true},
 	"windows":            {"windows", wd.GetSolver, nil, "", false},
+	"brute-window":       {"bruteWindow", wdfs.GetSolver, nil, "", false},
+	"held-window":        {"heldKarpWindow", whk.GetSolver, nil, "", false},
 }
 
 type Benchmark struct {

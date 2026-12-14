@@ -34,3 +34,6 @@
 **/bin/
 **/testdata
 !docs/benchmark
+
+# Typst build output (docs/typst)
+docs/typst/build/
