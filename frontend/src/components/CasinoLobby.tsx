@@ -1,11 +1,12 @@
 import { useState } from 'react';
 
 export type BackendConnectionStatus = 'checking' | 'online' | 'offline';
-type PendingTableId = 'hipodromo' | 'banca';
+type PendingTableId = 'banca';
 
 interface CasinoLobbyProps {
   backendStatus: BackendConnectionStatus;
   onSelectVipTable: () => void;
+  onSelectHipodromo: () => void;
   onRetryConnection: () => void;
 }
 
@@ -380,6 +381,7 @@ function BancaTableArt() {
 export function CasinoLobby({
   backendStatus,
   onSelectVipTable,
+  onSelectHipodromo,
   onRetryConnection,
 }: CasinoLobbyProps) {
   const [activeNotice, setActiveNotice] = useState<PendingTableId | null>(null);
@@ -438,7 +440,7 @@ export function CasinoLobby({
           <div className="flex flex-col">
             <button
               type="button"
-              onClick={() => handleToggleNotice('hipodromo')}
+              onClick={onSelectHipodromo}
               className="group relative w-full text-left rounded-3xl border border-[#c9a227]/25 bg-[#0b2419]/85 p-6 shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#c9a227]/55 hover:bg-[#0e2c1f] cursor-pointer"
             >
               <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.15em] text-[#d4af37]/75 mb-2">
@@ -455,24 +457,14 @@ export function CasinoLobby({
                 <p className="mt-0.5 text-sm text-[#f5efe0]/70">
                   Carrera de Caballos
                 </p>
+
+                <div className="mt-4">
+                  <span className="inline-flex items-center justify-center rounded-full border border-[#d4af37]/60 px-5 py-2 text-[11px] font-bold tracking-[0.16em] text-[#fde68a] transition-colors duration-200 group-hover:bg-[#d4af37] group-hover:text-[#1a1209]">
+                    ENTRAR A LA PISTA
+                  </span>
+                </div>
               </div>
             </button>
-
-            {activeNotice === 'hipodromo' && (
-              <div
-                role="status"
-                className="mt-3 animate-banner-pop flex items-center justify-between gap-2 rounded-2xl border border-[#c9a227]/40 bg-[#122d20] px-4 py-2.5 text-xs text-[#fef3c7] shadow-md"
-              >
-                <span>Mesa en preparacion por el equipo - proximamente</span>
-                <button
-                  type="button"
-                  onClick={() => setActiveNotice(null)}
-                  className="shrink-0 rounded-full border border-[#c9a227]/40 px-2.5 py-0.5 text-[11px] text-[#fde68a] hover:bg-[#c9a227]/20 cursor-pointer"
-                >
-                  Cerrar
-                </button>
-              </div>
-            )}
           </div>
 
           {/* Mesa 2: Salon VIP (Featured Center Card) */}
