@@ -21,11 +21,12 @@ type CreatorFunc func(vertices, edges uint32, kind graph.GraphType) (graph.Graph
 type SeededCreatorFunc func(r *rand.Rand, vertices, edges uint32, kind graph.GraphType) (graph.Graph, error)
 
 var creators = map[string]SeededCreatorFunc{
-	"hamiltonian": HamiltonianWith,
-	"random":      RandomWith,
+	"hamiltonian":    HamiltonianWith,
+	"nonHamiltonian": NonHamiltonianWith,
+	"random":         RandomWith,
 }
 
-// Returns the seeded creator registered as `strategy` ("hamiltonian" or "random").
+// Returns the seeded creator registered as `strategy` ("hamiltonian", "nonHamiltonian" or "random").
 func GetSeededCreator(strategy string) (SeededCreatorFunc, error) {
 	create, ok := creators[strategy]
 	if !ok {
@@ -36,7 +37,7 @@ func GetSeededCreator(strategy string) (SeededCreatorFunc, error) {
 	return create, nil
 }
 
-// Returns the creator registered as `strategy` ("hamiltonian" or "random"), unseeded.
+// Returns the creator registered as `strategy` ("hamiltonian", "nonHamiltonian" or "random"), unseeded.
 func GetCreator(strategy string) (CreatorFunc, error) {
 	create, err := GetSeededCreator(strategy)
 	if err != nil {

@@ -4,10 +4,11 @@ import {
   CasinoLobby,
   type BackendConnectionStatus,
 } from './components/CasinoLobby';
+import { BancaCruzadaView } from './components/BancaCruzadaView';
 import { VipTableView } from './components/VipTableView';
 import type { TraceApiResponse } from './types/clique';
 
-type ActiveView = 'lobby' | 'vip';
+type ActiveView = 'lobby' | 'vip' | 'banca';
 
 export default function App() {
   const [activeView, setActiveView] = useState<ActiveView>('lobby');
@@ -47,6 +48,10 @@ export default function App() {
     setActiveView('vip');
   }, []);
 
+  const handleSelectBanca = useCallback(() => {
+    setActiveView('banca');
+  }, []);
+
   const handleRetryConnection = useCallback(() => {
     setProbeCounter((prev) => prev + 1);
   }, []);
@@ -55,10 +60,10 @@ export default function App() {
     setBackendStatus(online ? 'online' : 'offline');
   }, []);
 
-  // Escape shortcut returns from the VIP poker table back to the Casino Lobby.
+  // Escape shortcut returns from any table back to the Casino Lobby.
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && activeView === 'vip') {
+      if (event.key === 'Escape' && activeView !== 'lobby') {
         event.preventDefault();
         setActiveView('lobby');
       }
@@ -70,10 +75,20 @@ export default function App() {
     };
   }, [activeView]);
 
+  if (activeView === 'banca') {
+    return (
+      <BancaCruzadaView
+        onBackToLobby={handleBackToLobby}
+        onBackendReachable={handleBackendReachable}
+      />
+    );
+  }
+
   return activeView === 'lobby' ? (
     <CasinoLobby
       backendStatus={backendStatus}
       onSelectVipTable={handleSelectVipTable}
+      onSelectBanca={handleSelectBanca}
       onRetryConnection={handleRetryConnection}
     />
   ) : (

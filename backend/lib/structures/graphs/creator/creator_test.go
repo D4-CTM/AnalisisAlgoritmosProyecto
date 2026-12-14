@@ -181,7 +181,7 @@ func TestCreateValidation(t *testing.T) {
 }
 
 func TestGetCreator(t *testing.T) {
-	for _, name := range []string{"hamiltonian", "random"} {
+	for _, name := range []string{"hamiltonian", "nonHamiltonian", "random"} {
 		if _, err := GetCreator(name); err != nil {
 			t.Errorf("%q: %v", name, err)
 		}
@@ -223,8 +223,9 @@ func TestKindByDensity(t *testing.T) {
 // The same seed gives the same graph, edge weights included; another seed gives another one.
 func TestSeededCreators(t *testing.T) {
 	seeded := map[string]func(r *rand.Rand, vertices, edges uint32, kind graph.GraphType) (graph.Graph, error){
-		"random":      RandomWith,
-		"hamiltonian": HamiltonianWith,
+		"random":         RandomWith,
+		"hamiltonian":    HamiltonianWith,
+		"nonHamiltonian": NonHamiltonianWith,
 	}
 
 	for name, create := range seeded {

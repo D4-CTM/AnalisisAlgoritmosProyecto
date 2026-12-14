@@ -33,9 +33,10 @@ By default the API runs on `http://localhost:5461`. Stop it with `ctrl + c`.
 | Method | Path | Description |
 | --- | --- | --- |
 | `POST` | `/api/graph/clique` | Generate a graph guaranteed to contain a `k`-clique. |
-| `POST` | `/api/graph/:creationStrategy` | Generate a graph: `random` or `hamiltonian`. |
+| `POST` | `/api/graph/:creationStrategy` | Generate a graph: `random`, `hamiltonian` or `nonHamiltonian`. |
 | `PUT` | `/api/graph/decode/:format` | Decode a downloaded graph: `hcp` or `graph6`. |
 | `PUT` | `/api/graph/:graphType/hamiltonian[/:version]` | Check whether a graph has a Hamiltonian cycle and how long it took. |
+| `PUT` | `/api/graph/:graphType/hamiltonian/cycle[/:solver]` | Search a graph for a Hamiltonian cycle and return the cycle found. |
 | `PUT` | `/api/graph/:graphType/clique[/:solver]` | Check whether a graph has a `k`-clique (`?k=5` default) and return the vertices found. |
 | `GET` | `/api/clique/casino` | Run the Casino VIP Collusion Detector scenario (`?solver=coreSwap\|bk\|bk2`). |
 | `PUT` | `/api/graph/:graphType/drawer/:format` | Draw a graph: `mermaid` or `dot`. |
@@ -58,6 +59,7 @@ It is never picked by `dfm`: it can only be created with `?type=bitmap`.
 Generates a graph with the given strategy. An unknown strategy returns `400`.
 - `random`: see [`random`](#random) below.
 - `hamiltonian`: see [`hamiltonian`](#hamiltonian) below.
+- `nonHamiltonian`: see [`nonHamiltonian`](#nonhamiltonian) below.
 
 #### `random`
 Generates a random undirected **connected** graph where **every vertex has at least 2 edges**.
@@ -119,6 +121,19 @@ Example:
 curl -X POST http://localhost:5461/api/graph/hamiltonian \
   -H "Content-Type: application/json" \
   -d '{"verts": 5, "edges": 7, "dfm": 0.5}'
+```
+
+#### `nonHamiltonian`
+Same request and response as `random`, but the graph is guaranteed to have **no** Hamiltonian cycle. It is two blocks that share a single cut vertex: each block starts as a cycle through it, and the remaining edges are added at random inside the blocks. A Hamiltonian cycle would have to pass through the cut vertex twice, so none exists. The graph is still connected and every vertex has at least 2 edges, and vertex labels are shuffled.
+
+- `verts`: at least 5.
+- `edges`: must be `>= verts + 1` (the two cycles) and at most `3 + (verts - 2) * (verts - 3) / 2` (a complete triangle and a complete block with the rest).
+
+Example:
+```bash
+curl -X POST "http://localhost:5461/api/graph/nonHamiltonian?type=list" \
+  -H "Content-Type: application/json" \
+  -d '{"verts": 8, "edges": 12}'
 ```
 
 ### `PUT /api/graph/decode/:format`
@@ -186,6 +201,42 @@ curl -X PUT http://localhost:5461/api/graph/1/hamiltonian \
 curl -X PUT http://localhost:5461/api/graph/2/hamiltonian/v1 \
   -H "Content-Type: application/json" \
   -d '[6, 5, 3]'
+```
+
+### `PUT /api/graph/:graphType/hamiltonian/cycle[/:solver]`
+Searches the graph for a Hamiltonian cycle and returns it. Unlike `/hamiltonian[/:version]`, most of these solvers may give up, so the answer has three values.
+Weights are ignored.
+
+`:solver` (optional) picks the solver, each in its default version. Anything else returns `400`.
+- `branching` (default): the final solver, which composes reductions, the path cover and the exact windows.
+- `pathCover`, `posa`, `windows`, `reductions`: the solvers it is built from, kept for comparison.
+- `exactWindow`: the exact window search (backtracking up to 12 vertices, Held–Karp up to 20) run on the whole graph. It is exact: it answers `found` or `provenNone`, never `notFound`. Graphs with more than 20 vertices return `400`.
+
+Response:
+```json
+{
+  "isHamiltonian": true,
+  "status": "found",
+  "cycle": [0, 4, 2, 1, 3],
+  "solver": "branching",
+  "duration": {
+    "nanoseconds": 41210,
+    "microseconds": 41,
+    "milliseconds": 0
+  }
+}
+```
+- `status`: `found` (a cycle is in `cycle`), `notFound` (the search gave up: a cycle may or may not exist) or `provenNone` (a reduction proved there is none).
+- `cycle`: the vertices in cycle order, in the graph's own labels. The last vertex connects back to the first. Empty unless `status` is `found`.
+- `duration`: same as in `/hamiltonian[/:version]`.
+
+If the client disconnects, the search stops and the request ends with `400`.
+
+Example:
+```bash
+curl -X PUT http://localhost:5461/api/graph/1/hamiltonian/cycle/posa \
+  -H "Content-Type: application/json" \
+  -d '[{"1": 1, "2": 1}, {"0": 1, "2": 1}, {"0": 1, "1": 1}]'
 ```
 
 ### `PUT /api/graph/:graphType/clique[/:solver]`

@@ -46,6 +46,8 @@ func main() {
 	// Hamiltonian Solvers
 	r.PUT("/api/graph/:graphType/hamiltonian", routes.BruteForceSolver)
 	r.PUT("/api/graph/:graphType/hamiltonian/:version", routes.BruteForceSolver)
+	r.PUT("/api/graph/:graphType/hamiltonian/cycle", routes.CycleSolver)
+	r.PUT("/api/graph/:graphType/hamiltonian/cycle/:solver", routes.CycleSolver)
 
 	// Clique Solvers
 	r.PUT("/api/graph/:graphType/clique", routes.CliqueSolver)

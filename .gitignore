@@ -36,3 +36,6 @@
 **/bin/
 **/testdata
 !docs/benchmark
+
+# make up / make down (pids and logs)
+.run/
