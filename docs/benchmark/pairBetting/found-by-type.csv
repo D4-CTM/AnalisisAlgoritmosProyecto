@@ -1,0 +1,9 @@
+tier,kind,instances,bf_found,greedy_found,only_bf,no_profit,greedy_pct
+Default,profitable,99,99,75,24,0,75.8
+Default,random,101,34,32,2,67,94.1
+Hard,profitable,50,50,36,14,0,72.0
+Hard,random,50,17,15,2,33,88.2
+Scaling,profitable,30,30,23,7,0,76.7
+Scaling,random,30,13,11,2,17,84.6
+Stress,profitable,13,13,10,3,0,76.9
+Stress,random,17,9,9,0,8,100.0

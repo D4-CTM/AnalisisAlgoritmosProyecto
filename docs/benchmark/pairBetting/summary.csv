@@ -1,0 +1,5 @@
+tier,instances,candidates,orders,bf_found,greedy_found,greedy_pct,bf_median_ms,bf_max_ms,greedy_median_us,median_speedup
+Default,200,3-6,6-12,133,107,80.5,0.0468,0.8,2.38,19.0
+Hard,100,6-8,14-18,67,51,76.1,2.3888,29.7,3.59,614.0
+Scaling,60,8-10,18-24,43,34,79.1,205.1177,2923.3,8.59,20550.0
+Stress,30,10-11,24-26,22,19,86.4,1887.3429,10285.5,10.55,101852.0
