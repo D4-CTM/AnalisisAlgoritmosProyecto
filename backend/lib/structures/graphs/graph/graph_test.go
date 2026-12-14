@@ -12,7 +12,7 @@ import (
 
 func neighborsOf(t *testing.T, g Graph, i uint32) map[uint32]float32 {
 	t.Helper()
-	seq, _, err := g.WeightedNeighboors(i, -1)
+	seq, _, err := g.WeightedNeighbors(i, -1)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -21,7 +21,7 @@ func neighborsOf(t *testing.T, g Graph, i uint32) map[uint32]float32 {
 
 func unweightedNeighborsOf(t *testing.T, g Graph, i uint32) []uint32 {
 	t.Helper()
-	seq, _, err := g.UnweightedNeighboors(i, -1)
+	seq, _, err := g.UnweightedNeighbors(i, -1)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -140,7 +140,7 @@ func TestNewEmptyAndAddEdge(t *testing.T) {
 			t.Fatalf("kind %d: accepted a zero weight", kind)
 		}
 
-		if g.Edges() != 2 || !g.HasNeighboor(69, 0) || !g.HasNeighboor(4, 3) || g.HasNeighboor(1, 2) {
+		if g.Edges() != 2 || !g.HasNeighbor(69, 0) || !g.HasNeighbor(4, 3) || g.HasNeighbor(1, 2) {
 			t.Fatalf("kind %d: wrong edges after AddEdge (count %d)", kind, g.Edges())
 		}
 		if g.Weighted() && neighborsOf(t, g, 69)[0] != 2.5 {

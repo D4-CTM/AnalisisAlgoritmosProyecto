@@ -26,7 +26,7 @@ func checkDecoded(t *testing.T, format, input string, vertices uint32, want [][2
 				kind, g.Kind(), g.Vertices(), g.Edges(), vertices, len(want))
 		}
 		for _, e := range want {
-			if !g.HasNeighboor(e[0], e[1]) || !g.HasNeighboor(e[1], e[0]) {
+			if !g.HasNeighbor(e[0], e[1]) || !g.HasNeighbor(e[1], e[0]) {
 				t.Fatalf("kind %d: missing edge (%d, %d)", kind, e[0], e[1])
 			}
 		}

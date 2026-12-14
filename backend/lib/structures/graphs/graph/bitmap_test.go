@@ -17,11 +17,11 @@ func checkBitMapInvariants(t *testing.T, g *BitMapGraph, edges uint32) {
 
 	var degreeSum uint32
 	for i := range g.Vertices() {
-		if g.HasNeighboor(i, i) {
+		if g.HasNeighbor(i, i) {
 			t.Fatalf("self loop at #%d", i)
 		}
 		for _, j := range unweightedNeighborsOf(t, g, i) {
-			if !g.HasNeighboor(j, i) {
+			if !g.HasNeighbor(j, i) {
 				t.Fatalf("edge (%d, %d) is not symmetric", i, j)
 			}
 			degreeSum++
@@ -33,7 +33,7 @@ func checkBitMapInvariants(t *testing.T, g *BitMapGraph, edges uint32) {
 	}
 }
 
-func TestBitMapNeighboors(t *testing.T) {
+func TestBitMapNeighbors(t *testing.T) {
 	// Vertex 0 connected to 1, 63, 64 and 99: crosses the word boundary.
 	g := &BitMapGraph{VertCount: 100, BitMap: make([]uint64, 100*2)}
 	for _, j := range []uint32{1, 63, 64, 99} {
@@ -45,26 +45,26 @@ func TestBitMapNeighboors(t *testing.T) {
 		t.Fatalf("got %v, want %v", got, want)
 	}
 
-	if _, _, err := g.UnweightedNeighboors(0, 4); err == nil {
+	if _, _, err := g.UnweightedNeighbors(0, 4); err == nil {
 		t.Fatal("expected error when degree <= req")
 	}
-	if _, _, err := g.UnweightedNeighboors(0, 3); err != nil {
+	if _, _, err := g.UnweightedNeighbors(0, 3); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := g.UnweightedNeighboors(100, -1); err == nil {
+	if _, _, err := g.UnweightedNeighbors(100, -1); err == nil {
 		t.Fatal("expected error for out of range vertex")
 	}
 
-	if _, _, err := g.WeightedNeighboors(0, -1); err == nil {
-		t.Fatal("WeightedNeighboors should fail on a BitMapGraph")
+	if _, _, err := g.WeightedNeighbors(0, -1); err == nil {
+		t.Fatal("WeightedNeighbors should fail on a BitMapGraph")
 	}
 
-	if !g.HasNeighboor(64, 0) || g.HasNeighboor(0, 2) || g.HasNeighboor(0, 100) || g.HasNeighboor(100, 0) {
-		t.Fatal("HasNeighboor returned a wrong result")
+	if !g.HasNeighbor(64, 0) || g.HasNeighbor(0, 2) || g.HasNeighbor(0, 100) || g.HasNeighbor(100, 0) {
+		t.Fatal("HasNeighbor returned a wrong result")
 	}
 
 	// Early break must stop the iterator.
-	seq, _, _ := g.UnweightedNeighboors(0, -1)
+	seq, _, _ := g.UnweightedNeighbors(0, -1)
 	count := 0
 	for range seq {
 		count++
@@ -164,7 +164,7 @@ func TestToBitMap(t *testing.T) {
 
 			for i := range g.Vertices() {
 				for j := range g.Vertices() {
-					if g.HasNeighboor(i, j) != bmg.HasNeighboor(i, j) {
+					if g.HasNeighbor(i, j) != bmg.HasNeighbor(i, j) {
 						t.Fatalf("connection (%d, %d) differs", i, j)
 					}
 				}

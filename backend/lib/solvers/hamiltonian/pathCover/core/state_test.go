@@ -26,7 +26,7 @@ func TestNewState(t *testing.T) {
 		}
 		for u := range uint32(5) {
 			for v := range uint32(5) {
-				if s.HasEdge(u, v) != g.HasNeighboor(u, v) {
+				if s.HasEdge(u, v) != g.HasNeighbor(u, v) {
 					t.Errorf("kind %d: edge %d-%d is %v in the state", kind, u, v, s.HasEdge(u, v))
 				}
 			}
