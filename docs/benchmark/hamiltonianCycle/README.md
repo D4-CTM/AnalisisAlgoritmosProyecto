@@ -9,7 +9,6 @@ ambos desde la raíz del repo.
 
 | Carpeta | Qué tiene | De dónde sale |
 | --- | --- | --- |
-| `exactSolvers/raw/` | `brute` y `held` en `default` y `sparse` | corrida final, `backend/benchmark/runs/final-2026-12-12_021246/` |
 | `exactSolvers/raw/` | `brute-window` y `held-window` (las búsquedas de las ventanas sobre el grafo completo) en `default` y `sparse`; `held-window` solo los grafos de hasta 20 vértices | `backend/benchmark/runs/window-exact-2026-12-13/` |
 | `rawAproximations/raw/` | `posa`, `pathcover`, `pathcover-restarts`, `reductions`, `windows` en los tres conjuntos | corrida final |
 | `branchingSolver/raw/` | `branching-debug` (v1 con estadísticas), `branching-dfs`, `branching-notree`, CSV + estadísticas por grafo | corrida final |

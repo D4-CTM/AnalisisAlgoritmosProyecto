@@ -25,6 +25,8 @@
 **/*.dot
 **/*.mm
 **/*.json
+!frontend/package.json
+!frontend/tsconfig.json
 
 **/*.png
 **/*.jp[e]g
