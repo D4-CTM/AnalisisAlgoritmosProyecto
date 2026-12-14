@@ -48,16 +48,19 @@ export function shortenRawName(rawName: string, fallbackId: number): string {
     return `J${idx + 1}`;
   }
 
+  // If separated by spaces (e.g. custom player names like "Daniel David"), keep the first name.
+  if (/\s/.test(trimmed)) {
+    const first = trimmed.split(/\s+/)[0] ?? trimmed;
+    return first.slice(0, 10);
+  }
+
   // Extract trailing CamelCase given name: "BluffBella" -> "Bella", "PitBossPaul" -> "Paul".
   const camelMatch = /([A-Z][a-z]{2,})$/.exec(trimmed);
   if (camelMatch && camelMatch[1]) {
     return camelMatch[1];
   }
 
-  // If separated by spaces, take the last word.
-  const parts = trimmed.split(/\s+/);
-  const last = parts[parts.length - 1] ?? trimmed;
-  return last.slice(0, 10);
+  return trimmed.slice(0, 10);
 }
 
 export function getShortPlayerName(players: CasinoPlayer[], id: number): string {

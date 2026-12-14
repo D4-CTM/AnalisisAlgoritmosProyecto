@@ -19,6 +19,8 @@ func setupCliqueRouter() *gin.Engine {
 	r.GET("/api/clique/casino", CasinoDemo)
 	r.GET("/api/clique/casino/trace", CasinoTrace)
 	r.POST("/api/clique/trace", CustomCliqueTrace)
+	r.POST("/api/clique/custom", CustomGraphCliqueTrace)
+	r.POST("/api/clique/experiment", ExperimentCliqueTrace)
 	return r
 }
 
@@ -218,5 +220,69 @@ func TestCustomCliqueTraceEndpoint(t *testing.T) {
 		if bRec.Code != http.StatusBadRequest {
 			t.Fatalf("payload %s: status = %d, want 400", body, bRec.Code)
 		}
+	}
+}
+
+func TestCustomGraphAndExperimentEndpoints(t *testing.T) {
+	r := setupCliqueRouter()
+
+	// 1. Custom graph with named people and an explicit 4-clique {0, 1, 2, 3}.
+	customBody := `{
+		"title": "Mesa de Daniel",
+		"k": 4,
+		"players": [
+			{"name": "Daniel", "role": "Poker Pro"},
+			{"name": "Josh", "role": "High Roller"},
+			{"name": "Omar", "role": "Blackjack VIP"},
+			{"name": "Ana", "role": "Roulette VIP"},
+			{"name": "Carlos", "role": "Floor Guest"}
+		],
+		"edges": [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3],[3,4]]
+	}`
+	req := httptest.NewRequest(http.MethodPost, "/api/clique/custom", bytes.NewBufferString(customBody))
+	req.Header.Set("Content-Type", "application/json")
+	rec := httptest.NewRecorder()
+	r.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("POST /api/clique/custom status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+
+	var customResp traceResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &customResp); err != nil {
+		t.Fatal(err)
+	}
+	if customResp.Players[0].Name != "Daniel" || len(customResp.Players) != 5 || len(customResp.Edges) != 7 {
+		t.Fatalf("unexpected custom graph response: players=%d edges=%d first=%q", len(customResp.Players), len(customResp.Edges), customResp.Players[0].Name)
+	}
+	if !customResp.Trace.Found || !customResp.Comparison.BK.HasClique || !customResp.Comparison.BK2.HasClique {
+		t.Fatalf("all solvers should find the 4-clique: %+v", customResp.Comparison)
+	}
+	if customResp.Comparison.BK.Metrics == nil || customResp.Comparison.BK.Metrics.RecursiveCalls == 0 {
+		t.Fatalf("expected BK inspect metrics to be populated: %+v", customResp.Comparison.BK.Metrics)
+	}
+
+	// 2. Turan experiment: T(24, 5) searching for k=6 has NO 6-clique, proven by coloring in CoreSwap.
+	turanReq := httptest.NewRequest(http.MethodPost, "/api/clique/experiment",
+		bytes.NewBufferString(`{"mode": "turan", "verts": 24, "k": 6}`))
+	turanReq.Header.Set("Content-Type", "application/json")
+	turanRec := httptest.NewRecorder()
+	r.ServeHTTP(turanRec, turanReq)
+	if turanRec.Code != http.StatusOK {
+		t.Fatalf("POST /api/clique/experiment turan status = %d, body = %s", turanRec.Code, turanRec.Body.String())
+	}
+
+	var turanResp traceResponse
+	if err := json.Unmarshal(turanRec.Body.Bytes(), &turanResp); err != nil {
+		t.Fatal(err)
+	}
+	if turanResp.Trace.Found || turanResp.Trace.Phase != "coloring" || turanResp.Trace.ColorsUsed >= 6 {
+		t.Fatalf("expected CoreSwap coloring proof on Turan T(24,5): found=%v phase=%q colors=%d",
+			turanResp.Trace.Found, turanResp.Trace.Phase, turanResp.Trace.ColorsUsed)
+	}
+	if turanResp.Comparison.BK.HasClique || turanResp.Comparison.BK2.HasClique {
+		t.Fatalf("BK must agree Turan T(24,5) has no 6-clique: %+v", turanResp.Comparison)
+	}
+	if turanResp.Comparison.BK.Metrics == nil || turanResp.Comparison.BK.Metrics.RecursiveCalls < 10 {
+		t.Fatalf("expected BK to branch heavily on Turan T(24,5): %+v", turanResp.Comparison.BK.Metrics)
 	}
 }

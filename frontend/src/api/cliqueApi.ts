@@ -1,5 +1,8 @@
 import type {
+  BkInspectMetrics,
   CasinoPlayer,
+  CustomGraphRequest,
+  ExperimentRequest,
   GreedyStep,
   LiveTableRequest,
   RepairStep,
@@ -149,12 +152,36 @@ function parseTraceResult(value: unknown): TraceResult {
       assertNumberArray(cls, `trace.colorClasses[${idx}]`),
     ),
     colorsUsed: assertNumber(value.colorsUsed, 'trace.colorsUsed'),
+    seedsTried:
+      typeof value.seedsTried === 'number' && Number.isFinite(value.seedsTried)
+        ? value.seedsTried
+        : undefined,
+    bestGreedySize:
+      typeof value.bestGreedySize === 'number' && Number.isFinite(value.bestGreedySize)
+        ? value.bestGreedySize
+        : undefined,
     winningSeed: assertNumber(value.winningSeed, 'trace.winningSeed'),
     greedySteps: value.greedySteps.map(parseGreedyStep),
     repairSteps: value.repairSteps.map(parseRepairStep),
     phase: parseTracePhase(value.phase),
     found: assertBoolean(value.found, 'trace.found'),
     clique: assertNumberArray(value.clique, 'trace.clique'),
+  };
+}
+
+function parseBkMetrics(value: unknown, field: string): BkInspectMetrics | undefined {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (!isRecord(value)) {
+    throw new CliqueApiError(`Malformed response: expected metrics object for "${field}"`, 502);
+  }
+  return {
+    recursiveCalls: assertNumber(value.recursiveCalls, `${field}.recursiveCalls`),
+    pivotsChosen: assertNumber(value.pivotsChosen, `${field}.pivotsChosen`),
+    branchesPruned: assertNumber(value.branchesPruned, `${field}.branchesPruned`),
+    initialCandidates: assertNumber(value.initialCandidates, `${field}.initialCandidates`),
+    maxDepth: assertNumber(value.maxDepth, `${field}.maxDepth`),
   };
 }
 
@@ -166,6 +193,8 @@ function parseSolverRunSummary(value: unknown, field: string): SolverRunSummary 
     hasClique: assertBoolean(value.hasClique, `${field}.hasClique`),
     clique: assertNumberArray(value.clique, `${field}.clique`),
     durationNs: assertNumber(value.durationNs, `${field}.durationNs`),
+    timedOut: typeof value.timedOut === 'boolean' ? value.timedOut : undefined,
+    metrics: parseBkMetrics(value.metrics, `${field}.metrics`),
   };
 }
 
@@ -240,6 +269,52 @@ export async function generateLiveTableTrace(
   signal?: AbortSignal,
 ): Promise<TraceApiResponse> {
   const response = await fetch('/api/clique/trace', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(req),
+    signal,
+  });
+
+  if (!response.ok) {
+    const message = await parseErrorMessage(response);
+    throw new CliqueApiError(message, response.status);
+  }
+
+  const payload: unknown = await response.json();
+  return parseTraceApiResponse(payload);
+}
+
+export async function runCustomGraphTrace(
+  req: CustomGraphRequest,
+  signal?: AbortSignal,
+): Promise<TraceApiResponse> {
+  const response = await fetch('/api/clique/custom', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(req),
+    signal,
+  });
+
+  if (!response.ok) {
+    const message = await parseErrorMessage(response);
+    throw new CliqueApiError(message, response.status);
+  }
+
+  const payload: unknown = await response.json();
+  return parseTraceApiResponse(payload);
+}
+
+export async function runExperimentTrace(
+  req: ExperimentRequest,
+  signal?: AbortSignal,
+): Promise<TraceApiResponse> {
+  const response = await fetch('/api/clique/experiment', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

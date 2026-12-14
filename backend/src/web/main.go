@@ -55,6 +55,8 @@ func main() {
 	r.GET("/api/clique/casino", routes.CasinoDemo)
 	r.GET("/api/clique/casino/trace", routes.CasinoTrace)
 	r.POST("/api/clique/trace", routes.CustomCliqueTrace)
+	r.POST("/api/clique/custom", routes.CustomGraphCliqueTrace)
+	r.POST("/api/clique/experiment", routes.ExperimentCliqueTrace)
 
 	// Pair betting
 	r.POST("/api/pairBetting/profitable", routes.CreateProfitableBets)
