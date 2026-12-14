@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createMarket, PairBettingApiError, solveMarket } from '../api/pairBettingApi';
-import type { BetMarket, BetSolveResult, BetSolverName, MarketKind } from '../types/pairBetting';
+import type { BetMarket, BetOrder, BetSolveResult, BetSolverName, MarketKind } from '../types/pairBetting';
 import { formatChipDuration } from '../utils/formatters';
 import {
   DOLLARS_PER_UNIT,
@@ -9,6 +9,7 @@ import {
   formatSignedDollars,
   horseOf,
   houseCash,
+  MAX_HORSES,
   houseExposure,
   orderCost,
   orderPayout,
@@ -18,20 +19,25 @@ import {
   type RacePlan,
 } from '../utils/pairBetting';
 import { RaceTrackStage, type TrackPlaque } from './RaceTrackStage';
+import { clampInt, MAX_TICKET_UNITS, MAX_TICKETS, TicketEditor } from './TicketEditor';
 
 interface HipodromoViewProps {
   onBackToLobby: () => void;
   onBackendReachable: (online: boolean) => void;
 }
 
-// Minimum risk-free profit the house asks for, in units (1 unit = DOLLARS_PER_UNIT dollars).
-const TARGET_UNITS = 1;
+// Minimum risk-free profit the house asks for when the page opens, in dollars (1 unit = DOLLARS_PER_UNIT dollars).
+const DEFAULT_TARGET_DOLLARS = DOLLARS_PER_UNIT;
+
+// Highest target the form takes: the profitable generator plants at most MAX_TICKET_UNITS units of profit.
+const MAX_TARGET_DOLLARS = MAX_TICKET_UNITS * DOLLARS_PER_UNIT;
 
 type TableStatus = 'loading' | 'ready' | 'offline' | 'error';
 type RacePhase = 'idle' | 'racing' | 'finished';
 
 interface LoadedTable {
   market: BetMarket;
+  target: number; // in units, the one both results were asked for
   results: Record<BetSolverName, BetSolveResult>;
 }
 
@@ -49,6 +55,31 @@ const SOLVER_PILLS: readonly { key: BetSolverName; label: string; hint: string }
   { key: 'bruteForce', label: 'Casa Exacta', hint: 'bruteForce' },
   { key: 'cycleGreedy', label: 'Casa Rapida', hint: 'cycleGreedy' },
 ];
+
+// What the next generated market looks like: picked in the settings panel, applied by the market pills.
+interface MarketRequest {
+  kind: MarketKind;
+  horses: number;
+  orders: number;
+  target: number; // in units
+  nonce: number;
+}
+
+// Asks both houses about the same `market` and `target`, in parallel.
+async function solveBoth(
+  market: BetMarket,
+  target: number,
+  signal?: AbortSignal,
+): Promise<Record<BetSolverName, BetSolveResult>> {
+  const [exact, quick] = await Promise.all([
+    solveMarket('bruteForce', market, target, signal),
+    solveMarket('cycleGreedy', market, target, signal),
+  ]);
+  return { bruteForce: exact, cycleGreedy: quick };
+}
+
+const SETTING_CLS =
+  'w-14 rounded-md border border-[#c9a227]/30 bg-[#0b2419] px-1.5 py-0.5 text-xs text-[#f5efe0] tabular-nums focus:border-[#d4af37] focus:outline-none';
 
 function solverLabel(solver: BetSolverName): string {
   return SOLVER_PILLS.find((p) => p.key === solver)?.label ?? solver;
@@ -93,8 +124,21 @@ function cycleSentence(market: BetMarket, cycle: readonly number[]): string {
 }
 
 export function HipodromoView({ onBackToLobby, onBackendReachable }: HipodromoViewProps) {
-  const [marketKind, setMarketKind] = useState<MarketKind>('profitable');
-  const [marketNonce, setMarketNonce] = useState<number>(0);
+  const [horsesSetting, setHorsesSetting] = useState<number>(() => 5 + Math.floor(Math.random() * 3));
+  const [ordersSetting, setOrdersSetting] = useState<number>(() => 8 + Math.floor(Math.random() * 5));
+  const [targetDollars, setTargetDollars] = useState<number>(DEFAULT_TARGET_DOLLARS);
+  const [request, setRequest] = useState<MarketRequest>(() => ({
+    kind: 'profitable',
+    horses: horsesSetting,
+    orders: ordersSetting,
+    target: DEFAULT_TARGET_DOLLARS / DOLLARS_PER_UNIT,
+    nonce: 0,
+  }));
+  const marketKind = request.kind;
+  const [draft, setDraft] = useState<BetOrder[] | null>(null);
+  const [solving, setSolving] = useState<boolean>(false);
+  const [solveError, setSolveError] = useState<string>('');
+  const solveAbort = useRef<AbortController | null>(null);
   const [solver, setSolver] = useState<BetSolverName>('bruteForce');
   const [table, setTable] = useState<LoadedTable | null>(null);
   const [status, setStatus] = useState<TableStatus>('loading');
@@ -107,23 +151,21 @@ export function HipodromoView({ onBackToLobby, onBackendReachable }: HipodromoVi
   // Open a new betting market and ask both solvers which tickets the house should accept.
   useEffect(() => {
     const controller = new AbortController();
+    solveAbort.current?.abort();
     setStatus('loading');
     setTable(null);
+    setDraft(null);
+    setSolving(false);
+    setSolveError('');
     setPlan(null);
     setPhase('idle');
     setElapsedMs(0);
     setHistory([]);
 
-    const horses = 5 + Math.floor(Math.random() * 3);
-    const orders = 8 + Math.floor(Math.random() * 5);
-
     (async () => {
-      const market = await createMarket(marketKind, horses, orders, TARGET_UNITS, controller.signal);
-      const [exact, quick] = await Promise.all([
-        solveMarket('bruteForce', market, TARGET_UNITS, controller.signal),
-        solveMarket('cycleGreedy', market, TARGET_UNITS, controller.signal),
-      ]);
-      setTable({ market, results: { bruteForce: exact, cycleGreedy: quick } });
+      const market = await createMarket(request.kind, request.horses, request.orders, request.target, controller.signal);
+      const results = await solveBoth(market, request.target, controller.signal);
+      setTable({ market, target: request.target, results });
       setStatus('ready');
       onBackendReachable(true);
     })().catch((err: unknown) => {
@@ -142,7 +184,9 @@ export function HipodromoView({ onBackToLobby, onBackendReachable }: HipodromoVi
     return () => {
       controller.abort();
     };
-  }, [marketKind, marketNonce, onBackendReachable]);
+  }, [request, onBackendReachable]);
+
+  useEffect(() => () => solveAbort.current?.abort(), []);
 
   const market = table?.market ?? null;
   const result = table?.results[solver] ?? null;
@@ -200,7 +244,10 @@ export function HipodromoView({ onBackToLobby, onBackendReachable }: HipodromoVi
     };
   }, [phase, plan, market, accepted, allIndices]);
 
-  const canRace = status === 'ready' && phase !== 'racing' && market !== null;
+  const editing = draft !== null;
+  const canRace = status === 'ready' && phase !== 'racing' && market !== null && !editing && !solving;
+  const draftInvalid = draft?.some((o) => o.first === o.second) ?? false;
+  const canSolve = status === 'ready' && phase !== 'racing' && market !== null && !solving && !draftInvalid;
 
   const handleStartRace = useCallback(() => {
     if (!canRace || !market) {
@@ -211,10 +258,70 @@ export function HipodromoView({ onBackToLobby, onBackendReachable }: HipodromoVi
     setPhase('racing');
   }, [canRace, market]);
 
-  const handleNewMarket = useCallback((kind: MarketKind) => {
-    setMarketKind(kind);
-    setMarketNonce((prev) => prev + 1);
-  }, []);
+  const handleNewMarket = useCallback(
+    (kind: MarketKind) => {
+      setRequest((prev) => ({
+        kind,
+        horses: horsesSetting,
+        orders: ordersSetting,
+        target: targetDollars / DOLLARS_PER_UNIT,
+        nonce: prev.nonce + 1,
+      }));
+    },
+    [horsesSetting, ordersSetting, targetDollars],
+  );
+
+  // Asks both houses again about the market on the window (the edited tickets while editing) and the current target.
+  const handleSolve = useCallback(async () => {
+    if (!canSolve || !market) {
+      return;
+    }
+    const next: BetMarket = { candidates: market.candidates, orders: draft ?? market.orders };
+    const target = targetDollars / DOLLARS_PER_UNIT;
+
+    solveAbort.current?.abort();
+    const controller = new AbortController();
+    solveAbort.current = controller;
+    setSolving(true);
+    setSolveError('');
+    try {
+      const results = await solveBoth(next, target, controller.signal);
+      setTable({ market: next, target, results });
+      setDraft(null);
+      setPlan(null);
+      setPhase('idle');
+      setElapsedMs(0);
+      setHistory([]);
+    } catch (err: unknown) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return;
+      }
+      if (err instanceof PairBettingApiError && err.status < 500) {
+        setSolveError(err.message);
+        return;
+      }
+      setStatus('offline');
+      onBackendReachable(false);
+    } finally {
+      if (solveAbort.current === controller) {
+        setSolving(false);
+      }
+    }
+  }, [canSolve, market, draft, targetDollars, onBackendReachable]);
+
+  const handleToggleEdit = useCallback(() => {
+    setSolveError('');
+    if (draft) {
+      setDraft(null);
+      return;
+    }
+    if (market) {
+      setDraft(market.orders.map((o) => ({ ...o })));
+      setPlan(null);
+      setPhase('idle');
+      setElapsedMs(0);
+    }
+  }, [draft, market]);
 
   const handleSelectSolver = useCallback((next: BetSolverName) => {
     setSolver(next);
@@ -249,7 +356,7 @@ export function HipodromoView({ onBackToLobby, onBackendReachable }: HipodromoVi
   }, [handleStartRace]);
 
   const horses = market?.candidates ?? 6;
-  const targetDollars = TARGET_UNITS * DOLLARS_PER_UNIT;
+  const tableTargetDollars = (table?.target ?? 0) * DOLLARS_PER_UNIT;
 
   const leader = useMemo<number | null>(() => {
     if (!plan || phase !== 'racing') {
@@ -334,7 +441,7 @@ export function HipodromoView({ onBackToLobby, onBackendReachable }: HipodromoVi
       };
     }
 
-    const topLabel = `LA CASA BUSCA GANAR MINIMO ${formatDollars(targetDollars)}  |  ${solverLabel(solver).toUpperCase()}`;
+    const topLabel = `LA CASA BUSCA GANAR MINIMO ${formatDollars(tableTargetDollars)}  |  ${solverLabel(solver).toUpperCase()}`;
     if (accepted.length > 0) {
       return {
         topLabel,
@@ -351,7 +458,7 @@ export function HipodromoView({ onBackToLobby, onBackendReachable }: HipodromoVi
       detail:
         solver === 'cycleGreedy'
           ? 'La Casa Rapida solo cruza ciclos de 2 y 3 boletos: prueba la Casa Exacta'
-          : `Ninguna combinacion asegura ${formatDollars(targetDollars)} en todas las carreras`,
+          : `Ninguna combinacion asegura ${formatDollars(tableTargetDollars)} en todas las carreras`,
       tone: 'clean',
     };
   }, [
@@ -369,7 +476,7 @@ export function HipodromoView({ onBackToLobby, onBackendReachable }: HipodromoVi
     cash,
     allCash,
     cycles,
-    targetDollars,
+    tableTargetDollars,
   ]);
 
   const startLabel = phase === 'idle' ? 'Arrancar Carrera' : phase === 'racing' ? 'En Carrera...' : 'Correr Otra Vez';
@@ -481,12 +588,85 @@ export function HipodromoView({ onBackToLobby, onBackendReachable }: HipodromoVi
             </h2>
             {market && (
               <span className="text-[11px] text-[#f5efe0]/65">
-                {market.candidates} caballos · {market.orders.length} boletos
+                {market.candidates} caballos · {(draft ?? market.orders).length} boletos
               </span>
             )}
           </div>
 
-          {market && exposure && allExposure ? (
+          <div className="flex flex-col gap-2 rounded-2xl border border-[#c9a227]/20 px-3 py-2 text-[11px] text-[#f5efe0]/75">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <label className="inline-flex items-center gap-1.5" title="Se aplica al abrir un mercado nuevo">
+                Caballos
+                <input
+                  type="number"
+                  min={2}
+                  max={MAX_HORSES}
+                  value={horsesSetting}
+                  onChange={(e) => setHorsesSetting(clampInt(e.target.valueAsNumber, 2, MAX_HORSES))}
+                  className={SETTING_CLS}
+                />
+              </label>
+              <label className="inline-flex items-center gap-1.5" title="Se aplica al abrir un mercado nuevo">
+                Boletos
+                <input
+                  type="number"
+                  min={2}
+                  max={MAX_TICKETS}
+                  value={ordersSetting}
+                  onChange={(e) => setOrdersSetting(clampInt(e.target.valueAsNumber, 2, MAX_TICKETS))}
+                  className={SETTING_CLS}
+                />
+              </label>
+              <label className="inline-flex items-center gap-1.5" title="Ganancia minima que la casa exige en cualquier carrera">
+                Meta $
+                <input
+                  type="number"
+                  min={1}
+                  max={MAX_TARGET_DOLLARS}
+                  value={targetDollars}
+                  onChange={(e) => setTargetDollars(clampInt(e.target.valueAsNumber, 1, MAX_TARGET_DOLLARS))}
+                  className={SETTING_CLS}
+                />
+              </label>
+            </div>
+            <p className="text-[10px] leading-snug text-[#f5efe0]/50">
+              Caballos y boletos se usan al abrir un mercado nuevo (botones de arriba). La meta y los boletos
+              editados se aplican con Resolver.
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={!market || phase === 'racing' || solving}
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  handleToggleEdit();
+                }}
+                className="rounded-full border border-[#c9a227]/50 px-3 py-0.5 text-xs font-semibold text-[#fde68a] hover:bg-[#14452c] disabled:opacity-50 cursor-pointer disabled:cursor-default"
+              >
+                {editing ? 'Descartar cambios' : 'Editar boletos'}
+              </button>
+              <button
+                type="button"
+                disabled={!canSolve}
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  void handleSolve();
+                }}
+                title="Corre la Casa Exacta y la Casa Rapida sobre estos boletos y esta meta"
+                className="rounded-full bg-[#d4af37] px-3 py-0.5 text-xs font-semibold text-[#1c140d] hover:bg-[#facc15] disabled:opacity-50 cursor-pointer disabled:cursor-default"
+              >
+                {solving ? 'Resolviendo...' : 'Resolver con ambas casas'}
+              </button>
+            </div>
+            {draftInvalid && (
+              <p className="text-[10px] text-[#fca5a5]">Un boleto apuesta un caballo contra si mismo.</p>
+            )}
+            {solveError && <p className="text-[10px] text-[#fca5a5]">{solveError}</p>}
+          </div>
+
+          {market && draft ? (
+            <TicketEditor horses={market.candidates} orders={draft} onChange={setDraft} />
+          ) : market && exposure && allExposure ? (
             <>
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-2xl bg-[#0d2c1e] px-2 py-2">
@@ -616,7 +796,7 @@ export function HipodromoView({ onBackToLobby, onBackendReachable }: HipodromoVi
             </span>
             <button
               type="button"
-              onClick={() => setMarketNonce((prev) => prev + 1)}
+              onClick={() => setRequest((prev) => ({ ...prev, nonce: prev.nonce + 1 }))}
               className="rounded-full bg-[#d4af37] px-3.5 py-0.5 text-xs font-semibold text-[#1c140d] hover:bg-[#facc15] transition-colors cursor-pointer"
             >
               Reintentar
